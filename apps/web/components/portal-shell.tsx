@@ -1,0 +1,63 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+import { AppShell, AppShellNavItem, Button, Person, RiderScene } from "@9ja-doorstep/shared-ui";
+import { type Icon, MopedIcon, PackageIcon, SignOutIcon, SquaresFourIcon } from "@phosphor-icons/react";
+
+import { logout } from "@/actions/session";
+import { useAction } from "@/hooks/use-action";
+import { ROLE_HOME, type Role } from "@/lib/status";
+
+const STAFF_NAV = [{ href: "/staff", label: "Board", icon: SquaresFourIcon }];
+
+const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
+  admin: STAFF_NAV,
+  staff: STAFF_NAV,
+  rider: [{ href: "/rider", label: "Today", icon: MopedIcon }],
+  merchant: [{ href: "/merchant/orders", label: "Orders", icon: PackageIcon }],
+};
+
+type PortalShellProps = { role: Role; name: string; image: string | null; children: React.ReactNode };
+
+export function PortalShell({ role, name, image, children }: PortalShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const signOut = useAction(logout, { onSuccess: () => router.replace("/login") });
+
+  return (
+    <AppShell
+      brand={
+        <Link href={ROLE_HOME[role]} className="flex items-center gap-2 overflow-hidden">
+          <RiderScene mark still aria-hidden className="size-8 shrink-0" />
+          <span className="truncate font-display text-2xl group-data-[collapsible=icon]:hidden">9ja Doorstep</span>
+        </Link>
+      }
+      nav={NAV[role].map(({ href, label, icon }) => (
+        <AppShellNavItem key={href} icon={icon} label={label} active={pathname === href} link={<Link href={href} />} />
+      ))}
+      footer={
+        <div className="flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
+          <Person
+            name={name}
+            image={image}
+            description={<span className="capitalize">{role}</span>}
+            className="flex-1 group-data-[collapsible=icon]:[&>div]:hidden"
+          />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Sign out"
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate(undefined)}
+          >
+            <SignOutIcon />
+          </Button>
+        </div>
+      }
+    >
+      {children}
+    </AppShell>
+  );
+}

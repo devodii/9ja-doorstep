@@ -2,10 +2,11 @@
 
 import * as React from "react";
 
-import type { Icon } from "@phosphor-icons/react";
+import { EyeIcon, EyeSlashIcon, type Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import type * as RHF from "react-hook-form";
 
+import { Button } from "../../ui/button";
 import { Input } from "../../ui/input";
 import { Switch } from "../../ui/switch";
 import { Textarea } from "../../ui/textarea";
@@ -34,10 +35,16 @@ function splitField<TValues extends RHF.FieldValues, TProps extends object>(prop
   return { field: field as unknown as FieldProps<TValues>, input: input as unknown as TProps };
 }
 
+type TextFieldProps<TValues extends RHF.FieldValues> = With<TValues, React.ComponentProps<typeof Input>> & {
+  icon?: Icon;
+  trailing?: React.ReactNode;
+};
+
 export function TextField<TValues extends RHF.FieldValues>({
   icon: IconComponent,
+  trailing,
   ...props
-}: With<TValues, React.ComponentProps<typeof Input>> & { icon?: Icon }) {
+}: TextFieldProps<TValues>) {
   const { field, input } = splitField<TValues, React.ComponentProps<typeof Input>>(props);
 
   return (
@@ -55,11 +62,36 @@ export function TextField<TValues extends RHF.FieldValues>({
             {...control}
             value={value ?? ""}
             onChange={(e) => control.onChange(e.target.value || null)}
-            className={cn(IconComponent && "pl-10", input.className)}
+            className={cn(IconComponent && "pl-10", trailing && "pr-11", input.className)}
           />
+          {trailing && <div className="absolute top-1/2 right-1 -translate-y-1/2">{trailing}</div>}
         </div>
       )}
     </Field>
+  );
+}
+
+export function PasswordField<TValues extends RHF.FieldValues>(props: TextFieldProps<TValues>) {
+  const [visible, setVisible] = React.useState(false);
+  const Toggle = visible ? EyeSlashIcon : EyeIcon;
+
+  return (
+    <TextField
+      autoComplete="current-password"
+      {...props}
+      type={visible ? "text" : "password"}
+      trailing={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={visible ? "Hide password" : "Show password"}
+          onClick={() => setVisible(!visible)}
+        >
+          <Toggle className="size-4.5 text-muted-foreground" />
+        </Button>
+      }
+    />
   );
 }
 
