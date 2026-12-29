@@ -27,6 +27,7 @@ import {
   UserCircleIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
+import { format, subDays } from "date-fns";
 import { useFieldArray, useWatch } from "react-hook-form";
 
 import { postOrder, putOrder, retrieveOrders } from "@/actions/order";
@@ -35,18 +36,18 @@ import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
 import { useMerchants, useZones } from "@/hooks/use-lookups";
 import { zOrder } from "@/lib/api/zod.gen";
-import { formatMoment, lagosDay, toInputValue } from "@/lib/time";
+import { formatMoment, lagos } from "@/lib/time";
 
 type Order = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
 type Values = Parameters<typeof postOrder>[0];
 
-const WEEK = 7 * 24 * 60 * 60 * 1000;
+const toInput = (at?: Date | null) => (at ? format(at, "yyyy-MM-dd'T'HH:mm") : null);
 
 function Duplicates({ merchantId, phone }: { merchantId?: string; phone?: string | null }) {
   const enabled = !!merchantId && (phone?.length ?? 0) >= 14;
   const { data } = useActionQuery(
     ["orders", "duplicates", merchantId, phone],
-    () => retrieveOrders({ merchantId, phone: phone!, createdFrom: lagosDay(new Date(Date.now() - WEEK)) }),
+    () => retrieveOrders({ merchantId, phone: phone!, createdFrom: format(subDays(lagos(), 7), "yyyy-MM-dd") }),
     { enabled }
   );
   const open = data?.data.filter((order) => order.status !== "cancelled") ?? [];
@@ -81,8 +82,8 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
       image: order?.image ?? null,
       codAmount: order?.codAmount,
       deliveryFee: order?.deliveryFee ?? null,
-      scheduledAt: toInputValue(order?.scheduledAt ?? null),
-      deadlineAt: toInputValue(order?.deadlineAt ?? null),
+      scheduledAt: toInput(order?.scheduledAt),
+      deadlineAt: toInput(order?.deadlineAt),
       isUrgent: order?.isUrgent ?? false,
     },
   });

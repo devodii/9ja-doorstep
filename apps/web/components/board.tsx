@@ -23,6 +23,7 @@ import {
   formatMoney,
 } from "@9ja-doorstep/shared-ui";
 import { LightningIcon, PlusIcon } from "@phosphor-icons/react";
+import { formatDistanceToNowStrict } from "date-fns";
 
 import { retrieveOrderCounts, retrieveOrders } from "@/actions/order";
 import { useActionQuery } from "@/hooks/use-action-query";
@@ -33,7 +34,7 @@ import { useUrlState } from "@/hooks/use-url-state";
 import { phoneLabel } from "@/lib/phone-label";
 import type { OrderFilters } from "@/lib/api";
 import { ORDER_SOURCE, ORDER_STATUS, REASONS, STATUS_LABEL, VIEWS, type View, reasonLabel } from "@/lib/status";
-import { formatAge, formatDue } from "@/lib/time";
+import { formatMoment } from "@/lib/time";
 
 import { StatusChip } from "./status-chip";
 
@@ -58,7 +59,7 @@ function Due({ order }: { order: Row }) {
 
   return (
     <span data-tone="danger" className={cn("whitespace-nowrap", open && at < new Date() && "font-medium text-danger")}>
-      {formatDue(at)}
+      {formatMoment(at)}
     </span>
   );
 }
@@ -72,7 +73,7 @@ function Reference({ order }: { order: Row }) {
         {order.hasUnreadMerchantComment && <span aria-label="Unread comment" className="size-2 rounded-full bg-info" />}
       </p>
       <p className="text-xs whitespace-nowrap text-muted-foreground">
-        {order.merchantName} · {formatAge(order.createdAt)}
+        {order.merchantName} · {formatDistanceToNowStrict(order.createdAt)}
       </p>
     </div>
   );

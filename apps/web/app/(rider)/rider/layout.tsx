@@ -1,9 +1,14 @@
+import { format } from "date-fns";
+
 import { Portal } from "@/components/portal";
-import { lagosSeason } from "@/lib/time";
+import { lagos } from "@/lib/time";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const today = format(lagos(), "MM-dd");
+  const christmas = today >= "12-01" || today <= "01-06";
+
   return (
-    <div data-season={lagosSeason()} className="contents">
+    <div data-season={christmas ? "christmas" : undefined} className="contents">
       <Portal roles={["rider"]}>{children}</Portal>
     </div>
   );
