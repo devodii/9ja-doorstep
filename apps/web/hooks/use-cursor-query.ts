@@ -2,8 +2,6 @@
 
 import * as React from "react";
 
-import { keepPreviousData } from "@tanstack/react-query";
-
 import type { Page, PageParams } from "@/lib/query";
 
 import { useActionQuery } from "./use-action-query";
@@ -18,9 +16,7 @@ export function useCursorQuery<T>(
   const cursors = state.scope === scope ? state.cursors : [];
   const cursor = cursors.at(-1) ?? null;
 
-  const query = useActionQuery([...key, cursor], () => actionFn({ limit, cursor }), {
-    placeholderData: keepPreviousData,
-  });
+  const query = useActionQuery([...key, cursor], () => actionFn({ limit, cursor }));
   const next = query.data?.nextCursor;
 
   return {
