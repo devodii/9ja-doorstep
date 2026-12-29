@@ -61,7 +61,10 @@ export function apiHandler<TBody, TParams, TQuery, TAuth extends null | undefine
 
       return NextResponse.json(result);
     } catch (e) {
-      const error = e instanceof z.ZodError ? new AppError("validation_failed", e.issues[0].message, e.issues) : e;
+      const error =
+        e instanceof z.ZodError
+          ? new AppError("validation_failed", `${snake(e.issues[0].path.join("."))}: ${e.issues[0].message}`, e.issues)
+          : e;
       if (!(error instanceof AppError)) console.error(`[api] ${req.method} ${req.nextUrl.pathname}`, error);
 
       const { code, message, details, status } =

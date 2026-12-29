@@ -58,17 +58,6 @@ export const REASONS: Record<OrderStatus, { codes: string[]; required: boolean }
   },
 };
 
-export const STATUS_LABEL: Record<OrderStatus, string> = {
-  pending: "Pending",
-  booked: "Booked",
-  in_transit: "On the way",
-  delivered: "Delivered",
-  failed: "Failed",
-  cancelled: "Cancelled",
-};
-
-export const reasonLabel = (code: string) => code.charAt(0).toUpperCase() + code.slice(1).replaceAll("_", " ");
-
 export const canTransition = (from: OrderStatus, to: OrderStatus) => TRANSITIONS[from].includes(to);
 
 export const validateReason = (status: OrderStatus, reason?: string | null) => {
@@ -106,18 +95,6 @@ export const VIEWS = {
 } satisfies Record<string, { label: string; filter: ViewFilter }>;
 
 export type View = keyof typeof VIEWS;
-
-export const STAFF_VIEWS: View[] = [
-  "all",
-  "needs_calling",
-  "stuck",
-  "unassigned",
-  "due_today",
-  "late",
-  "out_now",
-  "retry",
-  "unsettled",
-];
 
 export const STATUS_TARGETS: Partial<Record<Role, OrderStatus[]>> = {
   rider: ["in_transit", "delivered", "failed"],

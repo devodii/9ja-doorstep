@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:reset": "tsx --env-file=.env db/reset.ts && drizzle-kit migrate"
+    "db:reset": "tsx --env-file=.env db/reset.ts && drizzle-kit migrate",
+    "db:seed": "tsx --conditions=react-server --env-file=.env db/seed.ts"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
