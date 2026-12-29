@@ -5,7 +5,7 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
 import { accounts, branches, merchants, orders, reasons, zones } from "@/db/schema";
-import { ORDER_SOURCE, ORDER_STATUS, OUTBOX_STATUS, STOCK_KIND, VIEWS, WEBHOOK_EVENTS } from "@/lib/status";
+import { ORDER_SOURCE, ORDER_STATUS, OUTBOX_STATUS, VIEWS, WEBHOOK_EVENTS } from "@/lib/status";
 
 type Schema = { [key: string]: unknown; type?: unknown; properties?: Record<string, Schema>; required?: string[] };
 
@@ -152,17 +152,6 @@ const schemas = {
   NewSettlement: object({ merchantId: uuid, orderIds: { ...list(uuid), minItems: 1 } }, ["merchantId", "orderIds"]),
   Payment: object({ proofNote: { type: "string", minLength: 1 } }, ["proofNote"]),
   SettlementLookup: object({ ref: text, merchantId: uuid }),
-  NewProduct: object({ merchantId: uuid, name: { type: "string", minLength: 1 } }, ["merchantId", "name"]),
-  StockMovement: object(
-    {
-      productId: uuid,
-      kind: oneOf(STOCK_KIND.filter((kind) => kind !== "delivered")),
-      qty: { type: "integer", minimum: 1 },
-      note: nullable(text),
-    },
-    ["productId", "kind", "qty"]
-  ),
-  ProductLookup: object({ merchantId: uuid }),
   Assignment: object({ riderId: nullable(uuid) }, ["riderId"]),
   OrderFilters: object({
     view: oneOf(Object.keys(VIEWS)),

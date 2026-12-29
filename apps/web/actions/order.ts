@@ -16,8 +16,6 @@ import {
   riderPositions,
   accounts,
   reasons,
-  products,
-  stockMovements,
   zones,
 } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
@@ -316,8 +314,6 @@ export const setStatus = actionHandler({
         .where(eq(orders.id, order.id))
         .returning();
 
-      if (delivering) await takeFromStock(tx, auth, order);
-
       await record(tx, auth, order.id, "status", {
         visibility: "public",
         body: note,
@@ -327,27 +323,6 @@ export const setStatus = actionHandler({
       return updated;
     }),
 });
-
-async function takeFromStock(tx: Tx, auth: Principal, order: Order) {
-  const stocked = await tx.select().from(products).where(eq(products.merchantId, order.merchantId));
-  const movements = order.items.flatMap(({ name, qty }) => {
-    const product = stocked.find((p) => p.name.toLowerCase() === name.trim().toLowerCase());
-
-    return product
-      ? [
-          {
-            productId: product.id,
-            branchId: order.branchId,
-            qty: -qty,
-            kind: "delivered" as const,
-            orderId: order.id,
-            createdBy: auth.accountId,
-          },
-        ]
-      : [];
-  });
-  if (movements.length) await tx.insert(stockMovements).values(movements);
-}
 
 export const assignRider = actionHandler({
   api: { method: "POST", path: "/orders/{ref}/assign", summary: "Assign or unassign a rider" },

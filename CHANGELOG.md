@@ -79,11 +79,6 @@ The Telegram bot (M8) is not being built.
 - A staff map of riders seen in the last 30 minutes, with their orders on the way.
 - The tracking page only shows a rider position newer than 10 minutes.
 
-## M11: stock
-
-- Products per merchant with received, returned and removed entries. Delivered items come off by themselves.
-- Merchants see their stock. Item names are suggested on the order form.
-
 ## Rider screens
 
 - Today and History are one table with search and filters, and compact cards on phones.

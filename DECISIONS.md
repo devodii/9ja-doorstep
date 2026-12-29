@@ -416,10 +416,10 @@
 - Why: The embed shows one place and no custom pins
 - Alternatives rejected: A paid map SDK
 
-## D-055: Stock is products and movements, matched by item name
+## D-055: No stock tracking
 
 - Date: 2026-12-29
 - Milestone: M11
-- Decision: A merchant tracks stock by having products. Delivering an order takes off every item whose name matches a product, ignoring case. No per-merchant flag, SKU or product id on the order
-- Why: The least code that keeps counts right, and it works for orders from the API too
-- Alternatives rejected: A `tracks_stock` flag; a required product picker on each item
+- Decision: Products and stock movements are not built. Order items stay as free text
+- Why: The owner doesn't need it
+- Alternatives rejected: Keeping it hidden behind a flag

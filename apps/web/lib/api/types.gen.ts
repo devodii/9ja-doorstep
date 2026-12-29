@@ -197,22 +197,6 @@ export type SettlementLookup = {
     merchantId?: string;
 };
 
-export type NewProduct = {
-    merchantId: string;
-    name: string;
-};
-
-export type StockMovement = {
-    productId: string;
-    kind: 'received' | 'returned' | 'removed';
-    qty: number;
-    note?: string | null;
-};
-
-export type ProductLookup = {
-    merchantId?: string;
-};
-
 export type Assignment = {
     riderId: string | null;
 };
