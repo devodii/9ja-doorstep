@@ -22,3 +22,4 @@
 - Sign in with email or Google, session routing by role, and the staff, rider and merchant shells.
 - Staff board with view tabs, filters, search, sorting and live updates.
 - Admin people page to add and edit staff and riders, with passwords that can be revealed.
+- New order form with a repeat number warning, and the order page with status changes, rider assignment, calls, comments and timeline.
