@@ -18,6 +18,7 @@ import {
   SheetTitle,
   SwitchField,
   TextField,
+  TimeField,
   ViewTabs,
   formatMoney,
   useZodForm,
@@ -154,8 +155,8 @@ function BranchForm({ branch }: { branch: Branch }) {
       <Form form={form} onSubmit={(values) => save.mutate(values)}>
         <TextField control={form.control} name="name" label="Branch name" />
         <div className="grid grid-cols-2 gap-4">
-          <TextField control={form.control} name="opensAt" label="Opens" type="time" />
-          <TextField control={form.control} name="closesAt" label="Closes" type="time" />
+          <TimeField control={form.control} name="opensAt" label="Opens" />
+          <TimeField control={form.control} name="closesAt" label="Closes" />
         </div>
         <Button type="submit" disabled={save.isPending}>
           Save hours

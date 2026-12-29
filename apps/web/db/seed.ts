@@ -54,7 +54,17 @@ const ZONES = [
 ];
 
 const RECIPIENTS = ["Ada Okafor", "Tamuno George", "Blessing Eze", "Ibiso Hart", "Chidi Nwosu", "Ngozi Amadi"];
-const ITEMS = ["Hair growth set", "Blood pressure monitor", "Kitchen blender", "Herbal tea", "Phone holder"];
+const PRODUCTS = [
+  ["Body lotion", "skin-care/vaseline-men-body-and-face-lotion"],
+  ["Cooking oil", "groceries/cooking-oil"],
+  ["Hand blender", "kitchen-accessories/hand-blender"],
+  ["Smart watch", "mobile-accessories/apple-watch-series-4-gold"],
+  ["Handbag", "womens-bags/women-handbag-black"],
+  ["Red shoes", "womens-shoes/red-shoes"],
+  ["Phone charger", "mobile-accessories/apple-iphone-charger"],
+];
+
+const avatar = (seed: string) => `https://api.dicebear.com/9.x/notionists/svg?backgroundColor=d1f4e0&seed=${seed}`;
 
 const PLAN: [OrderStatus, number][] = [
   ["pending", 8],
@@ -77,6 +87,7 @@ const [admin] = await db
     name: "Admin",
     phone: "+2348030000001",
     email: "admin@9jadoorstep.test",
+    image: avatar("admin"),
     branchId: branch.id,
     passwordCipher: sealPassword(PASSWORD),
   })
@@ -101,7 +112,10 @@ await runAs(as("admin", admin.name, admin.id), async () => {
     const phone = `08030000${String(line++).padStart(3, "0")}`;
     const branchId = role === "merchant" ? undefined : branch.id;
     const email = `${name.toLowerCase().replaceAll(" ", ".")}@9jadoorstep.test`;
-    const account = await execute(postAccount({ role, name, email, phone, merchantId, branchId, password: PASSWORD }));
+    const image = avatar(encodeURIComponent(name));
+    const account = await execute(
+      postAccount({ role, name, email, phone, image, merchantId, branchId, password: PASSWORD })
+    );
 
     return { ...account, name };
   };
@@ -127,6 +141,7 @@ await runAs(as("admin", admin.name, admin.id), async () => {
   for (const [i, status] of statuses.entries()) {
     const merchant = merchants[i % merchants.length];
     const rider = riders[i % riders.length];
+    const [product, photo] = PRODUCTS[i % PRODUCTS.length];
     const scheduledAt = new Date(Date.now() + ((i % 5) - 2) * 6 * 60 * 60 * 1000);
 
     const order = await execute(
@@ -137,7 +152,8 @@ await runAs(as("admin", admin.name, admin.id), async () => {
         recipientPhone: `0809${String(1000000 + i).padStart(7, "0")}`,
         address: `${10 + i} ${zones[i % zones.length].name} Road`,
         zoneId: zones[i % zones.length].id,
-        items: [{ name: ITEMS[i % ITEMS.length], qty: 1 + (i % 3) }],
+        items: [{ name: product, qty: 1 + (i % 3) }],
+        image: `https://cdn.dummyjson.com/product-images/${photo}/thumbnail.webp`,
         codAmount: 5000 + (i % 8) * 2500,
         scheduledAt,
         deadlineAt: new Date(scheduledAt.getTime() + 4 * 60 * 60 * 1000),

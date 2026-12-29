@@ -44,6 +44,8 @@ export * from "./ui/table";
 export * from "./ui/textarea";
 export * from "./ui/tooltip";
 export * from "./components/combobox";
+export * from "./components/date-time-input";
+export * from "./components/time-select";
 export * from "./components/phone-input";
 export * from "./hooks/use-zod-form";
 export * from "./lib/typescript";

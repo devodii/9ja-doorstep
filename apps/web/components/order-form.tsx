@@ -8,6 +8,7 @@ import {
   AmountField,
   Button,
   ComboboxField,
+  DateTimeField,
   Form,
   ImageField,
   PhoneField,
@@ -190,8 +191,8 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
         <div className="grid gap-4 sm:grid-cols-2">
           <AmountField control={form.control} name="codAmount" label="Amount to collect" prefix="₦" />
           <AmountField control={form.control} name="deliveryFee" label="Delivery fee" prefix="₦" />
-          <TextField control={form.control} name="scheduledAt" label="Scheduled for" type="datetime-local" />
-          <TextField control={form.control} name="deadlineAt" label="Deliver before" type="datetime-local" />
+          <DateTimeField control={form.control} name="scheduledAt" label="Scheduled for" />
+          <DateTimeField control={form.control} name="deadlineAt" label="Deliver before" />
         </div>
         <SwitchField control={form.control} name="isUrgent" label="Urgent" />
       </SectionCard>

@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import {
@@ -85,6 +86,9 @@ const rider = (order: Row) =>
 
 const items = (order: Row) => order.items.map((item) => `${item.qty}× ${item.name}`).join(", ");
 
+const Photo = ({ src }: { src: string | null }) =>
+  src && <Image src={src} alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg border bg-card" />;
+
 const COLUMNS: ColumnDef<Row>[] = [
   { id: "created", accessorKey: "createdAt", header: "Order", cell: ({ row }) => <Reference order={row.original} /> },
   {
@@ -103,9 +107,12 @@ const COLUMNS: ColumnDef<Row>[] = [
     accessorKey: "zoneName",
     header: "Zone",
     cell: ({ row: { original } }) => (
-      <div className="max-w-48 leading-tight">
-        <p className="truncate">{original.zoneName ?? "No zone"}</p>
-        <p className="truncate text-xs text-muted-foreground">{items(original)}</p>
+      <div className="flex items-center gap-2.5 leading-tight">
+        <Photo src={original.image} />
+        <div className="min-w-0">
+          <p className="truncate">{original.zoneName ?? "No zone"}</p>
+          <p className="truncate text-xs text-muted-foreground">{items(original)}</p>
+        </div>
       </div>
     ),
   },
@@ -132,8 +139,9 @@ function OrderCard({ order }: { order: Row }) {
         <Reference order={order} />
         <StatusChip status={order.status} />
       </div>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-center gap-3">
+        <Photo src={order.image} />
+        <div className="min-w-0 flex-1">
           <p className="font-medium">{order.recipientName ?? phoneLabel(order.recipientPhone)}</p>
           <p className="truncate text-sm text-muted-foreground">
             {order.zoneName} · {items(order)}

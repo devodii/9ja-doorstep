@@ -12,11 +12,13 @@ import { Switch } from "../../ui/switch";
 import { Textarea } from "../../ui/textarea";
 import { AmountInput } from "../amount-input";
 import { Combobox, type ComboboxProps } from "../combobox";
+import { DateTimeInput } from "../date-time-input";
 import { ImageUpload } from "../image-upload";
 import { MoneyInput } from "../money-input";
 import { OptionSelect, type OptionSelectProps } from "../option-select";
 import { PhoneInput, type PhoneInputProps } from "../phone-input";
 import { RadioCards, type RadioCardsProps } from "../radio-cards";
+import { TimeSelect, type TimeSelectProps } from "../time-select";
 import { Field, type FieldProps } from "./field";
 
 export { Field, type FieldProps } from "./field";
@@ -231,6 +233,30 @@ export function ImageField<TValues extends RHF.FieldValues>(props: With<TValues,
   return (
     <Field {...field}>
       {({ value, onChange, id }) => <ImageUpload {...input} value={value} onChange={onChange} inputId={id} />}
+    </Field>
+  );
+}
+
+export function TimeField<TValues extends RHF.FieldValues>(props: With<TValues, TimeSelectProps>) {
+  const { field, input } = splitField<TValues, TimeSelectProps>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, id }) => (
+        <TimeSelect {...input} value={value} onChange={onChange} triggerId={id} triggerClassName="w-full" />
+      )}
+    </Field>
+  );
+}
+
+export function DateTimeField<TValues extends RHF.FieldValues>(
+  props: With<TValues, React.ComponentProps<typeof DateTimeInput>>
+) {
+  const { field, input } = splitField<TValues, React.ComponentProps<typeof DateTimeInput>>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, id }) => <DateTimeInput {...input} id={id} value={value} onChange={onChange} />}
     </Field>
   );
 }
