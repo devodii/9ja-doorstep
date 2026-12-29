@@ -31,6 +31,7 @@ import { postMerchant, putMerchant } from "@/actions/merchant";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
 import { useMerchants, useZones } from "@/hooks/use-lookups";
+import { usePages } from "@/hooks/use-pages";
 import { zBranch, zMerchant, zZone } from "@/lib/api/zod.gen";
 import { phoneLabel } from "@/lib/phone-label";
 
@@ -166,25 +167,6 @@ function BranchForm({ branch }: { branch: Branch }) {
       </Form>
     </SectionCard>
   );
-}
-
-const PAGE = 10;
-
-function usePages<T>(rows: T[] = []) {
-  const [page, setPage] = React.useState(0);
-  const last = Math.max(0, Math.ceil(rows.length / PAGE) - 1);
-  const current = Math.min(page, last);
-
-  return {
-    data: rows.slice(current * PAGE, (current + 1) * PAGE),
-    pagination: {
-      hasPrevious: current > 0,
-      hasNext: current < last,
-      onPrevious: () => setPage(current - 1),
-      onNext: () => setPage(current + 1),
-      label: `Page ${current + 1} of ${last + 1} · ${rows.length} in total`,
-    },
-  };
 }
 
 export function Settings() {

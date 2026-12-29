@@ -5,6 +5,8 @@ import * as React from "react";
 import {
   Button,
   Chip,
+  type ColumnDef,
+  DataTable,
   EmptyState,
   Form,
   ImageField,
@@ -20,28 +22,19 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-  Skeleton,
   SwitchField,
   TextField,
   ViewTabs,
-  cn,
   formatMoney,
   useZodForm,
 } from "@9ja-doorstep/shared-ui";
-import {
-  EnvelopeSimpleIcon,
-  HeadsetIcon,
-  MopedIcon,
-  PencilSimpleIcon,
-  PhoneIcon,
-  ShuffleIcon,
-  UserPlusIcon,
-} from "@phosphor-icons/react";
+import { HeadsetIcon, MopedIcon, ShuffleIcon, UserPlusIcon } from "@phosphor-icons/react";
 
 import { postAccount, putAccount, retrieveAccounts, retrievePassword } from "@/actions/account";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
 import { upload } from "@/hooks/upload";
+import { usePages } from "@/hooks/use-pages";
 import { execute } from "@/lib/action-handler";
 import { phoneLabel } from "@/lib/phone-label";
 import { zAccount, zNewAccount } from "@/lib/api/zod.gen";
@@ -112,55 +105,55 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
   );
 }
 
-function AccountCard({ account, onEdit }: { account: Account; onEdit: () => void }) {
+function Role({ account }: { account: Account }) {
   const rider = account.role === "rider";
 
   return (
-    <article className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4", !account.isActive && "opacity-60")}>
-      <div className="flex items-start justify-between gap-2">
-        <Person
-          name={account.name}
-          image={account.image}
-          description={
-            <Chip tone={rider ? "violet" : "info"} icon={rider ? MopedIcon : HeadsetIcon}>
-              {rider ? "Rider" : "Staff"}
-            </Chip>
-          }
-        />
-        <Button variant="ghost" size="icon-sm" aria-label={`Edit ${account.name}`} onClick={onEdit}>
-          <PencilSimpleIcon />
-        </Button>
-      </div>
-      <dl className="space-y-1.5 text-sm text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <EnvelopeSimpleIcon className="shrink-0" />
-          <dd className="truncate">{account.email}</dd>
-        </div>
-        <div className="flex items-center gap-2">
-          <PhoneIcon className="shrink-0" />
-          <dd>
-            <a href={`tel:${account.phone}`} className="hover:text-foreground">
-              {phoneLabel(account.phone)}
-            </a>
-          </dd>
-        </div>
-      </dl>
-      {rider && (
-        <p className="text-sm">
-          <span className="font-medium">{account.inTransit}</span> on the way ·{" "}
-          <span className="font-medium">{account.deliveredToday}</span> delivered ·{" "}
-          <span className="font-medium">{formatMoney(account.cashToday)}</span> cash today
-        </p>
-      )}
-      <SecretValue
-        label={`password for ${account.name}`}
-        reveal={() => execute(retrievePassword(account.id))}
-        className="mt-auto"
-      />
-      {!account.isActive && <p className="text-xs text-muted-foreground">Sign in is turned off</p>}
-    </article>
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Chip tone={rider ? "violet" : "info"} icon={rider ? MopedIcon : HeadsetIcon}>
+        {rider ? "Rider" : "Staff"}
+      </Chip>
+      {!account.isActive && <Chip>Sign in off</Chip>}
+    </div>
   );
 }
+
+const password = (account: Account) => (
+  <div onClick={(e) => e.stopPropagation()}>
+    <SecretValue
+      label={`password for ${account.name}`}
+      reveal={() => execute(retrievePassword(account.id))}
+      className="w-48"
+    />
+  </div>
+);
+
+const today = (account: Account) =>
+  account.role === "rider" ? (
+    <p className="text-sm whitespace-nowrap tabular-nums">
+      {account.inTransit} out · {account.deliveredToday} done · {formatMoney(account.cashToday)}
+    </p>
+  ) : (
+    <span className="text-muted-foreground">Not a rider</span>
+  );
+
+const COLUMNS: ColumnDef<Account>[] = [
+  {
+    id: "name",
+    header: "Person",
+    cell: ({ row: { original } }) => (
+      <Person name={original.name} image={original.image} description={original.email} />
+    ),
+  },
+  { id: "role", header: "Role", cell: ({ row }) => <Role account={row.original} /> },
+  {
+    id: "phone",
+    header: "Phone",
+    cell: ({ row }) => <span className="whitespace-nowrap tabular-nums">{phoneLabel(row.original.phone)}</span>,
+  },
+  { id: "today", header: "Today", cell: ({ row }) => today(row.original) },
+  { id: "password", header: "Password", cell: ({ row }) => password(row.original) },
+];
 
 export function People() {
   const [tab, setTab] = React.useState("all");
@@ -175,6 +168,7 @@ export function People() {
       (tab === "all" || a.role === tab) &&
       `${a.name} ${a.email} ${a.phone}`.toLowerCase().includes(search.toLowerCase())
   );
+  const page = usePages(shown);
   const edit = (account: Account | null) => {
     setEditing(account);
     setOpen(true);
@@ -204,24 +198,31 @@ export function People() {
           count: accounts.data && crew.filter((a) => t.value === "all" || a.role === t.value).length,
         }))}
       />
-      {accounts.isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-52 rounded-xl" />
-          ))}
-        </div>
-      ) : shown.length === 0 ? (
-        <EmptyState
-          title={accounts.error ? "Couldn't load people" : "Nobody here"}
-          description={accounts.error?.message ?? "Add someone or change the search."}
-        />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {shown.map((account) => (
-            <AccountCard key={account.id} account={account} onEdit={() => edit(account)} />
-          ))}
-        </div>
-      )}
+      <DataTable
+        columns={COLUMNS}
+        {...page}
+        getRowId={(row) => row.id}
+        isLoading={accounts.isLoading}
+        onRowClick={edit}
+        getRowClassName={(row) => (row.isActive ? undefined : "opacity-60")}
+        empty={
+          <EmptyState
+            title={accounts.error ? "Couldn't load people" : "Nobody here"}
+            description={accounts.error?.message ?? "Add someone or change the search."}
+          />
+        }
+        renderCard={(account) => (
+          <div className="space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <Person name={account.name} image={account.image} description={account.email} />
+              <Role account={account} />
+            </div>
+            <p className="text-sm text-muted-foreground tabular-nums">{phoneLabel(account.phone)}</p>
+            {account.role === "rider" && today(account)}
+            {password(account)}
+          </div>
+        )}
+      />
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
