@@ -20,3 +20,5 @@
 ## M2: staff portal (in progress)
 
 - Sign in with email or Google, session routing by role, and the staff, rider and merchant shells.
+- Staff board with view tabs, filters, search, sorting and live updates.
+- Admin people page to add and edit staff and riders, with passwords that can be revealed.

@@ -108,7 +108,7 @@
 
 - Date: 2026-12-29
 - Milestone: M2
-- Decision: People sign in with email and password, or with Google for an account an admin already created. Sessions sit behind `resolvePrincipal`, and API keys resolve to the same Principal type.
+- Decision: People sign in with email and password. Staff, riders and admins can also use Google, for an account an admin already created. Sessions sit behind `resolvePrincipal`, and API keys resolve to the same Principal type.
 - Why: Asked for by the owner. Google sign in never creates accounts, so nobody can let themselves in.
 - Alternatives rejected: Phone sign in from the build plan, and open sign up with Google.
 
@@ -263,3 +263,11 @@
 - Decision: Numbers are stored as E.164 and parsed with Nigeria as the default country
 - Why: One library handles the input and the server
 - Alternatives rejected: A Nigeria only regular expression
+
+## D-035: Admins can read staff and rider passwords
+
+- Date: 2026-12-29
+- Milestone: M2
+- Decision: Passwords are stored encrypted with `PASSWORD_KEY` (AES-256-GCM) instead of hashed. A signed in admin can reveal one staff or rider password at a time.
+- Why: Asked for by the owner, who creates every account and hands out the passwords.
+- Alternatives rejected: One way hashes with admin resets. Anyone holding both the database and the key can read every password, so keep the key out of database backups.
