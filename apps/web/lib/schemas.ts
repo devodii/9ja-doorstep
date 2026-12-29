@@ -6,7 +6,7 @@ import { fromTable } from "./from-table";
 import { ORDER_SOURCE, ORDER_STATUS, VIEWS, type View } from "./status";
 
 export const loginSchema = z.object({
-  identifier: z.string("Required").trim().min(1, "Required"),
+  email: z.email("Enter a valid email").toLowerCase(),
   password: z.string("Required").min(1, "Required"),
 });
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { BankIcon, MapPinIcon, MoneyIcon, UserIcon } from "@phosphor-icons/react";
+import { BankIcon, MapPinIcon, MoneyIcon } from "@phosphor-icons/react";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import { z } from "zod";
 
@@ -42,7 +42,7 @@ function Demo() {
 
   return (
     <Form form={form} onSubmit={() => {}} className="max-w-sm">
-      <TextField control={form.control} name="name" label="Recipient" icon={UserIcon} placeholder="Ada Okafor" />
+      <TextField control={form.control} name="name" label="Recipient" placeholder="Ada Okafor" />
       <PhoneField control={form.control} name="phone" label="Phone" />
       <SelectField
         control={form.control}

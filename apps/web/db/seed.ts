@@ -100,7 +100,8 @@ await runAs(as("admin", admin.name, admin.id), async () => {
   const create = async (role: Role, name: string, merchantId?: string) => {
     const phone = `08030000${String(line++).padStart(3, "0")}`;
     const branchId = role === "merchant" ? undefined : branch.id;
-    const account = await execute(postAccount({ role, name, phone, merchantId, branchId, password: PASSWORD }));
+    const email = `${name.toLowerCase().replaceAll(" ", ".")}@9jadoorstep.test`;
+    const account = await execute(postAccount({ role, name, email, phone, merchantId, branchId, password: PASSWORD }));
 
     return { ...account, name };
   };

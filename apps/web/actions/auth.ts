@@ -31,6 +31,29 @@ export function ownOrders({ role, branchId, accountId, merchantId }: Principal) 
   if (role === "merchant") return eq(orders.merchantId, merchantId!);
 }
 
+export async function startSession(accountId: string) {
+  const token = randomToken(32);
+  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  await db.insert(sessions).values({ accountId, tokenHash: sha256(token), expiresAt });
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: expiresAt,
+  });
+}
+
+export async function startSessionForEmail(email: string) {
+  const [account] = await db
+    .select()
+    .from(accounts)
+    .where(and(eq(accounts.email, email.toLowerCase()), eq(accounts.isActive, true)));
+  if (account) await startSession(account.id);
+
+  return account;
+}
+
 export const seesInternal = ({ role }: Principal) => role !== "merchant";
 
 const override = new AsyncLocalStorage<Principal>();

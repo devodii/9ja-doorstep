@@ -15,6 +15,13 @@
       "when": 1798549511834,
       "tag": "0001_heavy_starhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798551063363,
+      "tag": "0002_petite_living_tribunal",
+      "breakpoints": true
     }
   ]
 }

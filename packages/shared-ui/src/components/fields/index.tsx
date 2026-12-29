@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { EyeIcon, EyeSlashIcon, type Icon } from "@phosphor-icons/react";
+import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import type * as RHF from "react-hook-form";
 
@@ -36,33 +36,22 @@ function splitField<TValues extends RHF.FieldValues, TProps extends object>(prop
 }
 
 type TextFieldProps<TValues extends RHF.FieldValues> = With<TValues, React.ComponentProps<typeof Input>> & {
-  icon?: Icon;
   trailing?: React.ReactNode;
 };
 
-export function TextField<TValues extends RHF.FieldValues>({
-  icon: IconComponent,
-  trailing,
-  ...props
-}: TextFieldProps<TValues>) {
+export function TextField<TValues extends RHF.FieldValues>({ trailing, ...props }: TextFieldProps<TValues>) {
   const { field, input } = splitField<TValues, React.ComponentProps<typeof Input>>(props);
 
   return (
     <Field {...field}>
       {({ value, ...control }) => (
         <div className="relative">
-          {IconComponent && (
-            <IconComponent
-              weight="duotone"
-              className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
-            />
-          )}
           <Input
             {...input}
             {...control}
             value={value ?? ""}
             onChange={(e) => control.onChange(e.target.value || null)}
-            className={cn(IconComponent && "pl-10", trailing && "pr-11", input.className)}
+            className={cn(trailing && "pr-11", input.className)}
           />
           {trailing && <div className="absolute top-1/2 right-1 -translate-y-1/2">{trailing}</div>}
         </div>

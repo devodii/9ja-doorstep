@@ -79,7 +79,7 @@ export const accounts = pgTable(
     role: text("role", { enum: ROLES }).notNull(),
     name: text("name").notNull(),
     phone: text("phone").notNull().unique(),
-    email: text("email").unique(),
+    email: text("email").notNull().unique(),
     image: text("image"),
     passwordHash: text("password_hash").notNull(),
     branchId: uuid("branch_id").references(() => branches.id),
