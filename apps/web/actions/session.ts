@@ -14,7 +14,7 @@ import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 export const login = actionHandler({
   roles: null,
-  rateLimit: { max: 10, minutes: 5 },
+  rateLimit: { max: 30, minutes: 5 },
   schema: z.tuple([zLogin]),
   handler: async (_, { email, password }) => {
     const account = await activeAccount(email);

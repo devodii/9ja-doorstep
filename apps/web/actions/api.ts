@@ -112,7 +112,7 @@ export async function handleApi(req: NextRequest, { params }: { params: Promise<
     const auth = action.roles === null || !bearer ? null : await resolvePrincipal();
     if (action.roles !== null) {
       if (!auth) throw new AppError("unauthorized", "Send a valid API key");
-      throttle(`api:${auth.keyId}`, { max: 120, minutes: 1 });
+      throttle(`api:${auth.keyId}`, { max: 600, minutes: 1 });
     }
 
     const call: unknown[] = [...args];

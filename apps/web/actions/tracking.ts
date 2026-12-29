@@ -9,7 +9,7 @@ import { db } from "@/db";
 import { accounts, merchants, orderEvents, orders, riderPositions, zones } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 
-const LIMIT = { max: 200, minutes: 10 };
+const LIMIT = { max: 1000, minutes: 10 };
 
 export const trackOrder = actionHandler({
   api: { method: "GET", path: "/track/{token}", summary: "Public tracking" },
@@ -70,7 +70,7 @@ export const trackOrder = actionHandler({
 
 export const findOrder = actionHandler({
   roles: null,
-  rateLimit: { max: 10, minutes: 10 },
+  rateLimit: { max: 100, minutes: 10 },
   schema: z.tuple([z.string().trim().toUpperCase().max(20)]),
   handler: async (_, code) => {
     const [order] = await db.select({ token: orders.trackingToken }).from(orders).where(eq(orders.trackingCode, code));

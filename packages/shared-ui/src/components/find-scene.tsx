@@ -10,7 +10,7 @@ import { RiderScene } from "./rider-scene";
 export type FindSceneState = "idle" | "searching" | "found";
 
 const HOUSES = [0, 1, 2, 3];
-const TARGET = 2;
+const TARGET = 3;
 
 export function FindScene({
   state = "idle",
@@ -56,10 +56,10 @@ export function FindScene({
       <div className="absolute inset-x-6 bottom-3 border-t-2 border-dashed border-success/40" />
       <div
         className={cn(
-          "absolute bottom-5 w-20 transition-all duration-700 ease-out lg:w-40",
-          state === "idle" && "left-[4%]",
-          searching && "left-[4%] motion-safe:animate-patrol",
-          found && "left-[37%]"
+          "absolute bottom-5 w-20 transition-[left] ease-out motion-reduce:transition-none lg:w-40",
+          state === "idle" && "left-[4%] duration-700",
+          searching && "left-[55%] motion-safe:animate-cruise",
+          found && "left-[66%] duration-700"
         )}
       >
         <RiderScene mark still={!searching} aria-hidden />

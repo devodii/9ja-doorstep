@@ -37,7 +37,7 @@ export default function Page() {
       <PageHeader title="API" description="Send your key as a bearer token. Lists return data and next_cursor." />
       <CodeBlock language="bash">{url}</CodeBlock>
       <p className="text-sm text-muted-foreground">
-        Errors look like {`{ "error": { "code", "message", "details" } }`}. Each key can make 120 requests a minute.{" "}
+        Errors look like {`{ "error": { "code", "message", "details" } }`}. Each key can make 600 requests a minute.{" "}
         <a href="/api/v1/openapi.json" className="font-medium text-foreground underline">
           OpenAPI file
         </a>

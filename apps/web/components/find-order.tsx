@@ -43,7 +43,7 @@ export function FindOrder() {
         />
         <Button type="submit" size="lg" className="w-full" loading={find.isPending} disabled={find.isSuccess}>
           {find.isPending ? "Searching" : "Find my order"}
-          <ArrowRightIcon />
+          {!find.isPending && <ArrowRightIcon />}
         </Button>
       </Form>
     </IntroLayout>
