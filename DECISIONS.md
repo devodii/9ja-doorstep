@@ -207,3 +207,43 @@
 - Decision: `DataTable` and `FilterBar` are controlled and send their state with pagination.
 - Why: Client filtering only searches the loaded page.
 - Alternatives rejected: TanStack filtered row model.
+
+## D-027: Permissions and row ownership declared per table
+
+- Date: 2026-12-29
+- Milestone: M1
+- Decision: One policy object typed against the Drizzle tables grants select, insert, update (optionally by column) and delete per role, and says which rows the role owns
+- Why: A renamed table or column fails the type check and a permission is changed in one place
+- Alternatives rejected: A hand written list of permission strings
+
+## D-028: Users are called accounts
+
+- Date: 2026-12-29
+- Milestone: M1
+- Decision: The table, actions and fields use account
+- Why: Matches stellar-tools
+- Alternatives rejected: Keeping users
+
+## D-029: Two handlers, one per boundary
+
+- Date: 2026-12-29
+- Milestone: M1
+- Decision: actionHandler wraps server actions and apiHandler wraps REST routes
+- Why: They do different jobs: the first returns errors to the UI, the second speaks HTTP
+- Alternatives rejected: One wrapper for both
+
+## D-030: Uploads fall back to local disk
+
+- Date: 2026-12-29
+- Milestone: M1
+- Decision: UploadThing is used when UPLOADTHING_TOKEN is set, otherwise files go to public/uploads
+- Why: The app runs without third party keys
+- Alternatives rejected: Requiring the token in development
+
+## D-031: Cursors are offsets
+
+- Date: 2026-12-29
+- Milestone: M1
+- Decision: The cursor is an opaque string holding an offset
+- Why: It works with every sort order
+- Alternatives rejected: Keyset pagination per sort column

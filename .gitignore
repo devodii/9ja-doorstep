@@ -49,3 +49,4 @@ storybook-static
 storybook.lock
 !.env.example
 storybook-static
+apps/web/public/uploads
