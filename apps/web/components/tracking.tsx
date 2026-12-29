@@ -8,8 +8,8 @@ import {
   Journey,
   PageHeader,
   Person,
-  RiderScene,
   SectionCard,
+  Skeleton,
   formatMoney,
 } from "@9ja-doorstep/shared-ui";
 import { ClockCounterClockwiseIcon, MapPinIcon, PackageIcon, PhoneIcon } from "@phosphor-icons/react";
@@ -29,7 +29,7 @@ export function Tracking({ token }: { token: string }) {
   const found = useActionQuery(["track", token], () => trackOrder(token), { refetchInterval: 15_000 });
   const order = found.data;
 
-  if (found.isLoading) return <RiderScene className="py-16" />;
+  if (found.isLoading) return <Skeleton className="h-96 rounded-2xl" />;
   if (!order) return <EmptyState title="Order not found" description={found.error?.message ?? "Check your link."} />;
 
   const stopped = order.status === "failed" || order.status === "cancelled";

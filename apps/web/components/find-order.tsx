@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { Button, FindScene, Form, PhoneField, TextField, useZodForm } from "@9ja-doorstep/shared-ui";
+import { Button, FindScene, Form, IntroLayout, PhoneField, TextField, useZodForm } from "@9ja-doorstep/shared-ui";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { z } from "zod";
 
@@ -24,19 +24,14 @@ export function FindOrder() {
   const state = find.isSuccess ? "found" : find.isPending ? "searching" : "idle";
 
   return (
-    <div className="mx-auto w-full max-w-sm space-y-4 pt-4 text-center motion-safe:animate-rise">
-      <FindScene state={state} />
+    <IntroLayout name="9ja Doorstep" scene={state === "idle" ? undefined : <FindScene state={state} />}>
       <div className="space-y-1">
         <h1 aria-live="polite" className="font-display text-4xl">
           {TITLES[state]}
         </h1>
         <p className="text-sm text-muted-foreground">Enter the reference from your message and your phone number.</p>
       </div>
-      <Form
-        form={form}
-        onSubmit={(values) => find.mutate(values)}
-        className="space-y-3 rounded-2xl border bg-card p-4 text-left shadow-sm"
-      >
+      <Form form={form} onSubmit={(values) => find.mutate(values)} className="space-y-3">
         <TextField
           control={form.control}
           name="ref"
@@ -51,6 +46,6 @@ export function FindOrder() {
           <ArrowRightIcon />
         </Button>
       </Form>
-    </div>
+    </IntroLayout>
   );
 }
