@@ -1,0 +1,8 @@
+@import "@fontsource-variable/outfit";
+@import "@fontsource/instrument-serif";
+@import "../src/global.css";
+
+:root {
+  --font-outfit: "Outfit Variable";
+  --font-display-instrument: "Instrument Serif";
+}

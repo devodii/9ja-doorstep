@@ -1,0 +1,156 @@
+"use client";
+
+import * as React from "react";
+
+import type { Icon } from "@phosphor-icons/react";
+import { cn } from "cn";
+import type * as RHF from "react-hook-form";
+
+import { Input } from "../../ui/input";
+import { Switch } from "../../ui/switch";
+import { Textarea } from "../../ui/textarea";
+import { AmountInput } from "../amount-input";
+import { MoneyInput } from "../money-input";
+import { OptionSelect, type OptionSelectProps } from "../option-select";
+import { SegmentedControl } from "../segmented-control";
+import { Field, type FieldProps } from "./field";
+
+export { Field, type FieldProps } from "./field";
+export { Form } from "./form";
+
+type With<TValues extends RHF.FieldValues, TProps> = FieldProps<TValues> &
+  Omit<TProps, keyof FieldProps<TValues> | "value" | "onChange" | "defaultValue">;
+
+const FIELD_PROP = /^(control$|name$|description$|label|wrapper)/;
+
+function splitField<TValues extends RHF.FieldValues, TProps extends object>(props: With<TValues, TProps>) {
+  const field: Record<string, unknown> = {};
+  const input: Record<string, unknown> = {};
+
+  for (const [key, value] of Object.entries(props)) (FIELD_PROP.test(key) ? field : input)[key] = value;
+
+  return { field: field as unknown as FieldProps<TValues>, input: input as unknown as TProps };
+}
+
+export function TextField<TValues extends RHF.FieldValues>({
+  icon: IconComponent,
+  ...props
+}: With<TValues, React.ComponentProps<typeof Input>> & { icon?: Icon }) {
+  const { field, input } = splitField<TValues, React.ComponentProps<typeof Input>>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, ...control }) => (
+        <div className="relative">
+          {IconComponent && (
+            <IconComponent
+              weight="duotone"
+              className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
+            />
+          )}
+          <Input
+            {...input}
+            {...control}
+            value={value ?? ""}
+            className={cn(IconComponent && "pl-10", input.className)}
+          />
+        </div>
+      )}
+    </Field>
+  );
+}
+
+export function TextareaField<TValues extends RHF.FieldValues>(
+  props: With<TValues, React.ComponentProps<typeof Textarea>>
+) {
+  const { field, input } = splitField<TValues, React.ComponentProps<typeof Textarea>>(props);
+
+  return (
+    <Field {...field}>{({ value, ...control }) => <Textarea {...input} {...control} value={value ?? ""} />}</Field>
+  );
+}
+
+export function SelectField<TValues extends RHF.FieldValues>(props: With<TValues, OptionSelectProps>) {
+  const { field, input } = splitField<TValues, OptionSelectProps>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, onBlur, ref, id, ...aria }) => (
+        <OptionSelect
+          {...input}
+          value={value ?? ""}
+          onValueChange={onChange}
+          triggerId={id}
+          triggerRef={ref}
+          triggerOnBlur={onBlur}
+          triggerAria-invalid={aria["aria-invalid"]}
+          triggerClassName={cn("w-full", input.triggerClassName)}
+        />
+      )}
+    </Field>
+  );
+}
+
+type AmountProps = Partial<React.ComponentProps<typeof AmountInput>>;
+
+export function AmountField<TValues extends RHF.FieldValues>(props: With<TValues, AmountProps>) {
+  const { field, input } = splitField<TValues, AmountProps>(props);
+
+  return (
+    <Field {...field}>{({ value, ...control }) => <AmountInput {...input} {...control} value={value ?? null} />}</Field>
+  );
+}
+
+type MoneyProps = Partial<React.ComponentProps<typeof MoneyInput>>;
+
+export function MoneyField<TValues extends RHF.FieldValues>(props: With<TValues, MoneyProps>) {
+  const { field, input } = splitField<TValues, MoneyProps>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, id, ref, onBlur, ...aria }) => (
+        <MoneyInput
+          {...input}
+          value={value}
+          onChange={onChange}
+          amountId={id}
+          amountRef={ref}
+          amountOnBlur={onBlur}
+          amountAria-invalid={aria["aria-invalid"]}
+        />
+      )}
+    </Field>
+  );
+}
+
+type SegmentedProps = React.ComponentProps<typeof SegmentedControl>;
+
+export function SegmentedField<TValues extends RHF.FieldValues>(props: With<TValues, SegmentedProps>) {
+  const { field, input } = splitField<TValues, SegmentedProps>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, ...control }) => (
+        <SegmentedControl {...input} {...control} value={value ?? ""} onValueChange={onChange} />
+      )}
+    </Field>
+  );
+}
+
+export function SwitchField<TValues extends RHF.FieldValues>({
+  label,
+  ...props
+}: With<TValues, React.ComponentProps<typeof Switch>>) {
+  const { field, input } = splitField<TValues, React.ComponentProps<typeof Switch>>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, ...control }) => (
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium">
+          {label}
+          <Switch {...input} {...control} checked={!!value} onCheckedChange={onChange} />
+        </label>
+      )}
+    </Field>
+  );
+}
