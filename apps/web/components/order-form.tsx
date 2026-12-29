@@ -214,7 +214,7 @@ export function OrderForm({ order, asMerchant, onSaved }: OrderFormProps) {
         </SectionCard>
       )}
 
-      <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>
+      <Button type="submit" size="lg" className="w-full" loading={save.isPending}>
         {order ? "Save changes" : "Create order"}
       </Button>
     </Form>

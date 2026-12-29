@@ -88,7 +88,7 @@ export function MerchantOrder({ orderRef }: { orderRef: string }) {
             </Button>
             <Button
               variant={confirming ? "destructive" : "outline"}
-              disabled={cancel.isPending}
+              loading={cancel.isPending}
               onClick={() => (confirming ? cancel.mutate(undefined) : setConfirming(true))}
               onBlur={() => setConfirming(false)}
             >

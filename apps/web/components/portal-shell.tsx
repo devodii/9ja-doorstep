@@ -79,7 +79,7 @@ export function PortalShell({ role, name, image, children }: PortalShellProps) {
             variant="ghost"
             size="icon-sm"
             aria-label="Sign out"
-            disabled={signOut.isPending}
+            loading={signOut.isPending}
             onClick={() =>
               AppModal.open({
                 title: "Sign out?",

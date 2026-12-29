@@ -94,7 +94,7 @@ function MerchantForm({ merchant, onDone }: { merchant?: Merchant; onDone: () =>
       <TextField control={form.control} name="code" label="Short code" />
       <PhoneField control={form.control} name="contactPhone" label="Contact phone" />
       <SwitchField control={form.control} name="isActive" label="Active" />
-      <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>
+      <Button type="submit" size="lg" className="w-full" loading={save.isPending}>
         Save merchant
       </Button>
     </Form>
@@ -131,7 +131,7 @@ function ZoneForm({ zone, branchId, onDone }: { zone?: Zone; branchId?: string; 
       <TextField control={form.control} name="aliases" label="Also called" description="Separate with commas" />
       <AmountField control={form.control} name="deliveryFee" label="Delivery fee" prefix="₦" />
       <SwitchField control={form.control} name="isServiceable" label="We deliver here" />
-      <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>
+      <Button type="submit" size="lg" className="w-full" loading={save.isPending}>
         Save zone
       </Button>
     </Form>
@@ -161,7 +161,7 @@ function BranchForm({ branch }: { branch: Branch }) {
           <TimeField control={form.control} name="opensAt" label="Opens" />
           <TimeField control={form.control} name="closesAt" label="Closes" />
         </div>
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" loading={save.isPending}>
           Save hours
         </Button>
       </Form>

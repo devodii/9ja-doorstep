@@ -30,7 +30,7 @@ export function CommentForm({ orderRef, teamOnly }: { orderRef: string; teamOnly
             cardClassName="min-h-8 gap-2 px-2.5 py-1.5 text-xs"
           />
         )}
-        <Button type="submit" size="sm" disabled={post.isPending}>
+        <Button type="submit" size="sm" loading={post.isPending}>
           Comment
         </Button>
       </div>

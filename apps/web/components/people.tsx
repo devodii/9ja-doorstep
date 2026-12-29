@@ -98,7 +98,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
         </Button>
       </div>
       {account && <SwitchField control={form.control} name="isActive" label="Can sign in" />}
-      <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>
+      <Button type="submit" size="lg" className="w-full" loading={save.isPending}>
         {account ? "Save changes" : "Add person"}
       </Button>
     </Form>

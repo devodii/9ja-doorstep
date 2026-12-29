@@ -42,7 +42,7 @@ export function RiderActions({ order }: { order: Order }) {
             size="lg"
             variant={status === "failed" ? "outline" : "default"}
             className="flex-1"
-            disabled={start.isPending}
+            loading={start.isPending}
             onClick={() => (status === "in_transit" ? start.mutate(undefined) : setNext(status))}
           >
             <StatusIcon weight="fill" />

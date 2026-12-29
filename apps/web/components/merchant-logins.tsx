@@ -30,7 +30,7 @@ export function MerchantLogins({ merchantId }: { merchantId: string }) {
         <TextField control={form.control} name="email" label="Email" type="email" />
         <PhoneField control={form.control} name="phone" label="Phone" />
         <PasswordField control={form.control} name="password" label="Password" autoComplete="new-password" />
-        <Button type="submit" variant="outline" className="w-full" disabled={add.isPending}>
+        <Button type="submit" variant="outline" className="w-full" loading={add.isPending}>
           Add login
         </Button>
       </Form>

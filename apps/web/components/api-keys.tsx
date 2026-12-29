@@ -41,7 +41,7 @@ function Revoke({ apiKey }: { apiKey: ApiKey }) {
     <Button
       variant={sure ? "destructive" : "ghost"}
       size="sm"
-      disabled={revoke.isPending}
+      loading={revoke.isPending}
       onBlur={() => setSure(false)}
       onClick={() => (sure ? revoke.mutate(undefined) : setSure(true))}
     >
@@ -90,7 +90,7 @@ export function ApiKeys() {
           label="New key name"
           placeholder="Shop checkout"
           action={
-            <Button type="submit" disabled={create.isPending}>
+            <Button type="submit" loading={create.isPending}>
               <PlusIcon />
               Create key
             </Button>

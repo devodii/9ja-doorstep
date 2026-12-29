@@ -57,7 +57,7 @@ function AddReason({ status, onAdded }: { status: OrderStatus; onAdded: (code: s
           void submit();
         }}
       />
-      <Button type="button" variant="outline" disabled={add.isPending} onClick={() => void submit()}>
+      <Button type="button" variant="outline" loading={add.isPending} onClick={() => void submit()}>
         <PlusIcon />
         Add
       </Button>
@@ -125,7 +125,7 @@ export function StatusForm({
       )}
       {status === "booked" && <DateTimeField control={form.control} name="scheduledAt" label="Scheduled for" />}
       <TextareaField control={form.control} name="statusNote" label="Note" />
-      <Button type="submit" size="lg" className="w-full" disabled={change.isPending}>
+      <Button type="submit" size="lg" className="w-full" loading={change.isPending}>
         {STATUS_LOOK[status].action}
       </Button>
     </Form>
