@@ -271,3 +271,19 @@
 - Decision: Passwords are stored encrypted with `PASSWORD_KEY` (AES-256-GCM) instead of hashed. A signed in admin can reveal one staff or rider password at a time.
 - Why: Asked for by the owner, who creates every account and hands out the passwords.
 - Alternatives rejected: One way hashes with admin resets. Anyone holding both the database and the key can read every password, so keep the key out of database backups.
+
+## D-036: Teams can add their own status reasons
+
+- Date: 2026-12-29
+- Milestone: M2
+- Decision: Built in reason codes stay in `lib/status.ts`. Admins and staff add more from the status sheet, stored per status in `reasons`.
+- Why: Asked for by the owner. Built in codes stay in code because board views depend on them.
+- Alternatives rejected: Moving every reason into the database, which would leave a new install with none.
+
+## D-037: Christmas hat and clearer surfaces
+
+- Date: 2026-12-29
+- Milestone: M2
+- Decision: `data-season` on the page on the rider portal gives the rider a Santa hat from 1 December to 6 January. No other screen is decorated. Light mode has a tinted page, white cards, grey secondary text and visible input borders.
+- Why: Asked for by the owner. The copied theme gave no contrast between page, card and text.
+- Alternatives rejected: Lights, snow and icons around the pages, which the owner found cluttered.
