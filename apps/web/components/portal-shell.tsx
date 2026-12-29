@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { AppShell, AppShellNavItem, Button, Person, RiderScene } from "@9ja-doorstep/shared-ui";
+import { AppModal, AppShell, AppShellNavItem, Button, Person, RiderScene } from "@9ja-doorstep/shared-ui";
 import {
   ClockCounterClockwiseIcon,
   GearSixIcon,
   type Icon,
+  KeyIcon,
   MopedIcon,
   PackageIcon,
   SignOutIcon,
@@ -30,13 +31,17 @@ const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
     ...STAFF_NAV,
     { href: "/staff/people", label: "People", icon: UsersThreeIcon },
     { href: "/staff/settings", label: "Settings", icon: GearSixIcon },
+    { href: "/staff/settings/api-keys", label: "API keys", icon: KeyIcon },
   ],
   staff: STAFF_NAV,
   rider: [
     { href: "/rider", label: "Today", icon: MopedIcon },
     { href: "/rider/history", label: "History", icon: ClockCounterClockwiseIcon },
   ],
-  merchant: [{ href: "/merchant/orders", label: "Orders", icon: PackageIcon }],
+  merchant: [
+    { href: "/merchant/orders", label: "Orders", icon: PackageIcon },
+    { href: "/merchant/developers", label: "Developers", icon: KeyIcon },
+  ],
 };
 
 type PortalShellProps = { role: Role; name: string; image: string | null; children: React.ReactNode };
@@ -75,7 +80,20 @@ export function PortalShell({ role, name, image, children }: PortalShellProps) {
             size="icon-sm"
             aria-label="Sign out"
             disabled={signOut.isPending}
-            onClick={() => signOut.mutate(undefined)}
+            onClick={() =>
+              AppModal.open({
+                title: "Sign out?",
+                description: "You'll need your email and password to get back in.",
+                content: null,
+                size: "small",
+                secondaryButton: { children: "Stay" },
+                primaryButton: {
+                  children: "Sign out",
+                  variant: "destructive",
+                  onClick: () => signOut.mutate(undefined),
+                },
+              })
+            }
           >
             <SignOutIcon />
           </Button>
