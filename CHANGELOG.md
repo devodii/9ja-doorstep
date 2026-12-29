@@ -89,3 +89,8 @@ The Telegram bot (M8) is not being built.
 - Better Auth replaces the hand written sessions, password sealing and Google flow.
 - Admins can set a new password for anyone but can no longer read one.
 - Set `BETTER_AUTH_SECRET`. `PASSWORD_KEY` and `SESSION_SECRET` are gone. The Google redirect URI is now `/api/auth/callback/google`.
+
+## Copying numbers and the dashboard entrance
+
+- A copy button sits beside every recipient's number on the order lists.
+- The rider rides off as the dashboard settles in. It is skipped when reduced motion is on.

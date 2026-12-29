@@ -20,6 +20,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "../ui/sidebar";
+import { RiderScene } from "./rider-scene";
 import { ThemeToggle } from "./theme-toggle";
 
 type AppShellProps = {
@@ -33,6 +34,12 @@ type AppShellProps = {
 export function AppShell({ brand, nav, footer, actions, children }: AppShellProps) {
   return (
     <SidebarProvider>
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background motion-safe:animate-veil motion-reduce:hidden"
+      >
+        <RiderScene className="max-w-52 motion-safe:animate-ride-off" />
+      </div>
       <Sidebar collapsible="icon">
         <SidebarHeader>{brand}</SidebarHeader>
         <SidebarContent>
@@ -43,7 +50,7 @@ export function AppShell({ brand, nav, footer, actions, children }: AppShellProp
         {footer && <SidebarFooter>{footer}</SidebarFooter>}
         <SidebarRail />
       </Sidebar>
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 motion-safe:animate-settle motion-safe:[animation-delay:0.55s]">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur md:px-5">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-4!" />
@@ -52,7 +59,9 @@ export function AppShell({ brand, nav, footer, actions, children }: AppShellProp
             <ThemeToggle />
           </div>
         </header>
-        <div className="flex-1 space-y-5 p-4 md:p-6">{children}</div>
+        <div className="flex-1 space-y-5 p-4 motion-safe:*:animate-settle motion-safe:*:nth-2:[animation-delay:60ms] motion-safe:*:nth-[n+3]:[animation-delay:120ms] md:p-6">
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
