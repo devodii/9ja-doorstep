@@ -3,7 +3,7 @@ import * as React from "react";
 import type { Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 
-import { TONES, type Tone } from "../lib/tones";
+import type { Tone } from "./chip";
 
 const SIZES = {
   sm: "size-7 rounded-full [&_svg]:size-3.5",
@@ -20,8 +20,9 @@ type IconBadgeProps = React.ComponentProps<"span"> & {
 export function IconBadge({ icon: IconComponent, tone = "neutral", size = "md", className, ...props }: IconBadgeProps) {
   return (
     <span
+      data-tone={tone}
       {...props}
-      className={cn("inline-flex shrink-0 items-center justify-center border", SIZES[size], TONES[tone], className)}
+      className={cn("inline-flex shrink-0 items-center justify-center border tone-surface", SIZES[size], className)}
     >
       <IconComponent weight="duotone" />
     </span>

@@ -6,7 +6,10 @@ import { XIcon, type Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 
 import { type MixinProps, splitProps } from "../lib/mixin";
-import { TONES, type Tone } from "../lib/tones";
+
+export const TONES = ["neutral", "info", "violet", "success", "warning", "danger"] as const;
+
+export type Tone = (typeof TONES)[number];
 
 type ChipProps = React.ComponentProps<"span"> &
   MixinProps<"icon", React.ComponentProps<Icon>> & {
@@ -20,10 +23,10 @@ export function Chip({ tone = "neutral", icon: IconComponent, onRemove, children
 
   return (
     <span
+      data-tone={tone}
       {...rest}
       className={cn(
-        "inline-flex h-6 w-fit max-w-full items-center gap-1 rounded-full border px-2 text-xs font-medium whitespace-nowrap",
-        TONES[tone],
+        "inline-flex h-6 w-fit max-w-full items-center gap-1 rounded-full border tone-surface px-2 text-xs font-medium whitespace-nowrap",
         className
       )}
     >

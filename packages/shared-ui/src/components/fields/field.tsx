@@ -42,9 +42,7 @@ export function Field<TValues extends RHF.FieldValues>({
           )}
           {children({ ...(field as unknown as RHF.ControllerRenderProps), id, "aria-invalid": fieldState.invalid })}
           {fieldState.error ? (
-            <p className="text-sm text-red-600 dark:text-red-400">
-              {fieldState.error.message ?? fieldState.error.root?.message}
-            </p>
+            <p className="text-sm text-danger">{fieldState.error.message ?? fieldState.error.root?.message}</p>
           ) : (
             description && <p className="text-sm text-muted-foreground">{description}</p>
           )}

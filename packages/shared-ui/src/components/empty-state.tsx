@@ -3,7 +3,7 @@ import * as React from "react";
 import type { Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 
-import type { Tone } from "../lib/tones";
+import type { Tone } from "./chip";
 import { IconBadge } from "./icon-badge";
 import { RiderScene } from "./rider-scene";
 

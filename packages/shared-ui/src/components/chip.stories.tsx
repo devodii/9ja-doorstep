@@ -9,8 +9,7 @@ import {
   ProhibitIcon,
 } from "@phosphor-icons/react";
 
-import { TONES, type Tone } from "../lib/tones";
-import { Chip } from "./chip";
+import { Chip, TONES } from "./chip";
 import { IconBadge } from "./icon-badge";
 
 export default { title: "Components/Chip" } satisfies Meta;
@@ -39,7 +38,7 @@ export const Tones: StoryObj = {
         <Chip onRemove={() => {}}>Removable</Chip>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        {(Object.keys(TONES) as Tone[]).map((tone) => (
+        {TONES.map((tone) => (
           <IconBadge key={tone} tone={tone} icon={MopedIcon} />
         ))}
         <IconBadge icon={MopedIcon} tone="success" size="lg" />

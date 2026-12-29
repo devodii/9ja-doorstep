@@ -35,6 +35,9 @@
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.75 0.15 80);
   --warning-foreground: oklch(0.205 0 0);
+  --info: var(--chart-2);
+  --violet: var(--chart-3);
+  --danger: oklch(0.56 0.21 27);
 
   --sidebar: oklch(0.9911 0 0);
   --sidebar-foreground: oklch(0.5452 0 0);
@@ -92,6 +95,7 @@
   --success-foreground: oklch(0.145 0 0);
   --warning: oklch(0.8 0.15 80);
   --warning-foreground: oklch(0.145 0 0);
+  --danger: oklch(0.7 0.18 25);
 
   --sidebar: oklch(0.1822 0 0);
   --sidebar-foreground: oklch(0.6301 0 0);
@@ -127,6 +131,9 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
+  --color-danger: var(--danger);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -260,4 +267,29 @@
 
 ::view-transition-new(root) {
   animation: theme-reveal 500ms ease-in-out;
+}
+
+[data-tone="neutral"] {
+  --tone: var(--muted-foreground);
+}
+[data-tone="info"] {
+  --tone: var(--info);
+}
+[data-tone="violet"] {
+  --tone: var(--violet);
+}
+[data-tone="success"] {
+  --tone: var(--success);
+}
+[data-tone="warning"] {
+  --tone: var(--warning);
+}
+[data-tone="danger"] {
+  --tone: var(--danger);
+}
+
+@utility tone-surface {
+  background-color: color-mix(in oklab, var(--tone) 12%, transparent);
+  border-color: color-mix(in oklab, var(--tone) 28%, transparent);
+  color: color-mix(in oklab, var(--tone) 75%, var(--foreground));
 }

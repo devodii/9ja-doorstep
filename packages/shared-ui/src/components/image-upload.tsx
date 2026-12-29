@@ -84,7 +84,7 @@ export function ImageUpload({
             circle ? "size-28 rounded-full" : "h-44 w-full rounded-xl px-4",
             dragging && "scale-[1.02] border-success bg-success/10",
             source && "border-solid",
-            error && "border-red-500/60"
+            error && "border-danger/60"
           )}
         >
           <input
@@ -133,7 +133,7 @@ export function ImageUpload({
             aria-label="Remove photo"
             onClick={() => onChange(null)}
             className={cn(
-              "absolute cursor-pointer rounded-full border bg-background p-1.5 text-muted-foreground shadow-sm transition-colors hover:text-red-500",
+              "absolute cursor-pointer rounded-full border bg-background p-1.5 text-muted-foreground shadow-sm transition-colors hover:text-danger",
               circle ? "right-0 bottom-0" : "top-2 right-2"
             )}
           >
@@ -142,7 +142,7 @@ export function ImageUpload({
         )}
       </div>
       {error && (
-        <p className="flex items-center gap-1 text-sm text-red-600 dark:text-red-400">
+        <p className="flex items-center gap-1 text-sm text-danger">
           <WarningCircleIcon weight="fill" className="size-4" />
           {error}
         </p>

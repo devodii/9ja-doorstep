@@ -36,7 +36,7 @@ export function Form<TValues extends RHF.FieldValues, TOutput = TValues>({
         {error && (
           <p
             role="alert"
-            className="flex items-center gap-2 rounded-md border border-red-500/25 bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
+            className="flex items-center gap-2 rounded-md border border-danger/25 bg-danger/10 px-3 py-2 text-sm text-danger"
           >
             <WarningCircleIcon weight="fill" className="size-4 shrink-0" />
             {error}
