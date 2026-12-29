@@ -19,4 +19,4 @@
 
 ## M2: staff portal (in progress)
 
-- Sign in with phone or email, session routing by role, and the staff, rider and merchant shells.
+- Sign in with email or Google, session routing by role, and the staff, rider and merchant shells.

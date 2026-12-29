@@ -36,4 +36,8 @@ To use an existing Postgres instead of Docker, create an empty database and set 
 
 ## Sample accounts
 
-The seed creates `admin@9jadoorstep.test`. Every seeded account uses the password `password123`, and staff, riders and merchants sign in with phones `08030000002` to `08030000010`.
+Every seeded account uses the password `password123`. Sign in as `admin@9jadoorstep.test`, `joy.wike@9jadoorstep.test` (staff), `sunday.pepple@9jadoorstep.test` (rider) or `moadop.desk@9jadoorstep.test` (merchant).
+
+## Google sign in
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `apps/web/.env`, and add `<your app url>/api/auth/google` as an authorised redirect URI in the Google console.

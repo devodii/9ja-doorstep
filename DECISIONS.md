@@ -104,13 +104,13 @@
 - Why: Decided in the build plan.
 - Alternatives rejected: Not specified in the plan.
 
-## D-014: Password sessions and API keys
+## D-014: Email sign in, Google and API keys
 
 - Date: 2026-12-29
-- Milestone: M0
-- Decision: Login is phone or email plus password with server sessions, behind `resolvePrincipal`. API keys resolve to the same Principal type.
-- Why: Decided in the build plan.
-- Alternatives rejected: Not specified in the plan.
+- Milestone: M2
+- Decision: People sign in with email and password, or with Google for an account an admin already created. Sessions sit behind `resolvePrincipal`, and API keys resolve to the same Principal type.
+- Why: Asked for by the owner. Google sign in never creates accounts, so nobody can let themselves in.
+- Alternatives rejected: Phone sign in from the build plan, and open sign up with Google.
 
 ## D-015: Polling for realtime
 

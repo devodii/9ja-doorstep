@@ -90,3 +90,17 @@
 - Why it matters: It decides whether validation rejects other countries.
 - Default I am building with: Any valid number is accepted, Nigeria is preselected.
 - Status: open
+
+## Q-014: Do all riders have an email address?
+
+- Milestone: M2
+- Why it matters: Riders can't sign in without one now that sign in is by email.
+- Default I am building with: Every account has an email, set by the admin who creates it.
+- Status: open
+
+## Q-015: Which Google OAuth client should production use?
+
+- Milestone: M2
+- Why it matters: Google sign in needs a client id, secret and allowed redirect address.
+- Default I am building with: The button shows, and says it is not set up until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
+- Status: open
