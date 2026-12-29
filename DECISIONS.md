@@ -375,3 +375,19 @@
 - Decision: Each order gets an 8 character random code from the database. `/find` takes just that code. The text message includes it, and staff and merchants see it on the order
 - Why: The owner wants one field. The order reference can't be that field because references run in sequence, which would let anyone read other customers' addresses
 - Alternatives rejected: Reference and phone number (the build plan); reference alone
+
+## D-050: The Telegram bot is skipped and staff alerts show on the board
+
+- Date: 2026-12-29
+- Milestone: M7
+- Decision: M8 is not built. Alerts are stored on the order and shown as chips on the board and order page. Customer texts are queued and marked sent in mock mode until a provider is chosen
+- Why: The owner doesn't find the bot useful
+- Alternatives rejected: Building the bot; queueing alerts for a channel nobody reads
+
+## D-051: The sender runs inside the server in development
+
+- Date: 2026-12-29
+- Milestone: M7
+- Decision: `instrumentation.ts` sends the queue every 5 seconds and raises alerts every 5 minutes in development. Elsewhere a scheduler calls `POST /api/cron/outbox` and `/api/cron/alerts` with `CRON_SECRET`
+- Why: No second terminal to run locally
+- Alternatives rejected: A separate worker script

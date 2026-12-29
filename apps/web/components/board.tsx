@@ -38,7 +38,7 @@ import { ORDER_SOURCE, ORDER_STATUS, REASONS, STATUS_LABEL, VIEWS, type View, re
 import { formatMoment } from "@/lib/time";
 
 import { BulkBar } from "./bulk-bar";
-import { StatusChip } from "./status-chip";
+import { AlertChips, StatusChip } from "./status-chip";
 
 type Row = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
 type Range = { from?: string; to?: string };
@@ -77,6 +77,9 @@ function Reference({ order }: { order: Row }) {
       <p className="text-xs whitespace-nowrap text-muted-foreground">
         {order.merchantName} · {formatDistanceToNowStrict(order.createdAt, { addSuffix: true })}
       </p>
+      <div className="mt-1 flex flex-wrap gap-1 empty:hidden">
+        <AlertChips status={order.status} meta={order.meta} />
+      </div>
     </div>
   );
 }

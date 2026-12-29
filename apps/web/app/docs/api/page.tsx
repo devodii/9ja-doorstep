@@ -7,7 +7,7 @@ import { PublicFrame } from "@/components/public-frame";
 
 export const metadata: Metadata = { title: "API docs" };
 
-const TONE = { GET: "info", POST: "success", PATCH: "warning" } as const;
+const TONE = { GET: "info", POST: "success", PATCH: "warning", DELETE: "danger" } as const;
 
 const example = (url: string) => [
   {

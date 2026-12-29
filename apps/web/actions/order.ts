@@ -4,6 +4,7 @@ import { type SQL, and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, l
 
 import { type Principal, ownOrders, randomToken, seesInternal } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
+import { fanOut } from "@/actions/outbox";
 import { db } from "@/db";
 import {
   type EventData,
@@ -12,7 +13,6 @@ import {
   merchants,
   orderEvents,
   orders,
-  outbox,
   riderPositions,
   accounts,
   reasons,
@@ -156,12 +156,11 @@ async function record(
   kind: EventKind,
   event: { visibility?: Visibility; body?: string | null; data?: EventData } = {}
 ) {
-  const [{ id }] = await tx
+  const [inserted] = await tx
     .insert(orderEvents)
     .values({ orderId, kind, actorId: auth.accountId, actorLabel: auth.label, ...event })
-    .returning({ id: orderEvents.id });
-
-  return id;
+    .returning();
+  await fanOut(tx, { ...inserted, data: event.data });
 }
 
 async function lockOrder(tx: Tx, auth: Principal, ref: string) {
@@ -315,23 +314,11 @@ export const setStatus = actionHandler({
         .where(eq(orders.id, order.id))
         .returning();
 
-      const eventId = await record(tx, auth, order.id, "status", {
+      await record(tx, auth, order.id, "status", {
         visibility: "public",
         body: note,
         data: { from: order.status, to: next.status, reason, collectedAmount, paymentMethod },
       });
-
-      if (starting) {
-        const link = `${process.env.APP_URL}/t/${order.trackingToken}`;
-        await tx.insert(outbox).values({
-          eventId,
-          channel: "sms",
-          target: order.recipientPhone,
-          payload: {
-            text: `Your order ${order.ref} is on the way. Follow it: ${link} or use code ${order.trackingCode}`,
-          },
-        });
-      }
 
       return updated;
     }),

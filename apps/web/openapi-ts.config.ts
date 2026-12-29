@@ -1,6 +1,6 @@
 import { defineConfig } from "@hey-api/openapi-ts";
 
-const PARSERS = ["count", "email", "phone", "secret", "slug"];
+const PARSERS = ["count", "email", "phone", "secret", "slug", "url"];
 const ALIASES: Record<string, string> = { "date-time": "moment" };
 
 export default defineConfig({

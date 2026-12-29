@@ -756,6 +756,113 @@
         "required": [],
         "additionalProperties": false
       },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "url"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "order.created",
+                "order.booked",
+                "order.assigned",
+                "order.in_transit",
+                "order.delivered",
+                "order.failed",
+                "order.cancelled",
+                "order.updated",
+                "order.comment",
+                "settlement.paid"
+              ]
+            },
+            "minItems": 1
+          },
+          "merchantId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "url",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookPatch": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "url"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "order.created",
+                "order.booked",
+                "order.assigned",
+                "order.in_transit",
+                "order.delivered",
+                "order.failed",
+                "order.cancelled",
+                "order.updated",
+                "order.comment",
+                "settlement.paid"
+              ]
+            },
+            "minItems": 1
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "OutboxFilters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sent",
+              "failed",
+              "dead"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "webhook",
+              "telegram",
+              "sms"
+            ]
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
       "Assignment": {
         "type": "object",
         "properties": {

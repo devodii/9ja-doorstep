@@ -58,3 +58,11 @@ Webhook endpoints come with M7 and settlement endpoints with M9.
 
 - The find my order page has its own animated scene, and buttons show the rider while they work.
 - Find my order now takes just a tracking code. Find my order and tracking open with the rider intro.
+
+## M7: webhooks and notifications
+
+- Signed webhooks with retries, managed on the developers page and over the API. Docs at `/docs/webhooks`.
+- A message queue page for admins.
+- Alerts on the board: due soon with no rider, not called yet, out over 3 hours.
+
+The Telegram bot (M8) is not being built.

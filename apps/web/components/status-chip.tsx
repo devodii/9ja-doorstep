@@ -7,9 +7,10 @@ import {
   PhoneSlashIcon,
   ProhibitIcon,
   SealCheckIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 
-import { type OrderStatus, STATUS_LABEL, reasonLabel } from "@/lib/status";
+import { ALERTS, type Alert, type OrderStatus, STATUS_LABEL, reasonLabel } from "@/lib/status";
 
 export const STATUS_LOOK: Record<OrderStatus, { tone: Tone; icon: Icon; action: string }> = {
   pending: { tone: "warning", icon: ClockIcon, action: "Move back to pending" },
@@ -29,6 +30,20 @@ export function StatusChip({ status, reason }: { status: OrderStatus; reason?: s
       {reason && <p className="text-xs text-muted-foreground">{reasonLabel(reason)}</p>}
     </div>
   );
+}
+
+export function AlertChips({ status, meta }: { status: OrderStatus; meta: Record<string, unknown> }) {
+  return Object.keys((meta.alerts ?? {}) as object).map((key) => {
+    const { label, statuses } = ALERTS[key as Alert];
+
+    return (
+      (statuses as OrderStatus[]).includes(status) && (
+        <Chip key={key} tone="warning" icon={WarningIcon}>
+          {label}
+        </Chip>
+      )
+    );
+  });
 }
 
 export function StatusNote({

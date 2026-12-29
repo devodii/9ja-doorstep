@@ -53,7 +53,7 @@ import { CommentForm } from "./comment-form";
 import { DeliveryMap } from "./delivery-map";
 import { OrderForm } from "./order-form";
 import { OrderTimeline } from "./order-timeline";
-import { STATUS_LOOK, StatusChip, StatusNote } from "./status-chip";
+import { STATUS_LOOK, StatusChip, StatusNote, AlertChips } from "./status-chip";
 import { StatusForm } from "./status-form";
 
 const REFRESH = [["orders"], ["events"]];
@@ -166,6 +166,9 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
             </DropdownMenu>
           )}
         </PageHeader>
+        <div className="flex flex-wrap gap-2 empty:hidden">
+          <AlertChips status={order.status} meta={order.meta} />
+        </div>
         <StatusNote status={order.status} reason={order.statusReason} note={order.statusNote} />
         <Journey
           tone={tone}

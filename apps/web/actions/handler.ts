@@ -14,7 +14,7 @@ import type { Role } from "@/lib/status";
 
 type Context<TRoles> = { auth: TRoles extends null ? null : Principal };
 
-export type Api = { method: "GET" | "POST" | "PATCH"; path: string; summary: string };
+export type Api = { method: "GET" | "POST" | "PATCH" | "DELETE"; path: string; summary: string };
 
 const nested = new AsyncLocalStorage<boolean>();
 

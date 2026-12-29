@@ -10,6 +10,7 @@ import { type Api, throttle, toAppError } from "@/actions/handler";
 import * as merchant from "@/actions/merchant";
 import * as order from "@/actions/order";
 import * as tracking from "@/actions/tracking";
+import * as webhook from "@/actions/webhook";
 import { AppError } from "@/lib/action-handler";
 import { readQuery } from "@/lib/query";
 import type { Role } from "@/lib/status";
@@ -24,7 +25,7 @@ type Action = ((...args: unknown[]) => Promise<unknown>) & {
 const SECRET_KEYS = /^telegram|cipher/i;
 
 export function endpoints() {
-  const actions = [account, branch, merchant, order, tracking].flatMap((module) => Object.values(module));
+  const actions = [account, branch, merchant, order, tracking, webhook].flatMap((module) => Object.values(module));
 
   return (actions as unknown as Action[]).flatMap((action) => {
     if (!action.api) return [];
@@ -51,7 +52,8 @@ function openapi() {
 
   for (const { method, path, summary, action, names, input } of endpoints()) {
     const query = method === "GET" && input ? Object.entries(jsonSchema(input).properties ?? {}) : [];
-    const body = method !== "GET" && input ? { "application/json": { schema: jsonSchema(input) } } : null;
+    const body =
+      (method === "POST" || method === "PATCH") && input ? { "application/json": { schema: jsonSchema(input) } } : null;
 
     paths[path] ??= {};
     paths[path][method.toLowerCase()] = {
@@ -115,7 +117,7 @@ export async function handleApi(req: NextRequest, { params }: { params: Promise<
 
     const call: unknown[] = [...args];
     if (input && method === "GET") call.push(readQuery(input as z.ZodObject, req.nextUrl.searchParams));
-    if (input && method !== "GET") {
+    if (input && (method === "POST" || method === "PATCH")) {
       call.push(
         await req.json().catch(() => {
           throw new AppError("validation_failed", "Send a JSON body");

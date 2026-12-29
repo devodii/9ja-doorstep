@@ -11,6 +11,7 @@ import {
   KeyIcon,
   MopedIcon,
   PackageIcon,
+  PaperPlaneTiltIcon,
   SignOutIcon,
   SquaresFourIcon,
   UsersThreeIcon,
@@ -32,6 +33,7 @@ const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
     { href: "/staff/people", label: "People", icon: UsersThreeIcon },
     { href: "/staff/settings", label: "Settings", icon: GearSixIcon },
     { href: "/staff/settings/api-keys", label: "API keys", icon: KeyIcon },
+    { href: "/staff/dev/outbox", label: "Message queue", icon: PaperPlaneTiltIcon },
   ],
   staff: STAFF_NAV,
   rider: [

@@ -7,6 +7,7 @@ import { cn } from "cn";
 import type * as RHF from "react-hook-form";
 
 import { Button } from "../../ui/button";
+import { Checkbox } from "../../ui/checkbox";
 import { Input } from "../../ui/input";
 import { Switch } from "../../ui/switch";
 import { Textarea } from "../../ui/textarea";
@@ -220,6 +221,37 @@ export function SwitchField<TValues extends RHF.FieldValues>({
           <Switch {...input} {...control} checked={!!value} onCheckedChange={onChange} />
         </label>
       )}
+    </Field>
+  );
+}
+
+export function CheckboxesField<TValues extends RHF.FieldValues>({
+  options,
+  ...props
+}: With<TValues, { options: { value: string; label: React.ReactNode }[] }>) {
+  const { field } = splitField<TValues, object>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, id }) => {
+        const picked: string[] = value ?? [];
+
+        return (
+          <div id={id} role="group" className="grid gap-2 sm:grid-cols-2">
+            {options.map((option) => (
+              <label key={option.value} className="flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox
+                  checked={picked.includes(option.value)}
+                  onCheckedChange={(on) =>
+                    onChange(on ? [...picked, option.value] : picked.filter((v) => v !== option.value))
+                  }
+                />
+                {option.label}
+              </label>
+            ))}
+          </div>
+        );
+      }}
     </Field>
   );
 }

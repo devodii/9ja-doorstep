@@ -165,6 +165,25 @@ export type EventFilters = {
     after?: number;
 };
 
+export type Webhook = {
+    url: string;
+    events: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment' | 'settlement.paid'>;
+    merchantId?: string;
+};
+
+export type WebhookPatch = {
+    url?: string;
+    events?: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment' | 'settlement.paid'>;
+    isActive?: boolean;
+};
+
+export type OutboxFilters = {
+    status?: 'queued' | 'sent' | 'failed' | 'dead';
+    channel?: 'webhook' | 'telegram' | 'sms';
+    limit?: number;
+    cursor?: string | null;
+};
+
 export type Assignment = {
     riderId: string | null;
 };

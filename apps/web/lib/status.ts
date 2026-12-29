@@ -4,6 +4,18 @@ export const ORDER_SOURCE = ["web", "api", "telegram"] as const;
 export const EVENT_KIND = ["created", "status", "assigned", "edited", "comment", "call", "attachment"] as const;
 export const VISIBILITY = ["internal", "merchant", "public"] as const;
 export const OUTBOX_CHANNEL = ["webhook", "telegram", "sms"] as const;
+export const WEBHOOK_EVENTS = [
+  "order.created",
+  "order.booked",
+  "order.assigned",
+  "order.in_transit",
+  "order.delivered",
+  "order.failed",
+  "order.cancelled",
+  "order.updated",
+  "order.comment",
+  "settlement.paid",
+] as const;
 export const OUTBOX_STATUS = ["queued", "sent", "failed", "dead"] as const;
 export const PAYMENT_METHOD = ["cash", "transfer", "pos"] as const;
 
@@ -120,3 +132,12 @@ export const STATUS_TARGETS: Partial<Record<Role, OrderStatus[]>> = {
 };
 
 export const EDITABLE_WHILE: Partial<Record<Role, OrderStatus[]>> = { merchant: ["pending", "booked"] };
+
+export const ALERTS = {
+  no_rider: { label: "Due soon, no rider", statuses: ["pending", "booked"] },
+  not_called: { label: "Not called yet", statuses: ["pending"] },
+  long_trip: { label: "Out over 3 hours", statuses: ["in_transit"] },
+} satisfies Record<string, { label: string; statuses: OrderStatus[] }>;
+
+export type Alert = keyof typeof ALERTS;
+export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
