@@ -41,3 +41,9 @@
 
 - Order list with search, booking, one order's page with edit, cancel and comments.
 - Admins add merchant logins from Settings. Settlements and API keys come with M9 and M6.
+
+## M5: customer tracking
+
+- A tracking page per order with progress, rider, map and arrival time, and a find my order page.
+- Staff can copy the tracking link. A text message with the link is queued when delivery starts, and is sent once the worker exists (M7).
+- The rider drawing wears the Christmas hat on every page.
