@@ -10,6 +10,7 @@ import {
   HandCoinsIcon,
   type Icon,
   KeyIcon,
+  MapTrifoldIcon,
   MopedIcon,
   PackageIcon,
   SignOutIcon,
@@ -25,6 +26,7 @@ import { ROLE_HOME, type Role } from "@/lib/status";
 const STAFF_NAV = [
   { href: "/staff", label: "Board", icon: SquaresFourIcon },
   { href: "/staff/riders", label: "Riders", icon: MopedIcon },
+  { href: "/staff/map", label: "Live map", icon: MapTrifoldIcon },
   { href: "/staff/settlements", label: "Settlements", icon: HandCoinsIcon },
 ];
 

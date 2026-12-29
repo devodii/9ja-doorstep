@@ -140,3 +140,5 @@ export const ALERTS = {
 
 export type Alert = keyof typeof ALERTS;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
+
+export const POSITION_FRESH_MINUTES = 10;

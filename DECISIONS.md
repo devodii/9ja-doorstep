@@ -407,3 +407,11 @@
 - Decision: An endpoint must be an https address. The private address check is gone
 - Why: One rule, checked once where the endpoint is saved
 - Alternatives rejected: Allowing http; looking up the address before each delivery
+
+## D-054: Google embeds for one address, Leaflet for many riders
+
+- Date: 2026-12-29
+- Milestone: M10
+- Decision: Order and tracking pages keep the Google embed. The staff map uses Leaflet with OpenStreetMap tiles. A rider position is public for 10 minutes and on the staff map for 30
+- Why: The embed shows one place and no custom pins
+- Alternatives rejected: A paid map SDK

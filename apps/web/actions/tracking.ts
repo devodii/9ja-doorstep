@@ -8,6 +8,7 @@ import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { accounts, merchants, orderEvents, orders, riderPositions, zones } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
+import { POSITION_FRESH_MINUTES } from "@/lib/status";
 
 const LIMIT = { max: 1000, minutes: 10 };
 
@@ -35,7 +36,9 @@ export const trackOrder = actionHandler({
 
     const { order, rider, merchantName, zoneName } = found;
     const moving = order.status === "in_transit";
-    const position = moving ? found.position : null;
+    const freshSince = Date.now() - POSITION_FRESH_MINUTES * 60_000;
+    const position =
+      moving && found.position && found.position.recordedAt.getTime() > freshSince ? found.position : null;
     const events = await db
       .select()
       .from(orderEvents)

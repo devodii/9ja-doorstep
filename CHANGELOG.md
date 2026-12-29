@@ -73,3 +73,8 @@ The Telegram bot (M8) is not being built.
 - Merchants see their settlements and export them as CSV. `GET /settlements` and `GET /settlements/{ref}`.
 - A cash sheet per rider per day.
 - Webhook endpoints must use https, and `settlement.paid` is sent when a payout is marked paid.
+
+## M10: live map
+
+- A staff map of riders seen in the last 30 minutes, with their orders on the way.
+- The tracking page only shows a rider position newer than 10 minutes.

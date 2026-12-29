@@ -6,11 +6,10 @@ import { addMinutes, differenceInMinutes, format, formatDistanceToNowStrict } fr
 import { estimateArrival } from "@/actions/location";
 import type { retrieveOrders } from "@/actions/order";
 import { useActionQuery } from "@/hooks/use-action-query";
+import { POSITION_FRESH_MINUTES } from "@/lib/status";
 import { lagos } from "@/lib/time";
 
 type Order = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
-
-const FRESH_MINUTES = 15;
 
 type RouteMapProps = {
   address: string;
@@ -64,7 +63,7 @@ export function RouteMap({ address, place, position, trip }: RouteMapProps) {
 
 export function DeliveryMap({ order }: { order: Order }) {
   const { position } = order;
-  const live = position && differenceInMinutes(new Date(), position.recordedAt) < FRESH_MINUTES;
+  const live = position && differenceInMinutes(new Date(), position.recordedAt) < POSITION_FRESH_MINUTES;
   const arrival = useActionQuery(["arrival", order.ref, order.address], () => estimateArrival(order.ref), {
     enabled: !!live,
     refetchInterval: 60_000,
