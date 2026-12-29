@@ -7,13 +7,16 @@ import Link from "next/link";
 
 import {
   Button,
+  Chip,
   EmptyState,
+  Journey,
   Form,
   MoneyField,
   OptionSelect,
   PageHeader,
   RadioCardsField,
-  RiderScene,
+  Person,
+  SectionCard,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -28,28 +31,35 @@ import {
 } from "@9ja-doorstep/shared-ui";
 import {
   ArrowLeftIcon,
+  ArrowSquareOutIcon,
   ChatCircleIcon,
-  CheckCircleIcon,
+  ClockCounterClockwiseIcon,
+  MapPinIcon,
+  MoneyWavyIcon,
   MopedIcon,
   PackageIcon,
   PencilSimpleIcon,
   PhoneIcon,
-  SwapIcon,
+  PlusIcon,
+  StackIcon,
+  UserCircleIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import { z } from "zod";
 
+import { postReason } from "@/actions/branch";
 import { assignRider, markOrderRead, postComment, retrieveEvents, retrieveOrders, setStatus } from "@/actions/order";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
-import { useRiders } from "@/hooks/use-lookups";
+import { useReasons, useRiders } from "@/hooks/use-lookups";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { phoneLabel } from "@/lib/phone-label";
-import { commentSchema, statusSchema } from "@/lib/schemas";
+import { commentSchema, reasonSchema, statusSchema } from "@/lib/schemas";
 import { type OrderStatus, PAYMENT_METHOD, REASONS, STATUS_LABEL, TRANSITIONS, reasonLabel } from "@/lib/status";
 import { formatMoment } from "@/lib/time";
 
 import { OrderForm } from "./order-form";
-import { StatusChip } from "./status-chip";
+import { STATUS_LOOK, StatusChip } from "./status-chip";
 
 type Order = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
 type Event = Awaited<ReturnType<typeof retrieveEvents>>["data"][number];
@@ -60,9 +70,45 @@ const changeSchema = statusSchema.omit({ collectedAmount: true, paymentMethod: t
   money: z.object({ amount: z.number().nullable(), currency: z.string(), method: z.enum(PAYMENT_METHOD) }).optional(),
 });
 
+function AddReason({ status, onAdded }: { status: OrderStatus; onAdded: (code: string) => void }) {
+  const form = useZodForm(reasonSchema, { defaultValues: { status, code: "" } });
+  const add = useAction((values: z.output<typeof reasonSchema>) => postReason(values), {
+    invalidate: [["reasons"]],
+    onSuccess: (reason) => {
+      onAdded(reason.code);
+      form.reset();
+    },
+  });
+  const submit = form.handleSubmit((values) => add.mutate(values));
+
+  return (
+    <div className="flex items-start gap-2">
+      <TextField
+        control={form.control}
+        name="code"
+        aria-label="New reason"
+        placeholder="Add your own reason"
+        wrapperClassName="flex-1"
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          void submit();
+        }}
+      />
+      <Button type="button" variant="outline" disabled={add.isPending} onClick={() => void submit()}>
+        <PlusIcon />
+        Add
+      </Button>
+    </div>
+  );
+}
+
 function StatusForm({ order, status, onDone }: { order: Order; status: OrderStatus; onDone: () => void }) {
   const delivering = status === "delivered";
-  const { codes } = REASONS[status];
+  const reasons = useReasons();
+  const builtIn = REASONS[status].codes;
+  const custom = (reasons.data ?? []).filter((r) => r.status === status).map((r) => r.code);
+  const codes = [...new Set([...builtIn, ...custom])];
   const form = useZodForm(changeSchema, {
     defaultValues: {
       status,
@@ -100,6 +146,7 @@ function StatusForm({ order, status, onDone }: { order: Order; status: OrderStat
           options={codes.map((value) => ({ value, label: reasonLabel(value) }))}
         />
       )}
+      {builtIn.length > 0 && <AddReason status={status} onAdded={(code) => form.setValue("statusReason", code)} />}
       {status === "booked" && (
         <TextField control={form.control} name="scheduledAt" label="Scheduled for" type="datetime-local" />
       )}
@@ -153,12 +200,8 @@ function describe({ kind, data, body, visibility }: Event) {
     const status = data?.to as OrderStatus;
     const money = data?.collectedAmount != null && `${formatMoney(data.collectedAmount)} by ${data.paymentMethod}`;
     const detail = [data?.reason && reasonLabel(data.reason), money, body].filter(Boolean).join(" · ");
-    return {
-      icon: status === "delivered" ? CheckCircleIcon : SwapIcon,
-      tone: status === "delivered" ? ("success" as const) : status === "failed" ? ("danger" as const) : undefined,
-      title: STATUS_LABEL[status],
-      detail,
-    };
+
+    return { ...STATUS_LOOK[status], title: STATUS_LABEL[status], detail };
   }
 
   return {
@@ -169,12 +212,14 @@ function describe({ kind, data, body, visibility }: Event) {
   };
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+const JOURNEY: OrderStatus[] = ["pending", "booked", "in_transit", "delivered"];
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-4">
-      <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-      {children}
-    </section>
+    <div className="flex items-baseline justify-between gap-3 text-sm">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium tabular-nums">{children}</dd>
+    </div>
   );
 }
 
@@ -208,69 +253,92 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
 
   const phones = [order.recipientPhone, order.recipientPhone2].filter((phone) => phone != null);
   const related = others.data?.data.filter((other) => other.ref !== orderRef) ?? [];
+  const rider = riders.data?.find((r) => r.id === order.riderId);
+  const stopped = order.status === "failed" || order.status === "cancelled";
+  const path = stopped ? [...JOURNEY.slice(0, 3), order.status] : JOURNEY;
+  const short = order.collectedAmount == null ? 0 : order.codAmount - order.collectedAmount;
+  const { tone } = STATUS_LOOK[order.status];
+  const place = [order.address, order.zoneName, "Port Harcourt"].filter(Boolean).join(", ");
 
   return (
     <>
-      <Button asChild variant="ghost" size="sm" className="self-start">
-        <Link href="/staff">
-          <ArrowLeftIcon />
-          Board
-        </Link>
-      </Button>
-      <PageHeader title={order.ref} description={`${order.merchantName} · ${formatMoment(order.createdAt)}`}>
-        <StatusChip status={order.status} reason={order.statusReason} />
-      </PageHeader>
-      <div className="flex flex-wrap gap-2">
-        {TRANSITIONS[order.status].map((next) => (
-          <Button
-            key={next}
-            variant={next === "cancelled" || next === "failed" ? "outline" : "default"}
-            onClick={() => setNext(next)}
-          >
-            {STATUS_LABEL[next]}
-          </Button>
-        ))}
-      </div>
+      <section
+        data-tone={tone}
+        className="space-y-5 rounded-3xl border bg-card bg-linear-to-br from-(--tone)/14 via-transparent to-transparent p-4 shadow-xs md:p-6"
+      >
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Link href="/staff">
+            <ArrowLeftIcon />
+            Board
+          </Link>
+        </Button>
+        <PageHeader title={order.ref} description={`${order.merchantName} · ${formatMoment(order.createdAt)}`}>
+          <StatusChip status={order.status} reason={order.statusReason} />
+        </PageHeader>
+        <Journey
+          tone={tone}
+          current={stopped ? 3 : JOURNEY.indexOf(order.status)}
+          moving={order.status === "in_transit"}
+          steps={path.map((step) => ({ label: STATUS_LABEL[step], icon: STATUS_LOOK[step].icon }))}
+        />
+        {TRANSITIONS[order.status].length > 0 && (
+          <div className="flex flex-wrap justify-center gap-2 border-t pt-4">
+            {TRANSITIONS[order.status].map((next) => {
+              const NextIcon = STATUS_LOOK[next].icon;
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+              return (
+                <Button
+                  key={next}
+                  size="lg"
+                  variant={next === "cancelled" || next === "failed" ? "outline" : "default"}
+                  onClick={() => setNext(next)}
+                >
+                  <NextIcon weight="fill" />
+                  {STATUS_LABEL[next]}
+                </Button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <Card title="Delivery">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="font-display text-2xl">{order.recipientName ?? "No name"}</p>
-                <p className="text-sm">{order.address}</p>
-                <p className="text-sm text-muted-foreground">{order.zoneName ?? "No zone"}</p>
-              </div>
-              <p className="text-2xl font-semibold tabular-nums">{formatMoney(order.codAmount)}</p>
-            </div>
-            <ul className="text-sm">
-              {order.items.map((item, i) => (
-                <li key={i}>
-                  {item.qty}× {item.name}
-                </li>
-              ))}
-            </ul>
-            {order.image && (
-              <Image src={order.image} alt="Package" width={240} height={180} className="rounded-lg border" />
-            )}
+          <SectionCard
+            icon={UserCircleIcon}
+            tone="info"
+            title="Customer"
+            action={
+              <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                <PencilSimpleIcon />
+                Edit
+              </Button>
+            }
+          >
+            <Person name={order.recipientName ?? "No name"} description={order.zoneName ?? "No zone"} />
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 rounded-xl bg-muted/60 p-3 text-sm hover:bg-muted"
+            >
+              <MapPinIcon weight="duotone" className="size-6 shrink-0 text-danger" />
+              <span className="flex-1">{order.address}</span>
+              <ArrowSquareOutIcon className="text-muted-foreground" />
+            </a>
             <div className="flex flex-wrap gap-2">
               {phones.map((phone, i) => (
-                <Button key={phone} asChild variant="outline">
+                <Button key={phone} asChild size="lg" variant={i ? "outline" : "default"}>
                   <a href={`/go/call/${order.ref}?n=${i + 1}`}>
-                    <PhoneIcon />
+                    <PhoneIcon weight="fill" />
                     {phoneLabel(phone)}
                   </a>
                 </Button>
               ))}
-              <Button variant="ghost" onClick={() => setEditing(true)}>
-                <PencilSimpleIcon />
-                Edit
-              </Button>
             </div>
-          </Card>
+          </SectionCard>
 
-          <Card title="Timeline">
-            {order.status === "in_transit" && <RiderScene className="mx-auto max-w-60" />}
+          <SectionCard icon={ClockCounterClockwiseIcon} tone="violet" title="Timeline">
             <Timeline>
               {events.data?.data.map((event) => {
                 const { detail, ...item } = describe(event);
@@ -281,42 +349,89 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
                     {...item}
                     meta={`${event.actorLabel} · ${formatMoment(event.createdAt)}`}
                   >
-                    {detail}
+                    {detail && event.kind === "comment" ? (
+                      <p className="w-fit rounded-2xl rounded-tl-sm bg-muted px-3 py-2 text-foreground">{detail}</p>
+                    ) : (
+                      detail
+                    )}
                   </TimelineItem>
                 );
               })}
             </Timeline>
             <CommentForm orderRef={orderRef} />
-          </Card>
+          </SectionCard>
         </div>
 
         <div className="space-y-4">
-          <Card title="Rider">
+          <SectionCard icon={MoneyWavyIcon} tone="success" title="Money">
+            <p className="font-display text-5xl tabular-nums">{formatMoney(order.codAmount)}</p>
+            <dl className="space-y-1.5 border-t pt-3">
+              <Fact label="Delivery fee">{order.deliveryFee == null ? "Not set" : formatMoney(order.deliveryFee)}</Fact>
+              {order.collectedAmount != null && (
+                <Fact label={`Collected by ${order.paymentMethod}`}>{formatMoney(order.collectedAmount)}</Fact>
+              )}
+            </dl>
+            {short !== 0 && (
+              <Chip tone="warning" icon={WarningIcon}>
+                {formatMoney(Math.abs(short))} {short > 0 ? "short" : "over"}
+              </Chip>
+            )}
+          </SectionCard>
+
+          <SectionCard icon={PackageIcon} tone="warning" title="Parcel">
+            <ul className="space-y-2">
+              {order.items.map((item, i) => (
+                <li key={i} className="flex items-center gap-3 text-sm">
+                  <span className="rounded-lg bg-muted px-2 py-1 font-semibold tabular-nums">{item.qty}×</span>
+                  {item.name}
+                </li>
+              ))}
+            </ul>
+            {order.image && (
+              <Image src={order.image} alt="Package" width={320} height={240} className="w-full rounded-xl border" />
+            )}
+          </SectionCard>
+
+          <SectionCard icon={MopedIcon} tone="violet" title="Rider">
+            {rider && (
+              <div className="flex items-center justify-between gap-2">
+                <Person name={rider.name} image={rider.image} description={phoneLabel(rider.phone)} />
+                <Button asChild variant="outline" size="icon" aria-label={`Call ${rider.name}`}>
+                  <a href={`tel:${rider.phone}`}>
+                    <PhoneIcon />
+                  </a>
+                </Button>
+              </div>
+            )}
             <OptionSelect
               value={order.riderId ?? "none"}
               onValueChange={(value) => assign.mutate(value === "none" ? null : value)}
               options={[
                 { value: "none", label: "Unassigned" },
-                ...(riders.data ?? []).map((rider) => ({ value: rider.id, label: rider.name })),
+                ...(riders.data ?? []).map((r) => ({ value: r.id, label: r.name })),
               ]}
               disabled={assign.isPending}
               triggerClassName="w-full"
               triggerAria-label="Rider"
             />
-          </Card>
-          <Card title="Same number">
-            {related.length === 0 && <p className="text-sm text-muted-foreground">No other orders.</p>}
-            {related.map((other) => (
-              <Link
-                key={other.ref}
-                href={`/staff/orders/${other.ref}`}
-                className="flex items-center justify-between gap-2 text-sm hover:underline"
-              >
-                <span className="tabular-nums">{other.ref}</span>
-                <StatusChip status={other.status} />
-              </Link>
-            ))}
-          </Card>
+          </SectionCard>
+
+          {related.length > 0 && (
+            <SectionCard icon={StackIcon} title="Same number">
+              {related.map((other) => (
+                <Link
+                  key={other.ref}
+                  href={`/staff/orders/${other.ref}`}
+                  className="flex items-center justify-between gap-2 rounded-lg text-sm hover:underline"
+                >
+                  <span className="tabular-nums">
+                    {other.ref} · {formatMoney(other.codAmount)}
+                  </span>
+                  <StatusChip status={other.status} />
+                </Link>
+              ))}
+            </SectionCard>
+          )}
         </div>
       </div>
 

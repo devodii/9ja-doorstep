@@ -81,3 +81,13 @@ export const orderFiltersSchema = z
   .partial();
 
 export type OrderFilters = z.output<typeof orderFiltersSchema>;
+
+export const reasonSchema = z.object({
+  status: z.enum(ORDER_STATUS),
+  code: z
+    .string("Required")
+    .trim()
+    .min(3, "Too short")
+    .max(60, "Too long")
+    .transform((text) => text.toLowerCase().replace(/[\s_]+/g, "_")),
+});

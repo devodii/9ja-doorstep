@@ -11,7 +11,7 @@ import {
 
 import { type OrderStatus, STATUS_LABEL, reasonLabel } from "@/lib/status";
 
-const LOOK: Record<OrderStatus, { tone: Tone; icon: Icon }> = {
+export const STATUS_LOOK: Record<OrderStatus, { tone: Tone; icon: Icon }> = {
   pending: { tone: "warning", icon: ClockIcon },
   booked: { tone: "info", icon: SealCheckIcon },
   in_transit: { tone: "violet", icon: MopedIcon },
@@ -23,7 +23,7 @@ const LOOK: Record<OrderStatus, { tone: Tone; icon: Icon }> = {
 export function StatusChip({ status, reason }: { status: OrderStatus; reason?: string | null }) {
   return (
     <div className="space-y-1">
-      <Chip {...LOOK[status]}>{STATUS_LABEL[status]}</Chip>
+      <Chip {...STATUS_LOOK[status]}>{STATUS_LABEL[status]}</Chip>
       {reason && <p className="text-xs text-muted-foreground">{reasonLabel(reason)}</p>}
     </div>
   );

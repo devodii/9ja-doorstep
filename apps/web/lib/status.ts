@@ -78,9 +78,9 @@ export const reasonLabel = (code: string) => code.charAt(0).toUpperCase() + code
 
 export const canTransition = (from: OrderStatus, to: OrderStatus) => TRANSITIONS[from].includes(to);
 
-export const validateReason = (status: OrderStatus, reason?: string | null) => {
+export const validateReason = (status: OrderStatus, reason?: string | null, custom: string[] = []) => {
   if (!reason) return REASONS[status].required ? ("reason_required" as const) : null;
-  return REASONS[status].codes.includes(reason) ? null : ("validation_failed" as const);
+  return [...REASONS[status].codes, ...custom].includes(reason) ? null : ("validation_failed" as const);
 };
 
 const OPEN: OrderStatus[] = ["pending", "booked", "in_transit", "failed"];

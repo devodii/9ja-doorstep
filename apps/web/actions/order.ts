@@ -5,7 +5,17 @@ import { type SQL, and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, l
 import { type Principal, ownOrders, randomToken, seesInternal } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
-import { type EventData, type Order, branches, merchants, orderEvents, orders, accounts, zones } from "@/db/schema";
+import {
+  type EventData,
+  type Order,
+  branches,
+  merchants,
+  orderEvents,
+  orders,
+  accounts,
+  reasons,
+  zones,
+} from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 import { phone } from "@/lib/from-table";
 import { match, pageWindow } from "@/lib/query";
@@ -245,7 +255,12 @@ export const setStatus = actionHandler({
         throw new AppError("invalid_transition", `Can't move from ${order.status} to ${next.status}`);
       }
 
-      const problem = validateReason(next.status, reason);
+      const custom = await tx.select().from(reasons).where(eq(reasons.status, next.status));
+      const problem = validateReason(
+        next.status,
+        reason,
+        custom.map((row) => row.code)
+      );
       if (problem) throw new AppError(problem, problem === "reason_required" ? "Pick a reason" : "Unknown reason");
 
       const starting = !sameStatus && next.status === "in_transit";

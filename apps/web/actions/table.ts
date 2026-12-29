@@ -30,9 +30,9 @@ export const retrieveRows = <T extends PgTable>(table: T, orderBy: SQL, roles?: 
     },
   });
 
-export const postRow = <T extends PgTable, S extends z.ZodType>(table: T, schema: S) =>
+export const postRow = <T extends PgTable, S extends z.ZodType>(table: T, schema: S, roles: Role[] = ["admin"]) =>
   actionHandler({
-    roles: ["admin"],
+    roles,
     schema: z.tuple([schema]) as unknown as z.ZodType<[z.output<S>], [z.input<S>]>,
     handler: async (_, values) => {
       const [row] = (await db

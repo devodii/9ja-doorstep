@@ -59,6 +59,17 @@ export const branches = pgTable("branches", {
   createdAt: createdAt(),
 });
 
+export const reasons = pgTable(
+  "reasons",
+  {
+    id: id(),
+    status: text("status", { enum: ORDER_STATUS }).notNull(),
+    code: text("code").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("reasons_status_code").on(t.status, t.code)]
+);
+
 export const zones = pgTable("zones", {
   id: id(),
   branchId: uuid("branch_id")

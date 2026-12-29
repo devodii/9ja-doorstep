@@ -11,13 +11,22 @@ import {
   Form,
   ImageField,
   PhoneField,
+  SectionCard,
   SelectField,
   SwitchField,
   TextField,
   TextareaField,
   useZodForm,
 } from "@9ja-doorstep/shared-ui";
-import { PlusIcon, TrashIcon, WarningIcon } from "@phosphor-icons/react";
+import {
+  MoneyWavyIcon,
+  NotePencilIcon,
+  PackageIcon,
+  PlusIcon,
+  TrashIcon,
+  UserCircleIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 import { useFieldArray, useWatch } from "react-hook-form";
 
 import { postOrder, putOrder, retrieveOrders } from "@/actions/order";
@@ -106,39 +115,40 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
 
   return (
     <Form form={form} onSubmit={(values) => save.mutate(values as Values)} className="space-y-6">
-      {!order && (
+      <SectionCard icon={UserCircleIcon} tone="info" title="Who it's for">
+        {!order && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              control={form.control}
+              name="merchantId"
+              label="Merchant"
+              options={(merchants.data ?? []).map((m) => ({ value: m.id, label: m.name }))}
+            />
+            <TextField control={form.control} name="externalRef" label="Merchant reference" placeholder="Optional" />
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
+          <TextField control={form.control} name="recipientName" label="Recipient" />
+          <PhoneField control={form.control} name="recipientPhone" label="Phone" />
+          <PhoneField control={form.control} name="recipientPhone2" label="Second phone" />
+          <ComboboxField
             control={form.control}
-            name="merchantId"
-            label="Merchant"
-            options={(merchants.data ?? []).map((m) => ({ value: m.id, label: m.name }))}
+            name="zoneId"
+            label="Zone"
+            placeholder="Search area"
+            options={(zones.data ?? []).map((zone) => ({
+              value: zone.id,
+              label: zone.name,
+              hint: zone.isServiceable ? undefined : "Not served",
+              keywords: zone.aliases,
+            }))}
           />
-          <TextField control={form.control} name="externalRef" label="Merchant reference" placeholder="Optional" />
         </div>
-      )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField control={form.control} name="recipientName" label="Recipient" />
-        <PhoneField control={form.control} name="recipientPhone" label="Phone" />
-        <PhoneField control={form.control} name="recipientPhone2" label="Second phone" />
-        <ComboboxField
-          control={form.control}
-          name="zoneId"
-          label="Zone"
-          placeholder="Search area"
-          options={(zones.data ?? []).map((zone) => ({
-            value: zone.id,
-            label: zone.name,
-            hint: zone.isServiceable ? undefined : "Not served",
-            keywords: zone.aliases,
-          }))}
-        />
-      </div>
-      <Duplicates merchantId={merchantId} phone={phone} />
-      <TextareaField control={form.control} name="address" label="Address" />
+        <Duplicates merchantId={merchantId} phone={phone} />
+        <TextareaField control={form.control} name="address" label="Address" />
+      </SectionCard>
 
-      <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-medium">Items</legend>
+      <SectionCard icon={PackageIcon} tone="violet" title="What's inside">
         {items.fields.map((item, index) => (
           <div key={item.id} className="flex items-start gap-2">
             <TextField
@@ -172,17 +182,24 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
           <PlusIcon />
           Add item
         </Button>
-      </fieldset>
+        <ImageField control={form.control} name="image" label="Package photo" upload={upload} />
+      </SectionCard>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <AmountField control={form.control} name="codAmount" label="Amount to collect" prefix="₦" />
-        <AmountField control={form.control} name="deliveryFee" label="Delivery fee" prefix="₦" />
-        <TextField control={form.control} name="scheduledAt" label="Scheduled for" type="datetime-local" />
-        <TextField control={form.control} name="deadlineAt" label="Deliver before" type="datetime-local" />
-      </div>
-      <SwitchField control={form.control} name="isUrgent" label="Urgent" />
-      <ImageField control={form.control} name="image" label="Package photo" upload={upload} />
-      {!order && <TextareaField control={form.control} name="internalNote" label="Internal note" />}
+      <SectionCard icon={MoneyWavyIcon} tone="success" title="Money and timing">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AmountField control={form.control} name="codAmount" label="Amount to collect" prefix="₦" />
+          <AmountField control={form.control} name="deliveryFee" label="Delivery fee" prefix="₦" />
+          <TextField control={form.control} name="scheduledAt" label="Scheduled for" type="datetime-local" />
+          <TextField control={form.control} name="deadlineAt" label="Deliver before" type="datetime-local" />
+        </div>
+        <SwitchField control={form.control} name="isUrgent" label="Urgent" />
+      </SectionCard>
+
+      {!order && (
+        <SectionCard icon={NotePencilIcon} tone="warning" title="Note for the team">
+          <TextareaField control={form.control} name="internalNote" aria-label="Internal note" />
+        </SectionCard>
+      )}
 
       <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>
         {order ? "Save changes" : "Create order"}

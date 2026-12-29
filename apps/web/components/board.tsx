@@ -27,7 +27,7 @@ import { LightningIcon, PlusIcon } from "@phosphor-icons/react";
 import { retrieveOrderCounts, retrieveOrders } from "@/actions/order";
 import { useActionQuery } from "@/hooks/use-action-query";
 import { useCursorQuery } from "@/hooks/use-cursor-query";
-import { useMerchants, useRiders, useZones } from "@/hooks/use-lookups";
+import { useMerchants, useReasons, useRiders, useZones } from "@/hooks/use-lookups";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { useUrlState } from "@/hooks/use-url-state";
 import { phoneLabel } from "@/lib/phone-label";
@@ -166,6 +166,7 @@ export function Board() {
 
   const merchants = useMerchants();
   const zones = useZones();
+  const reasons = useReasons();
   const riders = useRiders();
   const counts = useActionQuery(["orders", "counts"], () => retrieveOrderCounts(TABS));
 
@@ -178,7 +179,13 @@ export function Board() {
       multiple: true,
       options: toOptions(ORDER_STATUS, (s) => STATUS_LABEL[s as Row["status"]]),
     },
-    { id: "reason", label: "Reason", type: "options", multiple: true, options: toOptions(REASON_CODES, reasonLabel) },
+    {
+      id: "reason",
+      label: "Reason",
+      type: "options",
+      multiple: true,
+      options: toOptions([...new Set([...REASON_CODES, ...(reasons.data ?? []).map((r) => r.code)])], reasonLabel),
+    },
     {
       id: "riderId",
       label: "Rider",
