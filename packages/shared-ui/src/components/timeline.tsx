@@ -3,7 +3,7 @@ import * as React from "react";
 import type { Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 
-import type { Tone } from "./chip";
+import type { Tone } from "../lib/typescript";
 import { IconBadge } from "./icon-badge";
 
 export function Timeline({ className, ...props }: React.ComponentProps<"ol">) {

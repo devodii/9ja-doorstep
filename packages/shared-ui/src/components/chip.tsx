@@ -6,10 +6,7 @@ import { XIcon, type Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 
 import { type MixinProps, splitProps } from "../lib/mixin";
-
-export const TONES = ["neutral", "info", "violet", "success", "warning", "danger"] as const;
-
-export type Tone = (typeof TONES)[number];
+import type { Tone } from "../lib/typescript";
 
 type ChipProps = React.ComponentProps<"span"> &
   MixinProps<"icon", React.ComponentProps<Icon>> & {

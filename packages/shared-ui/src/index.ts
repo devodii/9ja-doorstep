@@ -41,3 +41,4 @@ export * from "./ui/tooltip";
 export * from "./components/combobox";
 export * from "./components/phone-input";
 export * from "./hooks/use-zod-form";
+export * from "./lib/typescript";

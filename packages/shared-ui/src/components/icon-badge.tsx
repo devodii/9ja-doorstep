@@ -3,7 +3,7 @@ import * as React from "react";
 import type { Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 
-import type { Tone } from "./chip";
+import type { Tone } from "../lib/typescript";
 
 const SIZES = {
   sm: "size-7 rounded-full [&_svg]:size-3.5",

@@ -4,9 +4,8 @@ import { cn } from "cn";
 
 import { type MixinProps, splitProps } from "../lib/mixin";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { TONES } from "./chip";
 
-const COLORS = TONES.filter((tone) => tone !== "neutral");
+const COLORS = ["info", "violet", "success", "warning", "danger"];
 
 type PersonProps = React.ComponentProps<"div"> &
   MixinProps<"avatar", React.ComponentProps<typeof Avatar>> & {
