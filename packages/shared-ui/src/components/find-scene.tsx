@@ -21,7 +21,7 @@ export function FindScene({
   const searching = state === "searching";
 
   return (
-    <div {...props} data-state={state} className={cn("relative h-40 overflow-hidden", className)}>
+    <div {...props} data-state={state} className={cn("relative h-40 overflow-hidden lg:h-72", className)}>
       <div className="absolute inset-x-0 bottom-7 grid grid-cols-4 items-end justify-items-center">
         {HOUSES.map((house) => {
           const target = found && house === TARGET;
@@ -34,7 +34,7 @@ export function FindScene({
                   key={state}
                   weight={found ? "fill" : "bold"}
                   className={cn(
-                    "absolute -top-9 size-8",
+                    "absolute -top-9 size-8 lg:-top-16 lg:size-14",
                     found ? "text-success motion-safe:animate-drop-pin" : "text-warning motion-safe:animate-hover-pin"
                   )}
                 />
@@ -42,7 +42,7 @@ export function FindScene({
               <HouseLineIcon
                 weight="duotone"
                 className={cn(
-                  "size-14 text-muted-foreground/40 transition-all delay-500 duration-500",
+                  "size-14 text-muted-foreground/40 transition-all delay-500 duration-500 lg:size-24",
                   searching && "motion-safe:animate-pulse",
                   target && "scale-125 text-success"
                 )}
@@ -56,7 +56,7 @@ export function FindScene({
       <div className="absolute inset-x-6 bottom-3 border-t-2 border-dashed border-success/40" />
       <div
         className={cn(
-          "absolute bottom-5 w-20 transition-all duration-700 ease-out",
+          "absolute bottom-5 w-20 transition-all duration-700 ease-out lg:w-40",
           state === "idle" && "left-[4%]",
           searching && "left-[4%] motion-safe:animate-patrol",
           found && "left-[37%]"

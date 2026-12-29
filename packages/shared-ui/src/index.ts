@@ -12,6 +12,7 @@ export * from "./components/fields";
 export * from "./components/find-scene";
 export * from "./components/icon-badge";
 export * from "./components/image-upload";
+export * from "./components/intro-layout";
 export * from "./components/journey";
 export * from "./components/money-input";
 export * from "./components/option-select";
