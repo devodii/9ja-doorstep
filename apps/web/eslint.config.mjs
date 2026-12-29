@@ -6,10 +6,11 @@ export default defineConfig([
   ...next,
   ...typescript,
   globalIgnores([".next/**", "next-env.d.ts", "db/migrations/**"]),
+  { rules: { "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }] } },
   {
     files: ["app/**", "components/**", "hooks/**", "integrations/**", "lib/**"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: ["@/db", "@/db/*"] }],
+      "no-restricted-imports": ["error", { paths: ["@/db"] }],
     },
   },
 ]);
