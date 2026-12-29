@@ -196,6 +196,10 @@ export const orders = pgTable(
     isUrgent: boolean("is_urgent").notNull().default(false),
     attempts: integer("attempts").notNull().default(0),
     trackingToken: text("tracking_token").notNull().unique(),
+    trackingCode: text("tracking_code")
+      .notNull()
+      .unique()
+      .default(sql`upper(substr(md5(gen_random_uuid()::text), 1, 8))`),
     settlementId: uuid("settlement_id").references(() => settlements.id),
     hasUnreadMerchantComment: boolean("has_unread_merchant_comment").notNull().default(false),
     meta: jsonb("meta").$type<Record<string, unknown>>().notNull().default({}),

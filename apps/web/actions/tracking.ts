@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, or } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { tripFor } from "@/actions/geo";
@@ -8,7 +8,6 @@ import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { accounts, merchants, orderEvents, orders, riderPositions, zones } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
-import { phone } from "@/lib/formats";
 
 const LIMIT = { max: 200, minutes: 10 };
 
@@ -72,18 +71,10 @@ export const trackOrder = actionHandler({
 export const findOrder = actionHandler({
   roles: null,
   rateLimit: { max: 10, minutes: 10 },
-  schema: z.tuple([z.object({ ref: z.string().trim().toUpperCase().max(20), phone })]),
-  handler: async (_, lookup) => {
-    const [order] = await db
-      .select({ token: orders.trackingToken })
-      .from(orders)
-      .where(
-        and(
-          eq(orders.ref, lookup.ref),
-          or(eq(orders.recipientPhone, lookup.phone), eq(orders.recipientPhone2, lookup.phone))
-        )
-      );
-    if (!order) throw new AppError("not_found", "No order matches that number and reference");
+  schema: z.tuple([z.string().trim().toUpperCase().max(20)]),
+  handler: async (_, code) => {
+    const [order] = await db.select({ token: orders.trackingToken }).from(orders).where(eq(orders.trackingCode, code));
+    if (!order) throw new AppError("not_found", "No order has that tracking code");
 
     return order;
   },

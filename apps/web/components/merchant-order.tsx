@@ -78,7 +78,7 @@ export function MerchantOrder({ orderRef }: { orderRef: string }) {
             </span>
           </span>
         }
-        description={order.externalRef ?? undefined}
+        description={[order.externalRef, `Code ${order.trackingCode}`].filter(Boolean).join(" · ")}
       >
         {open && (
           <>

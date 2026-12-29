@@ -126,7 +126,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
               </span>
             </span>
           }
-          description={`${order.merchantName} · ${formatMoment(order.createdAt)}`}
+          description={`${order.merchantName} · ${formatMoment(order.createdAt)} · Code ${order.trackingCode}`}
         >
           <Button
             variant="ghost"

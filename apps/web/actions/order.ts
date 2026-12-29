@@ -327,7 +327,9 @@ export const setStatus = actionHandler({
           eventId,
           channel: "sms",
           target: order.recipientPhone,
-          payload: { text: `Your order ${order.ref} is on the way. Follow it: ${link}` },
+          payload: {
+            text: `Your order ${order.ref} is on the way. Follow it: ${link} or use code ${order.trackingCode}`,
+          },
         });
       }
 

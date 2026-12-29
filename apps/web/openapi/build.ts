@@ -14,6 +14,7 @@ const SERVER_FIELDS = [
   "ref",
   "source",
   "trackingToken",
+  "trackingCode",
   "status",
   "statusReason",
   "statusNote",

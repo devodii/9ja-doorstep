@@ -367,3 +367,11 @@
 - Decision: A key is `9jd_<prefix>_<secret>`
 - Why: There is no test mode, so the marker says nothing
 - Alternatives rejected: `9jd_<live|test>_...` from the build plan
+
+## D-049: Find my order takes a random tracking code only
+
+- Date: 2026-12-29
+- Milestone: M5
+- Decision: Each order gets an 8 character random code from the database. `/find` takes just that code. The text message includes it, and staff and merchants see it on the order
+- Why: The owner wants one field. The order reference can't be that field because references run in sequence, which would let anyone read other customers' addresses
+- Alternatives rejected: Reference and phone number (the build plan); reference alone

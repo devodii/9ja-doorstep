@@ -1,0 +1,2 @@
+ALTER TABLE "orders" ADD COLUMN "tracking_code" text DEFAULT upper(substr(md5(gen_random_uuid()::text), 1, 8)) NOT NULL;--> statement-breakpoint
+ALTER TABLE "orders" ADD CONSTRAINT "orders_tracking_code_unique" UNIQUE("tracking_code");
