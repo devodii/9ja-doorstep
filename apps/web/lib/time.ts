@@ -26,3 +26,9 @@ export const formatMoment = (at: Date) => `${date.format(at)}, ${clock.format(at
 
 export const toInputValue = (at: Date | null) =>
   at ? new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : null;
+
+export function lagosSeason() {
+  const [, month, day] = lagosDay().split("-");
+
+  return month === "12" || (month === "01" && Number(day) <= 6) ? "christmas" : undefined;
+}
