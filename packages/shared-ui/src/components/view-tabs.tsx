@@ -21,7 +21,7 @@ export function ViewTabs({
           type="button"
           aria-current={tab.value === value ? "page" : undefined}
           onClick={() => onValueChange(tab.value)}
-          className="flex shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 pb-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:border-success aria-[current=page]:text-foreground"
+          className="flex shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 pt-2 pb-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:border-success aria-[current=page]:text-foreground md:pt-0"
         >
           {tab.label}
           {tab.count !== undefined && (

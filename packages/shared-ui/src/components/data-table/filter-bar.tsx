@@ -60,7 +60,7 @@ function FilterPill({
   return (
     <div
       className={cn(
-        "flex h-7 items-center rounded-full border text-xs font-medium transition-colors",
+        "flex h-9 items-center rounded-full border text-xs font-medium transition-colors md:h-7",
         value ? "border-ring/40 bg-success/8" : "border-dashed text-muted-foreground hover:bg-muted"
       )}
     >
@@ -69,7 +69,7 @@ function FilterPill({
           type="button"
           aria-label={`Clear ${filter.label}`}
           onClick={() => onChange(undefined)}
-          className="cursor-pointer pl-2"
+          className="flex h-full cursor-pointer items-center pl-2"
         >
           <XCircleIcon weight="fill" className="size-4 text-muted-foreground hover:text-foreground" />
         </button>

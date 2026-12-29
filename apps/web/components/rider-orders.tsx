@@ -4,8 +4,22 @@ import * as React from "react";
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { Chip, EmptyState, OptionSelect, PageHeader, Skeleton, formatMoney } from "@9ja-doorstep/shared-ui";
+import {
+  Chip,
+  type ColumnDef,
+  DataTable,
+  EmptyState,
+  FilterBar,
+  type FilterDef,
+  type FilterValues,
+  Input,
+  OptionSelect,
+  PageHeader,
+  ViewTabs,
+  formatMoney,
+} from "@9ja-doorstep/shared-ui";
 import { CloudArrowUpIcon, LightningIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { format, isAfter, subDays } from "date-fns";
@@ -13,6 +27,7 @@ import { format, isAfter, subDays } from "date-fns";
 import { retrieveOrders } from "@/actions/order";
 import { execute } from "@/lib/action-handler";
 import { cached, queued } from "@/lib/offline";
+import { STATUS_LABEL } from "@/lib/status";
 import { formatMoment, lagos, lagosDayRange } from "@/lib/time";
 
 import { RiderActions } from "./rider-actions";
@@ -29,69 +44,173 @@ const SORTS = {
 const ordersFor = async (filters: Parameters<typeof retrieveOrders>[0]) =>
   (await execute(retrieveOrders({ ...filters, limit: 100 }))).data;
 
-function RiderCard({ order, waiting }: { order: Order; waiting: boolean }) {
-  const due = order.deadlineAt ?? order.scheduledAt;
+const isLater = (order: Order) => !!order.scheduledAt && order.scheduledAt >= lagosDayRange().end;
 
+const TODAY_TABS: { value: string; label: string; matches: (order: Order) => boolean }[] = [
+  { value: "all", label: "All", matches: () => true },
+  { value: "moving", label: "On the way", matches: (o) => o.status === "in_transit" },
+  { value: "due", label: "To deliver", matches: (o) => o.status === "booked" && !isLater(o) },
+  { value: "later", label: "Later", matches: (o) => o.status === "booked" && isLater(o) },
+  { value: "pending", label: "Waiting on the office", matches: (o) => o.status === "pending" },
+  { value: "failed", label: "Failed", matches: (o) => o.status === "failed" },
+  { value: "delivered", label: "Delivered", matches: (o) => o.status === "delivered" },
+];
+
+const due = (order: Order) => {
+  const at = order.deadlineAt ?? order.scheduledAt;
+
+  return at ? formatMoment(at) : "Any time";
+};
+
+function OrderLink({ order }: { order: Order }) {
   return (
-    <li className="space-y-3 rounded-2xl border bg-card p-4 shadow-xs">
-      <Link href={`/rider/orders/${order.ref}`} className="block space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground tabular-nums">
-            {order.ref}
-            {order.isUrgent && <LightningIcon weight="fill" aria-label="Urgent" className="size-3.5 text-warning" />}
-          </p>
-          {waiting ? (
-            <Chip tone="warning" icon={CloudArrowUpIcon}>
-              Waiting to send
-            </Chip>
-          ) : (
-            <StatusChip status={order.status} />
-          )}
-        </div>
-        <div className="flex gap-3">
-          {order.image && (
-            <Image src={order.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xl border" />
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{order.recipientName ?? "No name"}</p>
-            <p className="line-clamp-2 text-sm text-muted-foreground">
-              {[order.address, order.zoneName].filter(Boolean).join(", ")}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="font-display text-3xl tabular-nums">{formatMoney(order.codAmount)}</p>
-          <p className="text-xs text-muted-foreground">{due ? formatMoment(due) : "Any time"}</p>
-        </div>
-      </Link>
-      {order.status !== "delivered" && order.status !== "cancelled" && <RiderActions order={order} />}
-    </li>
+    <Link href={`/rider/orders/${order.ref}`} className="flex items-center gap-1.5 font-medium tabular-nums">
+      {order.ref}
+      {order.isUrgent && <LightningIcon weight="fill" aria-label="Urgent" className="size-3.5 text-warning" />}
+    </Link>
   );
 }
 
-function Sections({ sections }: { sections: [string, Order[]][] }) {
+function Recipient({ order }: { order: Order }) {
+  return (
+    <Link href={`/rider/orders/${order.ref}`} className="flex gap-3">
+      {order.image && (
+        <Image src={order.image} alt="" width={48} height={48} className="size-12 shrink-0 rounded-lg border" />
+      )}
+      <span className="min-w-0">
+        <span className="block font-medium">{order.recipientName ?? "No name"}</span>
+        <span className="line-clamp-2 text-sm whitespace-normal text-muted-foreground">
+          {[order.address, order.zoneName].filter(Boolean).join(", ")}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+const Actions = ({ order, layout }: { order: Order; layout: "card" | "menu" }) =>
+  order.status !== "delivered" &&
+  order.status !== "cancelled" && (
+    <div onClick={(e) => e.stopPropagation()}>
+      <RiderActions order={order} layout={layout} />
+    </div>
+  );
+
+function OrderTable({
+  orders,
+  isLoading,
+  error,
+  children,
+}: {
+  orders: Order[];
+  isLoading: boolean;
+  error?: string;
+  children?: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [search, setSearch] = React.useState("");
+  const [filters, setFilters] = React.useState<FilterValues>({});
   const queue = useQuery({ queryKey: ["queue"], queryFn: queued, networkMode: "always" });
   const waiting = new Set(queue.data?.map((item) => item.ref));
 
-  return sections
-    .filter(([, rows]) => rows.length)
-    .map(([title, rows]) => (
-      <section key={title} className="space-y-3">
-        <h2 className="flex items-baseline gap-2 font-display text-xl">
-          {title}
-          <span className="font-sans text-xs text-muted-foreground">{rows.length}</span>
-        </h2>
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map((order) => (
-            <RiderCard key={order.ref} order={order} waiting={waiting.has(order.ref)} />
-          ))}
-        </ul>
-      </section>
-    ));
+  const statuses = [...new Set(orders.map((order) => order.status))];
+  const zones = [...new Set(orders.flatMap((order) => order.zoneName ?? []))].sort();
+  const definitions: FilterDef[] = [
+    {
+      id: "status",
+      label: "Status",
+      type: "options",
+      multiple: true,
+      options: statuses.map((value) => ({ value, label: STATUS_LABEL[value] })),
+    },
+    {
+      id: "zone",
+      label: "Zone",
+      type: "options",
+      multiple: true,
+      options: zones.map((value) => ({ value, label: value })),
+    },
+    { id: "urgent", label: "Urgent", type: "options", options: [{ value: "yes", label: "Urgent only" }] },
+  ];
+  const picked = (id: string) => (filters[id] ? ([filters[id]].flat() as string[]) : null);
+  const term = search.trim().toLowerCase();
+  const rows = orders.filter(
+    (order) =>
+      (picked("status")?.includes(order.status) ?? true) &&
+      (picked("zone")?.includes(order.zoneName ?? "") ?? true) &&
+      (!picked("urgent") || order.isUrgent) &&
+      `${order.ref} ${order.recipientName ?? ""} ${order.recipientPhone} ${order.address}`.toLowerCase().includes(term)
+  );
+
+  const chip = (order: Order) =>
+    waiting.has(order.ref) ? (
+      <Chip tone="warning" icon={CloudArrowUpIcon}>
+        Waiting to send
+      </Chip>
+    ) : (
+      <StatusChip status={order.status} />
+    );
+
+  const columns: ColumnDef<Order>[] = [
+    { id: "ref", header: "Order", cell: ({ row }) => <OrderLink order={row.original} /> },
+    { id: "recipient", header: "Recipient", cell: ({ row }) => <Recipient order={row.original} /> },
+    {
+      id: "amount",
+      header: "Amount",
+      cell: ({ row }) => <span className="font-semibold tabular-nums">{formatMoney(row.original.codAmount)}</span>,
+    },
+    { id: "status", header: "Status", cell: ({ row }) => chip(row.original) },
+    { id: "due", header: "Due", cell: ({ row }) => due(row.original) },
+    { id: "actions", header: "", cell: ({ row }) => <Actions order={row.original} layout="menu" /> },
+  ];
+
+  return (
+    <>
+      {children}
+      <Input
+        type="search"
+        aria-label="Search orders"
+        placeholder="Search name, phone, address or ref"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="h-11 md:h-9 md:max-w-sm"
+      />
+      <FilterBar filters={definitions} value={filters} onChange={setFilters} />
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(order) => order.ref}
+        isLoading={isLoading}
+        onRowClick={(order) =>
+          window.matchMedia("(min-width: 768px)").matches && router.push(`/rider/orders/${order.ref}`)
+        }
+        empty={
+          <EmptyState
+            title={orders.length ? "Nothing matches" : "No orders here"}
+            description={error ?? (orders.length ? "Clear the search or filters." : "New orders show up here.")}
+          />
+        }
+        renderCard={(order) => (
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <OrderLink order={order} />
+              {chip(order)}
+            </div>
+            <Recipient order={order} />
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-lg font-semibold tabular-nums">{formatMoney(order.codAmount)}</p>
+              <p className="text-xs text-muted-foreground">{due(order)}</p>
+            </div>
+            <Actions order={order} layout="card" />
+          </div>
+        )}
+      />
+    </>
+  );
 }
 
 export function RiderToday() {
   const [by, setBy] = React.useState<keyof typeof SORTS>("deadline");
+  const [tab, setTab] = React.useState("all");
   const today = useQuery({
     queryKey: ["orders", "rider", by],
     networkMode: "always",
@@ -107,19 +226,10 @@ export function RiderToday() {
       }),
   });
 
-  const open = today.data?.open ?? [];
   const delivered = today.data?.delivered ?? [];
-  const tomorrow = lagosDayRange().end;
-  const later = (order: Order) => !!order.scheduledAt && order.scheduledAt >= tomorrow;
+  const all = [...(today.data?.open ?? []), ...delivered];
   const cash = delivered.reduce((sum, order) => sum + (order.collectedAmount ?? 0), 0);
-  const sections: [string, Order[]][] = [
-    ["On the way", open.filter((order) => order.status === "in_transit")],
-    ["To deliver", open.filter((order) => order.status === "booked" && !later(order))],
-    ["Later", open.filter((order) => order.status === "booked" && later(order))],
-    ["Waiting on the office", open.filter((order) => order.status === "pending")],
-    ["Failed", open.filter((order) => order.status === "failed")],
-    ["Delivered today", delivered],
-  ];
+  const { matches } = TODAY_TABS.find((t) => t.value === tab)!;
 
   return (
     <>
@@ -131,13 +241,13 @@ export function RiderToday() {
           triggerAria-label="Sort"
         />
       </PageHeader>
-      {today.isLoading ? (
-        <Skeleton className="h-60 rounded-2xl" />
-      ) : open.length + delivered.length ? (
-        <Sections sections={sections} />
-      ) : (
-        <EmptyState title="Nothing to deliver yet" description={today.error?.message ?? "New orders show up here."} />
-      )}
+      <OrderTable orders={all.filter(matches)} isLoading={today.isLoading} error={today.error?.message}>
+        <ViewTabs
+          value={tab}
+          onValueChange={setTab}
+          tabs={TODAY_TABS.map((t) => ({ value: t.value, label: t.label, count: all.filter(t.matches).length }))}
+        />
+      </OrderTable>
     </>
   );
 }
@@ -155,21 +265,14 @@ export function RiderHistory() {
       ),
   });
   const since = subDays(lagosDayRange().start, 6);
-  const rows = (history.data ?? []).filter((order) => isAfter(order.updatedAt, since));
-  const days = [...new Set(rows.map((order) => format(lagos(order.updatedAt), "EEEE, d MMM")))];
+  const rows = (history.data ?? [])
+    .filter((order) => isAfter(order.updatedAt, since))
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 
   return (
     <>
       <PageHeader title="History" description="The last 7 days" />
-      {history.isLoading ? (
-        <Skeleton className="h-60 rounded-2xl" />
-      ) : rows.length ? (
-        <Sections
-          sections={days.map((day) => [day, rows.filter((o) => format(lagos(o.updatedAt), "EEEE, d MMM") === day)])}
-        />
-      ) : (
-        <EmptyState title="No history yet" description={history.error?.message ?? "Finished orders show up here."} />
-      )}
+      <OrderTable orders={rows} isLoading={history.isLoading} error={history.error?.message} />
     </>
   );
 }
