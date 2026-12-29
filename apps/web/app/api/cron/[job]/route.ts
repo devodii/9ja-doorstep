@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-import { processOutbox, raiseAlerts } from "@/actions/outbox";
+import { deliverWebhooks, raiseAlerts } from "@/actions/notify";
 
-const JOBS: Record<string, () => Promise<number>> = { outbox: processOutbox, alerts: raiseAlerts };
+const JOBS: Record<string, () => Promise<number>> = { webhooks: deliverWebhooks, alerts: raiseAlerts };
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
 export async function POST(req: Request, { params }: { params: Promise<{ job: string }> }) {

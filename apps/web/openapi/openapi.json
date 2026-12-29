@@ -776,8 +776,7 @@
                 "order.failed",
                 "order.cancelled",
                 "order.updated",
-                "order.comment",
-                "settlement.paid"
+                "order.comment"
               ]
             },
             "minItems": 1
@@ -813,8 +812,7 @@
                 "order.failed",
                 "order.cancelled",
                 "order.updated",
-                "order.comment",
-                "settlement.paid"
+                "order.comment"
               ]
             },
             "minItems": 1
@@ -826,7 +824,7 @@
         "required": [],
         "additionalProperties": false
       },
-      "OutboxFilters": {
+      "DeliveryFilters": {
         "type": "object",
         "properties": {
           "status": {
@@ -836,14 +834,6 @@
               "sent",
               "failed",
               "dead"
-            ]
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "webhook",
-              "telegram",
-              "sms"
             ]
           },
           "limit": {
@@ -989,8 +979,7 @@
               "type": "string",
               "enum": [
                 "web",
-                "api",
-                "telegram"
+                "api"
               ]
             }
           },

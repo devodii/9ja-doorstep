@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHmac } from "node:crypto";
 import { lookup } from "node:dns/promises";
 
 import { and, asc, eq, inArray, isNull, lt, lte, sql } from "drizzle-orm";
@@ -8,7 +9,6 @@ import { db } from "@/db";
 import { type EventData, accounts, branches, orderEvents, orders, outbox, webhookEndpoints } from "@/db/schema";
 import { ALERTS, type Alert, type EventKind, type Visibility, WEBHOOK_EVENTS, type WebhookEvent } from "@/lib/status";
 import { lagos } from "@/lib/time";
-import { signature } from "@/lib/webhook-signature";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Row = typeof outbox.$inferSelect;
@@ -34,6 +34,9 @@ function webhookType({ kind, visibility, data }: OrderEvent) {
 }
 
 export async function fanOut(tx: Tx, event: OrderEvent) {
+  const type = webhookType(event);
+  if (!type) return;
+
   const [found] = await tx
     .select({ order: orders, riderName: accounts.name })
     .from(orders)
@@ -42,19 +45,6 @@ export async function fanOut(tx: Tx, event: OrderEvent) {
   const { order, riderName } = found;
   const trackingUrl = `${process.env.APP_URL}/t/${order.trackingToken}`;
 
-  if (event.kind === "status" && event.data?.to === "in_transit") {
-    await tx.insert(outbox).values({
-      eventId: event.id,
-      channel: "sms",
-      target: order.recipientPhone,
-      payload: {
-        text: `Your order ${order.ref} is on the way. Follow it: ${trackingUrl} or use code ${order.trackingCode}`,
-      },
-    });
-  }
-
-  const type = webhookType(event);
-  if (!type) return;
   const endpoints = await tx
     .select()
     .from(webhookEndpoints)
@@ -79,46 +69,32 @@ export async function fanOut(tx: Tx, event: OrderEvent) {
   };
   const rows = endpoints
     .filter((endpoint) => endpoint.events.includes(type))
-    .map((endpoint) => ({ eventId: event.id, channel: "webhook" as const, target: endpoint.id, payload }));
+    .map((endpoint) => ({ eventId: event.id, target: endpoint.id, payload }));
   if (rows.length) await tx.insert(outbox).values(rows);
 }
 
-export async function webhookSecret(id: string) {
-  const [endpoint] = await db.select().from(webhookEndpoints).where(eq(webhookEndpoints.id, id));
-
-  return endpoint?.secret;
-}
-
 async function send(row: Row) {
-  if (row.channel === "sms") {
-    if (process.env.SMS_MODE === "live") throw new Error("No SMS provider is set up");
-    return { mock: true };
-  }
-
   const [endpoint] = await db.select().from(webhookEndpoints).where(eq(webhookEndpoints.id, row.target));
   if (!endpoint) throw new Error("The endpoint was removed");
 
-  const live = process.env.WEBHOOK_MODE === "live";
-  if (live && process.env.NODE_ENV === "production") {
+  if (process.env.NODE_ENV === "production") {
     const { protocol, hostname } = new URL(endpoint.url);
     const { address } = await lookup(hostname);
     if (protocol !== "https:" || PRIVATE_ADDRESS.test(address)) throw new Error("Use a public https address");
   }
 
   const body = JSON.stringify(row.payload);
-  const url = live
-    ? endpoint.url
-    : `${process.env.APP_URL}/api/mock/webhook-sink?target=${encodeURIComponent(endpoint.url)}`;
-  const response = await fetch(url, {
+  const at = Math.floor(Date.now() / 1000);
+  const digest = createHmac("sha256", endpoint.secret).update(`${at}.${body}`).digest("hex");
+  const response = await fetch(endpoint.url, {
     method: "POST",
     redirect: "manual",
     signal: AbortSignal.timeout(10_000),
     headers: {
       "Content-Type": "application/json",
-      "X-9JD-Signature": signature(endpoint.secret, body),
+      "X-9JD-Signature": `t=${at},v1=${digest}`,
       "X-9JD-Event": String(row.payload.type),
       "X-9JD-Delivery": String(row.id),
-      "X-9JD-Endpoint": endpoint.id,
     },
     body,
   });
@@ -127,7 +103,7 @@ async function send(row: Row) {
   return { status: response.status };
 }
 
-export async function processOutbox() {
+export async function deliverWebhooks() {
   const due = await db.transaction(async (tx) => {
     const rows = await tx
       .select()

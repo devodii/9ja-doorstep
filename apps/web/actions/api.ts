@@ -22,7 +22,7 @@ type Action = ((...args: unknown[]) => Promise<unknown>) & {
   idempotent?: boolean;
 };
 
-const SECRET_KEYS = /^telegram|cipher/i;
+const SECRET_KEYS = /cipher/i;
 
 export function endpoints() {
   const actions = [account, branch, merchant, order, tracking, webhook].flatMap((module) => Object.values(module));

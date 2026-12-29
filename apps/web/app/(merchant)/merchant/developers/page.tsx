@@ -12,7 +12,7 @@ export default function Page() {
         <ApiKeys />
       </section>
       <section className="space-y-4">
-        <Webhooks sandbox={process.env.WEBHOOK_MODE !== "live"} />
+        <Webhooks />
       </section>
     </div>
   );

@@ -5,7 +5,7 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
 import { accounts, branches, merchants, orders, reasons, zones } from "@/db/schema";
-import { ORDER_SOURCE, ORDER_STATUS, OUTBOX_CHANNEL, OUTBOX_STATUS, VIEWS, WEBHOOK_EVENTS } from "@/lib/status";
+import { ORDER_SOURCE, ORDER_STATUS, OUTBOX_STATUS, VIEWS, WEBHOOK_EVENTS } from "@/lib/status";
 
 type Schema = { [key: string]: unknown; type?: unknown; properties?: Record<string, Schema>; required?: string[] };
 
@@ -27,8 +27,6 @@ const SERVER_FIELDS = [
   "settlementId",
   "hasUnreadMerchantComment",
   "passwordCipher",
-  "telegramChatId",
-  "telegramLinkToken",
   "meta",
   "createdAt",
   "updatedAt",
@@ -146,9 +144,8 @@ const schemas = {
     events: { ...list(oneOf(WEBHOOK_EVENTS)), minItems: 1 },
     isActive: flag,
   }),
-  OutboxFilters: object({
+  DeliveryFilters: object({
     status: oneOf(OUTBOX_STATUS),
-    channel: oneOf(OUTBOX_CHANNEL),
     limit: { type: "integer" },
     cursor: nullable(text),
   }),

@@ -61,8 +61,8 @@ Webhook endpoints come with M7 and settlement endpoints with M9.
 
 ## M7: webhooks and notifications
 
-- Signed webhooks with retries, managed on the developers page and over the API. Docs at `/docs/webhooks`.
-- A message queue page for admins.
+- Signed webhooks with retries, managed on the developers page and over the API (`GET /deliveries` lists what was sent). Docs at `/docs/webhooks`.
+- Removed the Telegram fields. No customer texts until an SMS provider is chosen.
 - Alerts on the board: due soon with no rider, not called yet, out over 3 hours.
 
 The Telegram bot (M8) is not being built.

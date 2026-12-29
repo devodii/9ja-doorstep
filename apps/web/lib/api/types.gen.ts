@@ -167,19 +167,18 @@ export type EventFilters = {
 
 export type Webhook = {
     url: string;
-    events: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment' | 'settlement.paid'>;
+    events: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment'>;
     merchantId?: string;
 };
 
 export type WebhookPatch = {
     url?: string;
-    events?: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment' | 'settlement.paid'>;
+    events?: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment'>;
     isActive?: boolean;
 };
 
-export type OutboxFilters = {
+export type DeliveryFilters = {
     status?: 'queued' | 'sent' | 'failed' | 'dead';
-    channel?: 'webhook' | 'telegram' | 'sms';
     limit?: number;
     cursor?: string | null;
 };
@@ -197,7 +196,7 @@ export type OrderFilters = {
     riderId?: string | null;
     merchantId?: string | Array<string>;
     zoneId?: string | Array<string>;
-    source?: Array<'web' | 'api' | 'telegram'>;
+    source?: Array<'web' | 'api'>;
     urgent?: boolean;
     settled?: boolean;
     due?: 'today' | 'overdue';

@@ -1,6 +1,6 @@
 "use server";
 
-import { type SQL, and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { type Principal, randomToken } from "@/actions/auth";
@@ -8,8 +8,7 @@ import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { outbox, webhookEndpoints } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
-import { zOutboxFilters, zWebhook, zWebhookPatch } from "@/lib/api/zod.gen";
-import type { OutboxFilters } from "@/lib/api";
+import { zDeliveryFilters, zWebhook, zWebhookPatch } from "@/lib/api/zod.gen";
 import { match, pageWindow } from "@/lib/query";
 
 const ROLES = ["admin", "merchant"] satisfies Principal["role"][];
@@ -24,25 +23,6 @@ async function findEndpoint(auth: Principal, id: string) {
   if (!endpoint) throw new AppError("not_found", "Endpoint not found");
 
   return endpoint;
-}
-
-async function deliveries(auth: Principal, filters: OutboxFilters, extra?: SQL) {
-  const page = pageWindow(filters);
-  const mine = auth.merchantId
-    ? inArray(
-        outbox.target,
-        (await db.select().from(webhookEndpoints).where(owned(auth))).map((endpoint) => endpoint.id)
-      )
-    : undefined;
-  const rows = await db
-    .select()
-    .from(outbox)
-    .where(and(mine, extra, ...match(outbox, { status: filters.status, channel: filters.channel })))
-    .orderBy(desc(outbox.id))
-    .limit(page.limit)
-    .offset(page.offset);
-
-  return page.toPage(rows);
 }
 
 export const retrieveWebhooks = actionHandler({
@@ -106,7 +86,6 @@ export const testWebhook = actionHandler({
   handler: async ({ auth }, id) => {
     const endpoint = await findEndpoint(auth, id);
     await db.insert(outbox).values({
-      channel: "webhook",
       target: endpoint.id,
       payload: { id: `evt_test_${randomToken(6)}`, type: "test.ping", createdAt: new Date().toISOString(), data: {} },
     });
@@ -114,19 +93,21 @@ export const testWebhook = actionHandler({
 });
 
 export const retrieveDeliveries = actionHandler({
+  api: { method: "GET", path: "/deliveries", summary: "List webhook deliveries" },
   roles: ROLES,
-  schema: z.tuple([zOutboxFilters.optional()]),
-  handler: async ({ auth }, filters = {}) => deliveries(auth, filters),
-});
+  schema: z.tuple([zDeliveryFilters.optional()]),
+  handler: async ({ auth }, filters = {}) => {
+    const page = pageWindow(filters);
+    const rows = await db
+      .select(getTableColumns(outbox))
+      .from(outbox)
+      .innerJoin(webhookEndpoints, sql`${outbox.target} = ${webhookEndpoints.id}::text`)
+      .where(and(owned(auth), ...match(outbox, { status: filters.status })))
+      .orderBy(desc(outbox.id))
+      .limit(page.limit)
+      .offset(page.offset);
 
-export const retrieveWebhookDeliveries = actionHandler({
-  api: { method: "GET", path: "/webhooks/{id}/deliveries", summary: "List deliveries of an endpoint" },
-  roles: ROLES,
-  schema: z.tuple([z.uuid()]),
-  handler: async ({ auth }, id) => {
-    await findEndpoint(auth, id);
-
-    return deliveries(auth, { limit: 100 }, eq(outbox.target, id));
+    return page.toPage(rows);
   },
 });
 

@@ -23,7 +23,6 @@ import {
   EVENT_KIND,
   ORDER_SOURCE,
   ORDER_STATUS,
-  OUTBOX_CHANNEL,
   OUTBOX_STATUS,
   PAYMENT_METHOD,
   ROLES,
@@ -86,8 +85,6 @@ export const merchants = pgTable("merchants", {
   name: text("name").notNull(),
   code: text("code").notNull().unique(),
   contactPhone: text("contact_phone"),
-  telegramChatId: text("telegram_chat_id"),
-  telegramLinkToken: text("telegram_link_token"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: createdAt(),
 });
@@ -104,8 +101,6 @@ export const accounts = pgTable(
     passwordCipher: text("password_cipher").notNull(),
     branchId: uuid("branch_id").references(() => branches.id),
     merchantId: uuid("merchant_id").references(() => merchants.id),
-    telegramChatId: text("telegram_chat_id"),
-    telegramLinkToken: text("telegram_link_token"),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
   },
@@ -257,7 +252,6 @@ export const outbox = pgTable(
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
     eventId: bigint("event_id", { mode: "number" }).references(() => orderEvents.id),
-    channel: text("channel", { enum: OUTBOX_CHANNEL }).notNull(),
     target: text("target").notNull(),
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
     status: text("status", { enum: OUTBOX_STATUS }).notNull().default("queued"),

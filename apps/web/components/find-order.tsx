@@ -29,7 +29,7 @@ export function FindOrder() {
         <h1 aria-live="polite" className="font-display text-4xl">
           {TITLES[state]}
         </h1>
-        <p className="text-sm text-muted-foreground">Enter the tracking code from your message.</p>
+        <p className="text-sm text-muted-foreground">Enter the tracking code we gave you.</p>
       </div>
       <Form form={form} onSubmit={(values) => find.mutate(values)} className="space-y-3">
         <TextField

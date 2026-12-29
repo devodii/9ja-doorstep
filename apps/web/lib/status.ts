@@ -1,9 +1,8 @@
 export const ROLES = ["admin", "staff", "rider", "merchant"] as const;
 export const ORDER_STATUS = ["pending", "booked", "in_transit", "delivered", "failed", "cancelled"] as const;
-export const ORDER_SOURCE = ["web", "api", "telegram"] as const;
+export const ORDER_SOURCE = ["web", "api"] as const;
 export const EVENT_KIND = ["created", "status", "assigned", "edited", "comment", "call", "attachment"] as const;
 export const VISIBILITY = ["internal", "merchant", "public"] as const;
-export const OUTBOX_CHANNEL = ["webhook", "telegram", "sms"] as const;
 export const WEBHOOK_EVENTS = [
   "order.created",
   "order.booked",
@@ -14,7 +13,6 @@ export const WEBHOOK_EVENTS = [
   "order.cancelled",
   "order.updated",
   "order.comment",
-  "settlement.paid",
 ] as const;
 export const OUTBOX_STATUS = ["queued", "sent", "failed", "dead"] as const;
 export const PAYMENT_METHOD = ["cash", "transfer", "pos"] as const;

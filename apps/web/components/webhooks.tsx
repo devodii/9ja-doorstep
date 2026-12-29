@@ -1,22 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import * as React from "react";
 
 import {
   AppModal,
   Button,
   CheckboxesField,
+  Chip,
+  CodeBlock,
+  type ColumnDef,
+  DataTable,
+  EmptyState,
   Form,
   PageHeader,
   SecretValue,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
   Switch,
   TextField,
+  type Tone,
+  ViewTabs,
   useZodForm,
 } from "@9ja-doorstep/shared-ui";
-import { BookOpenIcon, FlaskIcon, PaperPlaneTiltIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, BookOpenIcon, PaperPlaneTiltIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 import {
   deleteWebhook,
+  resendDelivery,
+  retrieveDeliveries,
   postWebhook,
   putWebhook,
   retrieveWebhookSecret,
@@ -25,11 +40,96 @@ import {
 } from "@/actions/webhook";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
+import { useCursorQuery } from "@/hooks/use-cursor-query";
 import { execute } from "@/lib/action-handler";
+import type { DeliveryFilters } from "@/lib/api";
 import { zWebhook } from "@/lib/api/zod.gen";
 import { WEBHOOK_EVENTS } from "@/lib/status";
+import { formatMoment } from "@/lib/time";
 
-import { Deliveries } from "./deliveries";
+type Delivery = Awaited<ReturnType<typeof retrieveDeliveries>>["data"][number];
+type Status = Delivery["status"];
+
+const TONE: Record<Status, Tone> = { queued: "warning", sent: "success", failed: "danger", dead: "danger" };
+const TABS = [
+  { value: "all", label: "All" },
+  { value: "queued", label: "Waiting" },
+  { value: "sent", label: "Sent" },
+  { value: "dead", label: "Gave up" },
+];
+
+const kind = (delivery: Delivery) => String(delivery.payload.type);
+const outcome = (delivery: Delivery) =>
+  delivery.lastError ?? (delivery.response as { status?: number } | null)?.status?.toString() ?? "";
+
+const COLUMNS: ColumnDef<Delivery>[] = [
+  { id: "event", header: "Event", cell: ({ row }) => <code className="text-xs">{kind(row.original)}</code> },
+  {
+    id: "status",
+    header: "Status",
+    cell: ({ row }) => <Chip tone={TONE[row.original.status]}>{row.original.status}</Chip>,
+  },
+  { id: "attempts", header: "Attempts", cell: ({ row }) => row.original.attempts },
+  { id: "response", header: "Response", cell: ({ row }) => outcome(row.original) },
+  { id: "created", header: "Created", cell: ({ row }) => formatMoment(row.original.createdAt) },
+];
+
+function Deliveries() {
+  const [tab, setTab] = React.useState("all");
+  const [open, setOpen] = React.useState<Delivery | null>(null);
+  const filters: DeliveryFilters = { status: tab === "all" ? undefined : (tab as Status) };
+  const deliveries = useCursorQuery(["deliveries", filters], (page) => retrieveDeliveries({ ...filters, ...page }));
+  const resend = useAction(resendDelivery, {
+    invalidate: [["deliveries"]],
+    successMsg: "Queued to send again",
+    onSuccess: () => setOpen(null),
+  });
+
+  return (
+    <>
+      <ViewTabs value={tab} onValueChange={setTab} tabs={TABS} />
+      <DataTable
+        columns={COLUMNS}
+        data={deliveries.data}
+        pagination={deliveries.pagination}
+        getRowId={(row) => String(row.id)}
+        isLoading={deliveries.isLoading}
+        onRowClick={setOpen}
+        empty={<EmptyState icon={PaperPlaneTiltIcon} title="Nothing here" description="Deliveries show up here." />}
+        renderCard={(delivery) => (
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <code className="text-xs">{kind(delivery)}</code>
+              <p className="text-xs text-muted-foreground">{formatMoment(delivery.createdAt)}</p>
+            </div>
+            <Chip tone={TONE[delivery.status]}>{delivery.status}</Chip>
+          </div>
+        )}
+      />
+      <Sheet open={!!open} onOpenChange={(next) => !next && setOpen(null)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+          {open && (
+            <>
+              <SheetHeader>
+                <SheetTitle>{kind(open)}</SheetTitle>
+                <SheetDescription>{outcome(open) || "Not sent yet"}</SheetDescription>
+              </SheetHeader>
+              <div className="space-y-4 px-4 pb-6">
+                <CodeBlock language="json" filename="payload">
+                  {JSON.stringify(open.payload, null, 2)}
+                </CodeBlock>
+                <Button className="w-full" loading={resend.isPending} onClick={() => resend.mutate(open.id)}>
+                  <ArrowClockwiseIcon />
+                  Send again
+                </Button>
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
 
 type Endpoint = Awaited<ReturnType<typeof retrieveWebhooks>>[number];
 
@@ -84,7 +184,7 @@ function EndpointRow({ endpoint }: { endpoint: Endpoint }) {
   );
 }
 
-export function Webhooks({ sandbox }: { sandbox: boolean }) {
+export function Webhooks() {
   const endpoints = useActionQuery(["webhooks"], () => retrieveWebhooks());
   const form = useZodForm(zWebhook, { defaultValues: { url: "", events: [...WEBHOOK_EVENTS] } });
   const add = useAction(postWebhook, {
@@ -103,12 +203,6 @@ export function Webhooks({ sandbox }: { sandbox: boolean }) {
           </Link>
         </Button>
       </PageHeader>
-      {sandbox && (
-        <p data-tone="warning" className="flex items-center gap-2 rounded-lg border tone-surface px-3 py-2 text-sm">
-          <FlaskIcon weight="duotone" className="size-4 shrink-0" />
-          Sandbox mode: deliveries go to the 9ja Doorstep test receiver.
-        </p>
-      )}
       <Form form={form} onSubmit={(values) => add.mutate(values)} className="max-w-xl">
         <TextField control={form.control} name="url" label="Endpoint URL" placeholder="https://shop.ng/hooks" />
         <CheckboxesField control={form.control} name="events" label="Events" options={EVENT_OPTIONS} />
@@ -125,7 +219,7 @@ export function Webhooks({ sandbox }: { sandbox: boolean }) {
         </ul>
       )}
       <h2 className="font-display text-2xl">Deliveries</h2>
-      <Deliveries channel="webhook" />
+      <Deliveries />
     </>
   );
 }

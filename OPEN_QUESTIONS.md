@@ -33,7 +33,7 @@
 - Milestone: M3
 - Why it matters: It decides what must work without the bot.
 - Default I am building with: Rider PWA is complete on its own, Telegram is additive.
-- Status: open
+- Status: Closed. The Telegram bot is not being built (D-050).
 
 ## Q-006: How do waybill orders work, who pays and when is it delivered?
 
@@ -61,7 +61,7 @@
 - Milestone: M8
 - Why it matters: Live mode cannot be checked without one.
 - Default I am building with: Mock mode only until provided.
-- Status: open
+- Status: Closed. The Telegram bot is not being built (D-050).
 
 ## Q-010: What are the production domain and subdomains?
 

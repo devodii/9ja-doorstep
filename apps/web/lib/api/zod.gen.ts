@@ -215,8 +215,7 @@ export const zWebhook = z.object({
         'order.failed',
         'order.cancelled',
         'order.updated',
-        'order.comment',
-        'settlement.paid'
+        'order.comment'
     ])).min(1),
     merchantId: z.uuid().optional()
 });
@@ -232,23 +231,17 @@ export const zWebhookPatch = z.object({
         'order.failed',
         'order.cancelled',
         'order.updated',
-        'order.comment',
-        'settlement.paid'
+        'order.comment'
     ])).min(1).optional(),
     isActive: z.boolean().optional()
 });
 
-export const zOutboxFilters = z.object({
+export const zDeliveryFilters = z.object({
     status: z.enum([
         'queued',
         'sent',
         'failed',
         'dead'
-    ]).optional(),
-    channel: z.enum([
-        'webhook',
-        'telegram',
-        'sms'
     ]).optional(),
     limit: z.int().optional(),
     cursor: z.string().trim().nullish()
@@ -294,11 +287,7 @@ export const zOrderFilters = z.object({
         z.uuid(),
         z.array(z.uuid())
     ]).optional(),
-    source: z.array(z.enum([
-        'web',
-        'api',
-        'telegram'
-    ])).optional(),
+    source: z.array(z.enum(['web', 'api'])).optional(),
     urgent: z.boolean().optional(),
     settled: z.boolean().optional(),
     due: z.enum(['today', 'overdue']).optional(),

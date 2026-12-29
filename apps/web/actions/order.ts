@@ -4,7 +4,7 @@ import { type SQL, and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, l
 
 import { type Principal, ownOrders, randomToken, seesInternal } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
-import { fanOut } from "@/actions/outbox";
+import { fanOut } from "@/actions/notify";
 import { db } from "@/db";
 import {
   type EventData,

@@ -20,7 +20,7 @@ export const retrieveAccounts = actionHandler({
     const crew = auth.role === "admin" || auth.role === "staff";
     const scope = auth.role === "staff" ? { branchId: auth.branchId! } : {};
     const fields = crew ? { ...lookup, ...scope } : { id: auth.accountId! };
-    const { passwordCipher: _, telegramLinkToken: __, ...columns } = getTableColumns(accounts);
+    const { passwordCipher: _, ...columns } = getTableColumns(accounts);
     const { start, end } = lagosDayRange();
     const today = sql`${orders.deliveredAt} >= ${start.toISOString()} and ${orders.deliveredAt} < ${end.toISOString()}`;
     const tally = (condition: ReturnType<typeof sql>) =>

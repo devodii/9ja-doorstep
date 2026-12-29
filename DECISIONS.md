@@ -380,7 +380,7 @@
 
 - Date: 2026-12-29
 - Milestone: M7
-- Decision: M8 is not built. Alerts are stored on the order and shown as chips on the board and order page. Customer texts are queued and marked sent in mock mode until a provider is chosen
+- Decision: M8 is not built. Alerts are stored on the order and shown as chips on the board and order page
 - Why: The owner doesn't find the bot useful
 - Alternatives rejected: Building the bot; queueing alerts for a channel nobody reads
 
@@ -388,6 +388,14 @@
 
 - Date: 2026-12-29
 - Milestone: M7
-- Decision: `instrumentation.ts` sends the queue every 5 seconds and raises alerts every 5 minutes in development. Elsewhere a scheduler calls `POST /api/cron/outbox` and `/api/cron/alerts` with `CRON_SECRET`
+- Decision: `instrumentation.ts` sends the queue every 5 seconds and raises alerts every 5 minutes in development. Elsewhere a scheduler calls `POST /api/cron/webhooks` and `/api/cron/alerts` with `CRON_SECRET`
 - Why: No second terminal to run locally
 - Alternatives rejected: A separate worker script
+
+## D-052: Only what works today is shipped
+
+- Date: 2026-12-29
+- Milestone: M7
+- Decision: No message queue page, customer texts, webhook mock mode or Telegram fields. Webhooks always go to the endpoint's own address, and their deliveries show on the developers page. `settlement.paid` returns with settlements. Replaces the mock and live modes of the plan
+- Why: The owner wants the code small and easy to maintain
+- Alternatives rejected: Keeping placeholders for providers that aren't chosen
