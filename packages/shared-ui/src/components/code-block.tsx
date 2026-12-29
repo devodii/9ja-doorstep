@@ -11,8 +11,8 @@ import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
 import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { toast } from "sonner";
 
+import { useCopy } from "../hooks/use-copy";
 import type { SuggestedString } from "../lib/typescript";
 import { Button } from "../ui/button";
 import { ScrollArea, ScrollBar } from "../ui/scroll-area";
@@ -52,7 +52,7 @@ export function CodeBlock({
     () => false
   );
   const { resolvedTheme } = useTheme();
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopy();
 
   const isShell = ["bash", "sh", "shell", "zsh"].includes(language.toLowerCase());
   const showHeader = !isShell || !!filename;
@@ -86,13 +86,6 @@ export function CodeBlock({
 
   if (!mounted) return <div className={cn("h-24 w-full animate-pulse rounded-xl bg-muted", className)} />;
 
-  const onCopy = async () => {
-    await navigator.clipboard.writeText(children);
-    toast.success("Copied to clipboard");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   return (
     <TooltipProvider delayDuration={200}>
       <div
@@ -119,7 +112,9 @@ export function CodeBlock({
                 </span>
               )}
             </div>
-            {showCopyButton && !isShell && <CopyAction copied={copied} onClick={onCopy} isDark={isDarkTheme} />}
+            {showCopyButton && !isShell && (
+              <CopyAction copied={copied} onClick={() => copy(children, "Copied to clipboard")} isDark={isDarkTheme} />
+            )}
           </div>
         )}
 
@@ -135,7 +130,12 @@ export function CodeBlock({
 
           {!showHeader && showCopyButton && (
             <div className="absolute top-2 right-2 z-20 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
-              <CopyAction copied={copied} onClick={onCopy} isFloating isDark={isDarkTheme} />
+              <CopyAction
+                copied={copied}
+                onClick={() => copy(children, "Copied to clipboard")}
+                isFloating
+                isDark={isDarkTheme}
+              />
             </div>
           )}
         </ScrollArea>

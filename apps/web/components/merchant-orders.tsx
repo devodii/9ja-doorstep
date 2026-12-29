@@ -23,11 +23,12 @@ import { useActionQuery } from "@/hooks/use-action-query";
 import { useCursorQuery } from "@/hooks/use-cursor-query";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { useUrlState } from "@/hooks/use-url-state";
-import { phoneLabel } from "@/lib/phone-label";
 import { VIEWS, type View } from "@/lib/status";
 import { formatMoment } from "@/lib/time";
 
 import { StatusChip } from "./status-chip";
+
+import { Recipient } from "./recipient";
 
 type Row = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
 
@@ -50,12 +51,7 @@ const COLUMNS: ColumnDef<Row>[] = [
   {
     id: "recipient",
     header: "Recipient",
-    cell: ({ row: { original } }) => (
-      <div className="leading-tight">
-        <p className="font-medium">{original.recipientName ?? "No name"}</p>
-        <p className="text-xs text-muted-foreground tabular-nums">{phoneLabel(original.recipientPhone)}</p>
-      </div>
-    ),
+    cell: ({ row: { original } }) => <Recipient name={original.recipientName} phone={original.recipientPhone} />,
   },
   {
     id: "amount",
@@ -123,6 +119,7 @@ export function MerchantOrders() {
         renderCard={(row) => (
           <div className="space-y-2">
             {parcel(row)}
+            <Recipient name={row.recipientName} phone={row.recipientPhone} />
             <div className="flex items-end justify-between gap-3">
               <StatusChip status={row.status} reason={row.statusReason} />
               <p className="font-semibold tabular-nums">{formatMoney(row.codAmount)}</p>

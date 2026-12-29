@@ -32,13 +32,14 @@ import { useCursorQuery } from "@/hooks/use-cursor-query";
 import { useMerchants, useReasons, useRiders, useZones } from "@/hooks/use-lookups";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { useUrlState } from "@/hooks/use-url-state";
-import { phoneLabel } from "@/lib/phone-label";
 import type { OrderFilters } from "@/lib/api";
 import { ORDER_SOURCE, ORDER_STATUS, REASONS, STATUS_LABEL, VIEWS, type View, reasonLabel } from "@/lib/status";
 import { formatMoment } from "@/lib/time";
 
 import { BulkBar } from "./bulk-bar";
 import { AlertChips, StatusChip } from "./status-chip";
+
+import { Recipient } from "./recipient";
 
 type Row = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
 type Range = { from?: string; to?: string };
@@ -98,12 +99,7 @@ const COLUMNS: ColumnDef<Row>[] = [
     id: "recipient",
     header: "Recipient",
     enableSorting: false,
-    cell: ({ row: { original } }) => (
-      <div className="leading-tight">
-        <p className="font-medium">{original.recipientName ?? "No name"}</p>
-        <p className="text-xs text-muted-foreground tabular-nums">{phoneLabel(original.recipientPhone)}</p>
-      </div>
-    ),
+    cell: ({ row: { original } }) => <Recipient name={original.recipientName} phone={original.recipientPhone} />,
   },
   {
     id: "zone",
@@ -145,9 +141,9 @@ function OrderCard({ order }: { order: Row }) {
       <div className="flex items-center gap-3">
         <Photo src={order.image} />
         <div className="min-w-0 flex-1">
-          <p className="font-medium">{order.recipientName ?? phoneLabel(order.recipientPhone)}</p>
+          <Recipient name={order.recipientName} phone={order.recipientPhone} />
           <p className="truncate text-sm text-muted-foreground">
-            {order.zoneName} · {items(order)}
+            {order.zoneName ?? "No zone"} · {items(order)}
           </p>
         </div>
         <p className="font-semibold tabular-nums">{formatMoney(order.codAmount)}</p>

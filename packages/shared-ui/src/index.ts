@@ -53,4 +53,6 @@ export * from "./components/date-time-input";
 export * from "./components/time-select";
 export * from "./components/phone-input";
 export * from "./hooks/use-zod-form";
+export * from "./hooks/use-copy";
+export * from "./components/copy-button";
 export * from "./lib/typescript";

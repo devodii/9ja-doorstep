@@ -5,6 +5,7 @@ import * as React from "react";
 import { CheckIcon, CircleNotchIcon, CopyIcon, EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 
+import { useCopy } from "../hooks/use-copy";
 import { Button } from "../ui/button";
 
 export function SecretValue({
@@ -15,7 +16,7 @@ export function SecretValue({
 }: React.ComponentProps<"div"> & { reveal: () => Promise<string>; label?: string }) {
   const [value, setValue] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopy();
   const Toggle = busy ? CircleNotchIcon : value === null ? EyeIcon : EyeSlashIcon;
   const Copy = copied ? CheckIcon : CopyIcon;
 
@@ -27,12 +28,6 @@ export function SecretValue({
     } finally {
       setBusy(false);
     }
-  };
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(value ?? (await reveal()));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
   };
 
   return (
@@ -52,7 +47,13 @@ export function SecretValue({
       >
         <Toggle className={cn(busy && "animate-spin")} />
       </Button>
-      <Button type="button" variant="ghost" size="icon-sm" aria-label={`Copy ${label}`} onClick={copy}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Copy ${label}`}
+        onClick={async () => copy(value ?? (await reveal()), "Copied to clipboard")}
+      >
         <Copy className={cn(copied && "text-success")} />
       </Button>
     </div>

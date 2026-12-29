@@ -24,7 +24,7 @@ import {
   SheetTitle,
   Skeleton,
   formatMoney,
-  toast,
+  useCopy,
 } from "@9ja-doorstep/shared-ui";
 import {
   ArrowLeftIcon,
@@ -70,6 +70,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export function OrderDetail({ orderRef }: { orderRef: string }) {
+  const { copy } = useCopy();
   const [status, setNext] = React.useState<OrderStatus | null>(null);
   const [editing, setEditing] = React.useState(false);
   useOrderFeed();
@@ -131,10 +132,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
           <Button
             variant="ghost"
             size="lg"
-            onClick={async () => {
-              await navigator.clipboard.writeText(`${window.location.origin}/t/${order.trackingToken}`);
-              toast.success("Tracking link copied");
-            }}
+            onClick={() => copy(`${window.location.origin}/t/${order.trackingToken}`, "Tracking link copied")}
           >
             <LinkIcon />
             Copy link
