@@ -36,7 +36,7 @@ export function Field<TValues extends RHF.FieldValues>({
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <div {...wrapper} className={cn("space-y-1.5", wrapper.className)}>
+        <div {...wrapper} className={cn("space-y-1", wrapper.className)}>
           {label && (
             <Label htmlFor={id} {...labelProps}>
               {label}
@@ -46,11 +46,9 @@ export function Field<TValues extends RHF.FieldValues>({
             {children({ ...(field as unknown as RHF.ControllerRenderProps), id, "aria-invalid": fieldState.invalid })}
             {action}
           </div>
-          {(!!action || !!description || fieldState.error) && (
-            <p className={cn("min-h-5 text-sm", fieldState.error ? "text-danger" : "text-muted-foreground")}>
-              {fieldState.error ? (fieldState.error.message ?? fieldState.error.root?.message) : description}
-            </p>
-          )}
+          <p className={cn("min-h-5 text-sm", fieldState.error ? "text-danger" : "text-muted-foreground")}>
+            {fieldState.error ? (fieldState.error.message ?? fieldState.error.root?.message) : description}
+          </p>
         </div>
       )}
     />

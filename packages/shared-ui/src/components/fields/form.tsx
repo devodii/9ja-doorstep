@@ -32,7 +32,7 @@ export function Form<TValues extends RHF.FieldValues, TOutput = TValues>({
         }
       })}
     >
-      <fieldset disabled={form.formState.isSubmitting} className={cn("min-w-0 space-y-4", className)}>
+      <fieldset disabled={form.formState.isSubmitting} className={cn("min-w-0 space-y-2", className)}>
         {error && (
           <p
             role="alert"
