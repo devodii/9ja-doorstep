@@ -13,7 +13,8 @@ import { AmountInput } from "../amount-input";
 import { ImageUpload } from "../image-upload";
 import { MoneyInput } from "../money-input";
 import { OptionSelect, type OptionSelectProps } from "../option-select";
-import { SegmentedControl } from "../segmented-control";
+import { PhoneInput, type PhoneInputProps } from "../phone-input";
+import { RadioCards, type RadioCardsProps } from "../radio-cards";
 import { Field, type FieldProps } from "./field";
 
 export { Field, type FieldProps } from "./field";
@@ -59,6 +60,12 @@ export function TextField<TValues extends RHF.FieldValues>({
       )}
     </Field>
   );
+}
+
+export function PhoneField<TValues extends RHF.FieldValues>(props: With<TValues, PhoneInputProps>) {
+  const { field, input } = splitField<TValues, PhoneInputProps>(props);
+
+  return <Field {...field}>{(control) => <PhoneInput {...input} {...control} />}</Field>;
 }
 
 export function TextareaField<TValues extends RHF.FieldValues>(
@@ -124,15 +131,13 @@ export function MoneyField<TValues extends RHF.FieldValues>(props: With<TValues,
   );
 }
 
-type SegmentedProps = React.ComponentProps<typeof SegmentedControl>;
-
-export function SegmentedField<TValues extends RHF.FieldValues>(props: With<TValues, SegmentedProps>) {
-  const { field, input } = splitField<TValues, SegmentedProps>(props);
+export function RadioCardsField<TValues extends RHF.FieldValues>(props: With<TValues, RadioCardsProps>) {
+  const { field, input } = splitField<TValues, RadioCardsProps>(props);
 
   return (
     <Field {...field}>
       {({ value, onChange, ...control }) => (
-        <SegmentedControl {...input} {...control} value={value ?? ""} onValueChange={onChange} />
+        <RadioCards {...input} {...control} value={value ?? ""} onValueChange={onChange} />
       )}
     </Field>
   );

@@ -1,18 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { BankIcon, MapPinIcon, MoneyIcon, PhoneIcon, UserIcon } from "@phosphor-icons/react";
-import { useForm } from "react-hook-form";
+import { BankIcon, MapPinIcon, MoneyIcon, UserIcon } from "@phosphor-icons/react";
 import { z } from "zod";
 
+import { useZodForm } from "../../hooks/use-zod-form";
+import { toE164 } from "../../lib/phone";
 import { Button } from "../../ui/button";
-import { AmountField, Form, MoneyField, SelectField, SwitchField, TextField, TextareaField } from "./index";
+import { AmountField, Form, MoneyField, PhoneField, SelectField, SwitchField, TextField, TextareaField } from "./index";
 
 export default { title: "Components/Fields" } satisfies Meta;
 
 const schema = z.object({
   name: z.string().min(1, "Enter a name"),
-  phone: z.string().min(10, "Enter a valid phone number"),
+  phone: z.string().refine(toE164, "Enter a valid phone number"),
   zone: z.string().min(1, "Pick a zone"),
   address: z.string().min(1, "Enter an address"),
   fee: z.number().nullable(),
@@ -28,8 +28,7 @@ const schema = z.object({
 });
 
 function Demo() {
-  const form = useForm({
-    resolver: zodResolver(schema),
+  const form = useZodForm(schema, {
     defaultValues: {
       name: "",
       phone: "",
@@ -44,14 +43,7 @@ function Demo() {
   return (
     <Form form={form} onSubmit={() => {}} className="max-w-sm">
       <TextField control={form.control} name="name" label="Recipient" icon={UserIcon} placeholder="Ada Okafor" />
-      <TextField
-        control={form.control}
-        name="phone"
-        label="Phone"
-        icon={PhoneIcon}
-        type="tel"
-        placeholder="0803 123 4567"
-      />
+      <PhoneField control={form.control} name="phone" label="Phone" />
       <SelectField
         control={form.control}
         name="zone"

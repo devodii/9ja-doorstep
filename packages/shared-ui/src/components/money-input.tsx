@@ -11,7 +11,7 @@ import { Button } from "../ui/button";
 import { AmountInput } from "./amount-input";
 import { Chip } from "./chip";
 import { OptionSelect } from "./option-select";
-import { SegmentedControl, type SegmentedOption } from "./segmented-control";
+import { RadioCards, type RadioOption } from "./radio-cards";
 
 export type MoneyValue = { amount: number | null; currency: string; method: string };
 
@@ -20,7 +20,7 @@ type MoneyInputProps = MixinProps<"amount", Partial<React.ComponentProps<typeof 
     value: MoneyValue;
     onChange: (value: MoneyValue) => void;
     currencies?: string[];
-    methods?: SegmentedOption[];
+    methods?: RadioOption[];
     expected?: number;
   };
 
@@ -65,7 +65,7 @@ export function MoneyInput({ value, onChange, currencies = ["NGN"], methods, exp
         </div>
       )}
       {methods && (
-        <SegmentedControl
+        <RadioCards
           aria-label="Payment method"
           options={methods}
           value={value.method}

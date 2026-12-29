@@ -6,18 +6,18 @@ import { WarningCircleIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import * as RHF from "react-hook-form";
 
-type FormProps<TValues extends RHF.FieldValues> = Omit<React.ComponentProps<"form">, "onSubmit"> & {
-  form: RHF.UseFormReturn<TValues>;
-  onSubmit: (values: TValues) => unknown;
+type FormProps<TValues extends RHF.FieldValues, TOutput> = Omit<React.ComponentProps<"form">, "onSubmit"> & {
+  form: RHF.UseFormReturn<TValues, unknown, TOutput>;
+  onSubmit: (values: TOutput) => unknown;
 };
 
-export function Form<TValues extends RHF.FieldValues>({
+export function Form<TValues extends RHF.FieldValues, TOutput = TValues>({
   form,
   onSubmit,
   children,
   className,
   ...props
-}: FormProps<TValues>) {
+}: FormProps<TValues, TOutput>) {
   const error = form.formState.errors.root?.message;
 
   return (
@@ -26,7 +26,7 @@ export function Form<TValues extends RHF.FieldValues>({
       {...props}
       onSubmit={form.handleSubmit(async (values) => {
         try {
-          await onSubmit(values);
+          await onSubmit(values as TOutput);
         } catch (e) {
           form.setError("root", { message: e instanceof Error ? e.message : "Something went wrong" });
         }
