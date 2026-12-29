@@ -27,3 +27,4 @@
 - Validation schemas and types are generated from an OpenAPI document built from the tables.
 - Riders page, settings for merchants, zones and branch hours, and bulk assign and status changes on the board.
 - Date and time pickers, a single status menu on the order page, and avatar and product images in the sample data.
+- The order page shows the delivery address on a map with a directions link.

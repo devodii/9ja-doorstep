@@ -303,3 +303,11 @@
 - Decision: The seed uses DiceBear avatars and DummyJSON product photos
 - Why: The owner wants to see real looking images while building
 - Alternatives rejected: Committing image files. These links are for sample data only, real uploads still go to UploadThing
+
+## D-041: The order page embeds Google Maps
+
+- Date: 2026-12-29
+- Milestone: M2
+- Decision: The address is shown with Google's keyless map embed
+- Why: Orders have an address and no coordinates, and Google can search an address
+- Alternatives rejected: Leaflet now, which needs coordinates we do not have until M10

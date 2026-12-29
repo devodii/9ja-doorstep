@@ -329,16 +329,26 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
             }
           >
             <Person name={order.recipientName ?? "No name"} description={order.zoneName ?? "No zone"} />
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-3 rounded-xl bg-muted/60 p-3 text-sm hover:bg-muted"
-            >
-              <MapPinIcon weight="duotone" className="size-6 shrink-0 text-danger" />
-              <span className="flex-1">{order.address}</span>
-              <ArrowSquareOutIcon className="text-muted-foreground" />
-            </a>
+            <div className="overflow-hidden rounded-xl border">
+              <iframe
+                title={`Map of ${place}`}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="block h-56 w-full dark:hue-rotate-180 dark:invert-90"
+              />
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 border-t bg-muted/60 p-3 text-sm hover:bg-muted"
+              >
+                <MapPinIcon weight="duotone" className="size-6 shrink-0 text-danger" />
+                <span className="flex-1">{order.address}</span>
+                <span className="font-medium">Directions</span>
+                <ArrowSquareOutIcon className="text-muted-foreground" />
+              </a>
+            </div>
             <div className="flex flex-wrap gap-2">
               {phones.map((phone, i) => (
                 <Button key={phone} asChild size="lg" variant={i ? "outline" : "default"}>
