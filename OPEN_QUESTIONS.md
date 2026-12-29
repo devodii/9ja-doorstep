@@ -83,3 +83,10 @@
 - Why it matters: Alerts depend on them.
 - Default I am building with: 09:00 to 16:00, editable in settings.
 - Status: open
+
+## Q-013: Should recipients with phone numbers outside Nigeria be accepted?
+
+- Milestone: M1
+- Why it matters: It decides whether validation rejects other countries.
+- Default I am building with: Any valid number is accepted, Nigeria is preselected.
+- Status: open

@@ -20,7 +20,7 @@
 
 - Date: 2026-12-29
 - Milestone: M0
-- Decision: Reason codes are a config list per status in `lib/status.ts`, validated in the service layer.
+- Decision: Reason codes are a config list per status in `lib/status.ts`, validated in the order actions.
 - Why: Decided in the build plan.
 - Alternatives rejected: Not specified in the plan.
 
@@ -124,7 +124,7 @@
 
 - Date: 2026-12-29
 - Milestone: M0
-- Decision: Stored as Telegram file ids and proxied, with no object storage.
+- Decision: Telegram photos and voice notes are stored as file ids and proxied. Images uploaded in the app follow D-030.
 - Why: Decided in the build plan.
 - Alternatives rejected: Not specified in the plan.
 
@@ -196,7 +196,7 @@
 
 - Date: 2026-12-29
 - Milestone: M0
-- Decision: One `Chip` covers badges and status labels. Status colours are its tones.
+- Decision: One `Chip` covers badges and status labels. A tone only sets `--tone`, and the colors come from theme variables.
 - Why: Fewer overlapping components.
 - Alternatives rejected: Separate Badge and StatusBadge.
 
@@ -247,3 +247,19 @@
 - Decision: The cursor is an opaque string holding an offset
 - Why: It works with every sort order
 - Alternatives rejected: Keyset pagination per sort column
+
+## D-032: Validation comes from the tables
+
+- Date: 2026-12-29
+- Milestone: M1
+- Decision: Zod schemas are built from the Drizzle tables with drizzle-zod in `lib/from-table.ts`, and `lib/schemas.ts` only lists what a table cannot express
+- Why: A new column needs no second edit
+- Alternatives rejected: Hand written Zod objects
+
+## D-033: Phones use libphonenumber
+
+- Date: 2026-12-29
+- Milestone: M1
+- Decision: Numbers are stored as E.164 and parsed with Nigeria as the default country
+- Why: One library handles the input and the server
+- Alternatives rejected: A Nigeria only regular expression
