@@ -16,19 +16,19 @@ const BUILDINGS = [
 
 const WHEELS = [140, 262];
 
-export function RiderScene({ className, ...props }: React.ComponentProps<"svg">) {
+export function RiderScene({ mark, className, ...props }: React.ComponentProps<"svg"> & { mark?: boolean }) {
   return (
     <svg
       role="status"
       aria-label="Loading"
-      viewBox="0 0 400 190"
+      viewBox={mark ? "84 12 212 164" : "0 0 400 190"}
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
       {...props}
-      className={cn("w-full overflow-hidden mask-x-from-75%", className)}
+      className={cn("w-full overflow-hidden", !mark && "mask-x-from-75%", className)}
     >
-      <g className="fill-foreground/6 motion-safe:animate-city">
+      <g className={cn("fill-foreground/6 motion-safe:animate-city", mark && "hidden")}>
         {[0, 400].map((offset) =>
           BUILDINGS.map(([x, width, height]) => (
             <rect key={offset + x} x={offset + x} y={170 - height} width={width} height={height} rx="4" />
@@ -36,29 +36,31 @@ export function RiderScene({ className, ...props }: React.ComponentProps<"svg">)
         )}
       </g>
 
-      <path d="M24 172H376" className="stroke-foreground/15" strokeWidth="2" />
-      <path
-        d="M40 182H360"
-        className="stroke-success/60 motion-safe:animate-road"
-        strokeWidth="3"
-        strokeDasharray="22 18"
-      />
-
-      {[
-        [34, 78, 34],
-        [20, 104, 52],
-        [48, 130, 28],
-      ].map(([x, y, width], i) => (
+      <g className={cn(mark && "hidden")}>
+        <path d="M24 172H376" className="stroke-foreground/15" strokeWidth="2" />
         <path
-          key={y}
-          d={`M${x} ${y}h${width}`}
-          className="stroke-success/50 opacity-0 motion-safe:animate-streak"
-          style={{ animationDelay: `${i * 0.3}s` }}
+          d="M40 182H360"
+          className="stroke-success/60 motion-safe:animate-road"
           strokeWidth="3"
+          strokeDasharray="22 18"
         />
-      ))}
 
-      <g className="motion-safe:animate-drive-in">
+        {[
+          [34, 78, 34],
+          [20, 104, 52],
+          [48, 130, 28],
+        ].map(([x, y, width], i) => (
+          <path
+            key={y}
+            d={`M${x} ${y}h${width}`}
+            className="stroke-success/50 opacity-0 motion-safe:animate-streak"
+            style={{ animationDelay: `${i * 0.3}s` }}
+            strokeWidth="3"
+          />
+        ))}
+      </g>
+
+      <g className={cn(!mark && "motion-safe:animate-drive-in")}>
         {[0, 1, 2].map((i) => (
           <circle
             key={i}

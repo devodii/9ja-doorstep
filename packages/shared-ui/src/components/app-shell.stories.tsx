@@ -4,8 +4,8 @@ import { ChartPieSliceIcon, GearSixIcon, MopedIcon, PackageIcon, ReceiptIcon } f
 import { ThemeProvider } from "next-themes";
 
 import { AppShell, AppShellNavItem } from "./app-shell";
-import { IconBadge } from "./icon-badge";
 import { PageHeader } from "./page-header";
+import { RiderScene } from "./rider-scene";
 
 export default { title: "Components/AppShell" } satisfies Meta;
 
@@ -14,7 +14,7 @@ export const Staff: StoryObj = {
     <ThemeProvider attribute="class">
       <div className="-m-6">
         <AppShell
-          brand={<IconBadge icon={MopedIcon} tone="success" />}
+          brand={<RiderScene mark aria-hidden className="size-10" />}
           nav={[
             { label: "Board", icon: PackageIcon, active: true, badge: 12 },
             { label: "Riders", icon: MopedIcon },

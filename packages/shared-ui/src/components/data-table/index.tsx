@@ -2,14 +2,7 @@
 
 import * as React from "react";
 
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ArrowsDownUpIcon,
-  CaretLeftIcon,
-  CaretRightIcon,
-  PackageIcon,
-} from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowUpIcon, ArrowsDownUpIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { type ColumnDef, type SortingState, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { cn } from "cn";
 
@@ -54,7 +47,7 @@ export function DataTable<TData>({
   data,
   getRowId,
   isLoading,
-  empty = <EmptyState icon={PackageIcon} title="Nothing here yet" />,
+  empty = <EmptyState title="Nothing here yet" />,
   sorting = [],
   onSortingChange,
   pagination,
