@@ -33,6 +33,22 @@
         ],
         "additionalProperties": false
       },
+      "Position": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
       "Login": {
         "type": "object",
         "properties": {
@@ -895,6 +911,10 @@
             "format": "date"
           },
           "deliveredOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "updatedFrom": {
             "type": "string",
             "format": "date"
           },

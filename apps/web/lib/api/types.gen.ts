@@ -11,6 +11,11 @@ export type Item = {
     productId?: string;
 };
 
+export type Position = {
+    lat: number;
+    lng: number;
+};
+
 export type Login = {
     email: string;
     password: string;
@@ -182,6 +187,7 @@ export type OrderFilters = {
     scheduledFrom?: string;
     scheduledTo?: string;
     deliveredOn?: string;
+    updatedFrom?: string;
     sort?: {
         by: 'deadline' | 'scheduled' | 'created' | 'zone';
         desc?: boolean;

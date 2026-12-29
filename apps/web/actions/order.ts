@@ -12,6 +12,7 @@ import {
   merchants,
   orderEvents,
   orders,
+  riderPositions,
   accounts,
   reasons,
   zones,
@@ -74,6 +75,7 @@ function conditions(owned: SQL | undefined, { view, ...rest }: OrderFilters) {
     f.createdTo ? lt(orders.createdAt, lagosDayRange(f.createdTo).end) : undefined,
     f.scheduledFrom ? gte(orders.scheduledAt, lagosDayRange(f.scheduledFrom).start) : undefined,
     f.scheduledTo ? lt(orders.scheduledAt, lagosDayRange(f.scheduledTo).end) : undefined,
+    f.updatedFrom ? gte(orders.updatedAt, lagosDayRange(f.updatedFrom).start) : undefined,
     f.deliveredOn ? gte(orders.deliveredAt, lagosDayRange(f.deliveredOn).start) : undefined,
     f.deliveredOn ? lt(orders.deliveredAt, lagosDayRange(f.deliveredOn).end) : undefined,
     term ? ilike(searchText, `%${term}%`) : undefined
@@ -98,20 +100,24 @@ export const retrieveOrders = actionHandler({
         merchantName: merchants.name,
         zoneName: zones.name,
         rider: { id: accounts.id, name: accounts.name, image: accounts.image, phone: accounts.phone },
+        position: { lat: riderPositions.lat, lng: riderPositions.lng, recordedAt: riderPositions.recordedAt },
       })
       .from(orders)
       .innerJoin(merchants, eq(orders.merchantId, merchants.id))
       .leftJoin(zones, eq(orders.zoneId, zones.id))
       .leftJoin(accounts, eq(orders.riderId, accounts.id))
+      .leftJoin(riderPositions, eq(orders.riderId, riderPositions.riderId))
       .where(conditions(ownOrders(auth), filters))
       .orderBy(sql`${direction(column)} nulls last`, desc(orders.createdAt))
       .limit(page.limit)
       .offset(page.offset);
 
     return page.toPage(
-      rows.map(({ order, rider, ...names }) => ({
+      rows.map(({ order, rider, position, ...names }) => ({
         ...order,
         ...names,
+        position:
+          order.status === "in_transit" || (auth.role !== "merchant" && order.status !== "delivered") ? position : null,
         rider: rider?.id ? { ...rider, phone: auth.role === "merchant" ? null : rider.phone } : null,
       }))
     );
@@ -227,7 +233,11 @@ export const putOrder = actionHandler({
 
       const [updated] = await tx
         .update(orders)
-        .set({ ...Object.fromEntries(changes.map((c) => [c.field, c.new])), updatedAt: new Date() })
+        .set({
+          ...Object.fromEntries(changes.map((c) => [c.field, c.new])),
+          ...(changes.some((c) => c.field === "address" || c.field === "zoneId") && { lat: null, lng: null }),
+          updatedAt: new Date(),
+        })
         .where(eq(orders.id, order.id))
         .returning();
       await record(tx, auth, order.id, "edited", { data: { changes } });

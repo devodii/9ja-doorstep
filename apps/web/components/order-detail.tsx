@@ -8,18 +8,14 @@ import Link from "next/link";
 import {
   Button,
   Chip,
-  DateTimeField,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   EmptyState,
   Journey,
-  Form,
-  MoneyField,
   OptionSelect,
   PageHeader,
-  RadioCardsField,
   Person,
   SectionCard,
   Sheet,
@@ -27,166 +23,38 @@ import {
   SheetHeader,
   SheetTitle,
   Skeleton,
-  TextField,
-  TextareaField,
   formatMoney,
-  useZodForm,
 } from "@9ja-doorstep/shared-ui";
 import {
   ArrowLeftIcon,
-  ArrowSquareOutIcon,
   CaretDownIcon,
   ClockCounterClockwiseIcon,
-  MapPinIcon,
   MoneyWavyIcon,
   MopedIcon,
   PackageIcon,
   PencilSimpleIcon,
   PhoneIcon,
-  PlusIcon,
   StackIcon,
   UserCircleIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
-import { z } from "zod";
-
-import { postReason } from "@/actions/branch";
-import { assignRider, markOrderRead, postComment, retrieveEvents, retrieveOrders, setStatus } from "@/actions/order";
+import { assignRider, markOrderRead, retrieveEvents, retrieveOrders } from "@/actions/order";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
-import { useReasons, useRiders } from "@/hooks/use-lookups";
+import { useRiders } from "@/hooks/use-lookups";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { phoneLabel } from "@/lib/phone-label";
-import { zComment, zReason, zStatusChange } from "@/lib/api/zod.gen";
-import { type OrderStatus, PAYMENT_METHOD, REASONS, STATUS_LABEL, TRANSITIONS, reasonLabel } from "@/lib/status";
+import { type OrderStatus, STATUS_LABEL, TRANSITIONS } from "@/lib/status";
 import { formatMoment } from "@/lib/time";
 
+import { CommentForm } from "./comment-form";
+import { DeliveryMap } from "./delivery-map";
 import { OrderForm } from "./order-form";
 import { OrderTimeline } from "./order-timeline";
 import { STATUS_LOOK, StatusChip } from "./status-chip";
-
-type Order = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
+import { StatusForm } from "./status-form";
 
 const REFRESH = [["orders"], ["events"]];
-
-const changeSchema = zStatusChange.omit({ collectedAmount: true, paymentMethod: true }).extend({
-  money: z.object({ amount: z.number().nullable(), currency: z.string(), method: z.enum(PAYMENT_METHOD) }).optional(),
-});
-
-function AddReason({ status, onAdded }: { status: OrderStatus; onAdded: (code: string) => void }) {
-  const form = useZodForm(zReason, { defaultValues: { status, code: "" } });
-  const add = useAction((values: z.output<typeof zReason>) => postReason(values), {
-    invalidate: [["reasons"]],
-    onSuccess: (reason) => {
-      onAdded(reason.code);
-      form.reset();
-    },
-  });
-  const submit = form.handleSubmit((values) => add.mutate(values));
-
-  return (
-    <div className="flex items-start gap-2">
-      <TextField
-        control={form.control}
-        name="code"
-        aria-label="New reason"
-        placeholder="Add your own reason"
-        wrapperClassName="flex-1"
-        onKeyDown={(e) => {
-          if (e.key !== "Enter") return;
-          e.preventDefault();
-          void submit();
-        }}
-      />
-      <Button type="button" variant="outline" disabled={add.isPending} onClick={() => void submit()}>
-        <PlusIcon />
-        Add
-      </Button>
-    </div>
-  );
-}
-
-function StatusForm({ order, status, onDone }: { order: Order; status: OrderStatus; onDone: () => void }) {
-  const delivering = status === "delivered";
-  const reasons = useReasons();
-  const builtIn = REASONS[status].codes;
-  const custom = (reasons.data ?? []).filter((r) => r.status === status).map((r) => r.code);
-  const codes = [...new Set([...builtIn, ...custom])];
-  const form = useZodForm(changeSchema, {
-    defaultValues: {
-      status,
-      statusReason: null,
-      statusNote: null,
-      money: delivering ? { amount: order.codAmount, currency: "NGN", method: "cash" } : undefined,
-    },
-  });
-  const change = useAction(
-    ({ money, ...values }: z.output<typeof changeSchema>) =>
-      setStatus(
-        order.ref,
-        { ...values, collectedAmount: money?.amount ?? undefined, paymentMethod: money?.method },
-        crypto.randomUUID()
-      ),
-    { invalidate: REFRESH, successMsg: `Marked ${STATUS_LABEL[status].toLowerCase()}`, onSuccess: onDone }
-  );
-
-  return (
-    <Form form={form} onSubmit={(values) => change.mutate(values)}>
-      {delivering && (
-        <MoneyField
-          control={form.control}
-          name="money"
-          label="Amount collected"
-          expected={order.codAmount}
-          methods={PAYMENT_METHOD.map((value) => ({ value, label: value === "pos" ? "POS" : reasonLabel(value) }))}
-        />
-      )}
-      {codes.length > 0 && (
-        <RadioCardsField
-          control={form.control}
-          name="statusReason"
-          label="Reason"
-          options={codes.map((value) => ({ value, label: reasonLabel(value) }))}
-        />
-      )}
-      {builtIn.length > 0 && <AddReason status={status} onAdded={(code) => form.setValue("statusReason", code)} />}
-      {status === "booked" && <DateTimeField control={form.control} name="scheduledAt" label="Scheduled for" />}
-      <TextareaField control={form.control} name="statusNote" label="Note" />
-      <Button type="submit" size="lg" className="w-full" disabled={change.isPending}>
-        {STATUS_LOOK[status].action}
-      </Button>
-    </Form>
-  );
-}
-
-function CommentForm({ orderRef }: { orderRef: string }) {
-  const form = useZodForm(zComment, { defaultValues: { body: "", visibility: "internal" } });
-  const post = useAction((values: z.output<typeof zComment>) => postComment(orderRef, values, crypto.randomUUID()), {
-    invalidate: REFRESH,
-    onSuccess: () => form.reset(),
-  });
-
-  return (
-    <Form form={form} onSubmit={(values) => post.mutate(values)} className="space-y-3">
-      <TextareaField control={form.control} name="body" aria-label="Comment" placeholder="Add a comment" />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <RadioCardsField
-          control={form.control}
-          name="visibility"
-          options={[
-            { value: "internal", label: "Team only" },
-            { value: "merchant", label: "Merchant sees it" },
-          ]}
-          className="flex flex-wrap"
-          cardClassName="min-h-8 gap-2 px-2.5 py-1.5 text-xs"
-        />
-        <Button type="submit" size="sm" disabled={post.isPending}>
-          Comment
-        </Button>
-      </div>
-    </Form>
-  );
-}
 
 const JOURNEY: OrderStatus[] = ["pending", "booked", "in_transit", "delivered"];
 
@@ -234,7 +102,6 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
   const path = stopped ? [...JOURNEY.slice(0, 3), order.status] : JOURNEY;
   const short = order.collectedAmount == null ? 0 : order.codAmount - order.collectedAmount;
   const { tone } = STATUS_LOOK[order.status];
-  const place = [order.address, order.zoneName, "Port Harcourt"].filter(Boolean).join(", ");
 
   return (
     <>
@@ -299,26 +166,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
             }
           >
             <Person name={order.recipientName ?? "No name"} description={order.zoneName ?? "No zone"} />
-            <div className="overflow-hidden rounded-xl border">
-              <iframe
-                title={`Map of ${place}`}
-                src={`https://www.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="block h-56 w-full dark:hue-rotate-180 dark:invert-90"
-              />
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-3 border-t bg-muted/60 p-3 text-sm hover:bg-muted"
-              >
-                <MapPinIcon weight="duotone" className="size-6 shrink-0 text-danger" />
-                <span className="flex-1">{order.address}</span>
-                <span className="font-medium">Directions</span>
-                <ArrowSquareOutIcon className="text-muted-foreground" />
-              </a>
-            </div>
+            <DeliveryMap order={order} />
             <div className="flex flex-wrap gap-2">
               {phones.map((phone, i) => (
                 <Button key={phone} asChild size="lg" variant={i ? "outline" : "default"}>
@@ -423,7 +271,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
             <SheetTitle>{status && STATUS_LOOK[status].action}</SheetTitle>
           </SheetHeader>
           <div className="px-4 pb-6">
-            {status && <StatusForm order={order} status={status} onDone={() => setNext(null)} />}
+            {status && <StatusForm order={order} status={status} canAddReason onDone={() => setNext(null)} />}
           </div>
         </SheetContent>
       </Sheet>

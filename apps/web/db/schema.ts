@@ -178,6 +178,8 @@ export const orders = pgTable(
     recipientPhone2: text("recipient_phone_2"),
     recipientEmail: text("recipient_email"),
     address: text("address").notNull(),
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
     zoneId: uuid("zone_id").references(() => zones.id),
     items: jsonb("items").$type<OrderItem[]>().notNull(),
     image: text("image"),

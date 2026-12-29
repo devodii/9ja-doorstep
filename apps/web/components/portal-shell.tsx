@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { AppShell, AppShellNavItem, Button, Person, RiderScene } from "@9ja-doorstep/shared-ui";
 import {
+  ClockCounterClockwiseIcon,
   GearSixIcon,
   type Icon,
   MopedIcon,
@@ -16,6 +17,7 @@ import {
 
 import { logout } from "@/actions/session";
 import { useAction } from "@/hooks/use-action";
+import { forgetDevice } from "@/lib/offline";
 import { ROLE_HOME, type Role } from "@/lib/status";
 
 const STAFF_NAV = [
@@ -30,7 +32,10 @@ const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
     { href: "/staff/settings", label: "Settings", icon: GearSixIcon },
   ],
   staff: STAFF_NAV,
-  rider: [{ href: "/rider", label: "Today", icon: MopedIcon }],
+  rider: [
+    { href: "/rider", label: "Today", icon: MopedIcon },
+    { href: "/rider/history", label: "History", icon: ClockCounterClockwiseIcon },
+  ],
   merchant: [{ href: "/merchant/orders", label: "Orders", icon: PackageIcon }],
 };
 
@@ -39,7 +44,12 @@ type PortalShellProps = { role: Role; name: string; image: string | null; childr
 export function PortalShell({ role, name, image, children }: PortalShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const signOut = useAction(logout, { onSuccess: () => router.replace("/login") });
+  const signOut = useAction(logout, {
+    onSuccess: async () => {
+      await forgetDevice();
+      router.replace("/login");
+    },
+  });
 
   return (
     <AppShell

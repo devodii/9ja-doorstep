@@ -1,10 +1,9 @@
-import { EmptyState, PageHeader } from "@9ja-doorstep/shared-ui";
+import type { Metadata } from "next";
+
+import { RiderToday } from "@/components/rider-orders";
+
+export const metadata: Metadata = { title: "Today" };
 
 export default function Page() {
-  return (
-    <>
-      <PageHeader title="Today" />
-      <EmptyState title="Nothing here yet" description="Your deliveries for today will show here." />
-    </>
-  );
+  return <RiderToday />;
 }

@@ -10,6 +10,11 @@ export const zItem = z.object({
     productId: z.uuid().optional()
 });
 
+export const zPosition = z.object({
+    lat: z.number(),
+    lng: z.number()
+});
+
 export const zLogin = z.object({
     email,
     password: secret
@@ -252,6 +257,7 @@ export const zOrderFilters = z.object({
     scheduledFrom: z.iso.date().optional(),
     scheduledTo: z.iso.date().optional(),
     deliveredOn: z.iso.date().optional(),
+    updatedFrom: z.iso.date().optional(),
     sort: z.object({
         by: z.enum([
             'deadline',

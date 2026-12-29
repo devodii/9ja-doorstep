@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 
 import { Portal } from "@/components/portal";
+import { RiderSync } from "@/components/rider-sync";
 import { lagos } from "@/lib/time";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -9,7 +10,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div data-season={christmas ? "christmas" : undefined} className="contents">
-      <Portal roles={["rider"]}>{children}</Portal>
+      <Portal roles={["rider"]}>
+        <RiderSync />
+        {children}
+      </Portal>
     </div>
   );
 }
