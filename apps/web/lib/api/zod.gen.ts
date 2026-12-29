@@ -263,6 +263,26 @@ export const zSettlementLookup = z.object({
     merchantId: z.uuid().optional()
 });
 
+export const zNewProduct = z.object({
+    merchantId: z.uuid(),
+    name: z.string().trim().min(1)
+});
+
+export const zStockMovement = z.object({
+    productId: z.uuid(),
+    kind: z.enum([
+        'received',
+        'returned',
+        'removed'
+    ]),
+    qty: z.int().gte(1),
+    note: z.string().trim().nullish()
+});
+
+export const zProductLookup = z.object({
+    merchantId: z.uuid().optional()
+});
+
 export const zAssignment = z.object({
     riderId: z.uuid().nullable()
 });

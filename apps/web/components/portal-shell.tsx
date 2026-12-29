@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { AppModal, AppShell, AppShellNavItem, Button, Person, RiderScene } from "@9ja-doorstep/shared-ui";
 import {
+  ArchiveIcon,
   ClockCounterClockwiseIcon,
   GearSixIcon,
   HandCoinsIcon,
@@ -27,6 +28,7 @@ const STAFF_NAV = [
   { href: "/staff", label: "Board", icon: SquaresFourIcon },
   { href: "/staff/riders", label: "Riders", icon: MopedIcon },
   { href: "/staff/map", label: "Live map", icon: MapTrifoldIcon },
+  { href: "/staff/stock", label: "Stock", icon: ArchiveIcon },
   { href: "/staff/settlements", label: "Settlements", icon: HandCoinsIcon },
 ];
 
@@ -44,6 +46,7 @@ const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
   ],
   merchant: [
     { href: "/merchant/orders", label: "Orders", icon: PackageIcon },
+    { href: "/merchant/stock", label: "Stock", icon: ArchiveIcon },
     { href: "/merchant/settlements", label: "Settlements", icon: HandCoinsIcon },
     { href: "/merchant/developers", label: "Developers", icon: KeyIcon },
   ],

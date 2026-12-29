@@ -24,6 +24,7 @@ import {
   ORDER_SOURCE,
   ORDER_STATUS,
   OUTBOX_STATUS,
+  STOCK_KIND,
   PAYMENT_METHOD,
   ROLES,
   VISIBILITY,
@@ -234,6 +235,35 @@ export const orderEvents = pgTable(
   },
   (t) => [index("order_events_order").on(t.orderId, t.id)]
 );
+
+export const products = pgTable(
+  "products",
+  {
+    id: id(),
+    merchantId: uuid("merchant_id")
+      .notNull()
+      .references(() => merchants.id),
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("products_name").on(t.merchantId, sql`lower(${t.name})`)]
+);
+
+export const stockMovements = pgTable("stock_movements", {
+  id: id(),
+  productId: uuid("product_id")
+    .notNull()
+    .references(() => products.id),
+  branchId: uuid("branch_id")
+    .notNull()
+    .references(() => branches.id),
+  qty: integer("qty").notNull(),
+  kind: text("kind", { enum: STOCK_KIND }).notNull(),
+  orderId: uuid("order_id").references(() => orders.id),
+  note: text("note"),
+  createdBy: uuid("created_by").references(() => accounts.id),
+  createdAt: createdAt(),
+});
 
 export const webhookEndpoints = pgTable("webhook_endpoints", {
   id: id(),

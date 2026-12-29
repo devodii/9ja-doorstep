@@ -62,7 +62,7 @@ async function once<T>(owner: string, key: string, run: () => Promise<T>): Promi
 export function toAppError(e: unknown) {
   if (e instanceof z.ZodError) return new AppError("validation_failed", e.issues[0].message, e.issues);
   if ((e as { cause?: { code?: string } }).cause?.code === "23505") {
-    return new AppError("conflict", "That email, phone or code is already in use");
+    return new AppError("conflict", "That name, email, phone or code is already in use");
   }
 
   if ((e as { cause?: { code?: string } }).cause?.code === "23503") {

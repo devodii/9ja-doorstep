@@ -415,3 +415,11 @@
 - Decision: Order and tracking pages keep the Google embed. The staff map uses Leaflet with OpenStreetMap tiles. A rider position is public for 10 minutes and on the staff map for 30
 - Why: The embed shows one place and no custom pins
 - Alternatives rejected: A paid map SDK
+
+## D-055: Stock is products and movements, matched by item name
+
+- Date: 2026-12-29
+- Milestone: M11
+- Decision: A merchant tracks stock by having products. Delivering an order takes off every item whose name matches a product, ignoring case. No per-merchant flag, SKU or product id on the order
+- Why: The least code that keeps counts right, and it works for orders from the API too
+- Alternatives rejected: A `tracks_stock` flag; a required product picker on each item

@@ -33,6 +33,7 @@ import type { z } from "zod";
 import { type Control, useFieldArray, useWatch } from "react-hook-form";
 
 import { postOrder, putOrder, retrieveOrders } from "@/actions/order";
+import { retrieveProducts } from "@/actions/product";
 import { upload } from "@/hooks/upload";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
@@ -113,6 +114,9 @@ export function OrderForm({ order, asMerchant, onSaved }: OrderFormProps) {
     name: ["merchantId", "recipientPhone", "zoneId"],
   });
   const zones = useZones();
+  const products = useActionQuery(["products", merchantId], () => retrieveProducts({ merchantId }), {
+    enabled: asMerchant || !!merchantId,
+  });
 
   React.useEffect(() => {
     const fee = zones.data?.find((zone) => zone.id === zoneId)?.deliveryFee;
@@ -167,6 +171,7 @@ export function OrderForm({ order, asMerchant, onSaved }: OrderFormProps) {
             <TextField
               control={form.control}
               name={`items.${index}.name`}
+              list="products"
               aria-label="Item"
               placeholder="Item"
               wrapperClassName="flex-1"
@@ -191,6 +196,11 @@ export function OrderForm({ order, asMerchant, onSaved }: OrderFormProps) {
             </Button>
           </div>
         ))}
+        <datalist id="products">
+          {products.data?.map((product) => (
+            <option key={product.id} value={product.name} />
+          ))}
+        </datalist>
         <Button type="button" variant="outline" size="sm" onClick={() => items.append({ name: "", qty: 1 })}>
           <PlusIcon />
           Add item
