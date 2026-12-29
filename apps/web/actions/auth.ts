@@ -1,8 +1,7 @@
 import "server-only";
 
-import { hash } from "@node-rs/argon2";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
@@ -21,9 +20,33 @@ export type Principal = {
   label: string;
 };
 
-export const hashPassword = (password: string) => hash(password);
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 export const randomToken = (bytes = 24) => randomBytes(bytes).toString("base64url");
+
+function passwordKey() {
+  if (!process.env.PASSWORD_KEY) throw new Error("PASSWORD_KEY is not set");
+
+  return createHash("sha256").update(process.env.PASSWORD_KEY).digest();
+}
+
+export function sealPassword(password: string) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", passwordKey(), iv);
+  const body = Buffer.concat([cipher.update(password, "utf8"), cipher.final()]);
+
+  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64");
+}
+
+export function openPassword(sealed: string) {
+  const bytes = Buffer.from(sealed, "base64");
+  const decipher = createDecipheriv("aes-256-gcm", passwordKey(), bytes.subarray(0, 12));
+  decipher.setAuthTag(bytes.subarray(12, 28));
+
+  return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString("utf8");
+}
+
+export const passwordMatches = (password: string, sealed: string) =>
+  timingSafeEqual(Buffer.from(sha256(password)), Buffer.from(sha256(openPassword(sealed))));
 
 export function ownOrders({ role, branchId, accountId, merchantId }: Principal) {
   if (role === "staff") return eq(orders.branchId, branchId!);
@@ -44,12 +67,11 @@ export async function startSession(accountId: string) {
   });
 }
 
-export async function startSessionForEmail(email: string) {
+export async function activeAccount(email: string) {
   const [account] = await db
     .select()
     .from(accounts)
     .where(and(eq(accounts.email, email.toLowerCase()), eq(accounts.isActive, true)));
-  if (account) await startSession(account.id);
 
   return account;
 }

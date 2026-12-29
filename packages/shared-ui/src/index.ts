@@ -15,6 +15,7 @@ export * from "./components/page-header";
 export * from "./components/person";
 export * from "./components/rider-scene";
 export * from "./components/radio-cards";
+export * from "./components/secret-value";
 export * from "./components/splash-screen";
 export * from "./components/theme-toggle";
 export * from "./components/timeline";

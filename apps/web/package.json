@@ -31,7 +31,6 @@
   "dependencies": {
     "@9ja-doorstep/shared-ui": "workspace:*",
     "@next/env": "^16.5.3",
-    "@node-rs/argon2": "^2.2.2",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.109.0",
     "drizzle-orm": "^0.45.4",

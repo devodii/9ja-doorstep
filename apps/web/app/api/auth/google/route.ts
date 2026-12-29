@@ -2,7 +2,7 @@ import { OAuth2Client } from "google-auth-library";
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { randomToken, startSessionForEmail } from "@/actions/auth";
+import { activeAccount, randomToken, startSession } from "@/actions/auth";
 import { ROLE_HOME } from "@/lib/status";
 
 const STATE_COOKIE = "9jd_oauth_state";
@@ -39,8 +39,9 @@ export async function GET(req: NextRequest) {
     const profile = ticket.getPayload();
     if (!profile?.email || !profile.email_verified) return to("/login?error=google_failed");
 
-    const account = await startSessionForEmail(profile.email);
-    if (!account) return to("/login?error=no_account");
+    const account = await activeAccount(profile.email);
+    if (!account || account.role === "merchant") return to("/login?error=no_account");
+    await startSession(account.id);
 
     return to(ROLE_HOME[account.role]);
   } catch (e) {

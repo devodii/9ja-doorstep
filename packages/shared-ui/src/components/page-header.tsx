@@ -14,7 +14,9 @@ export function PageHeader({ title, description, children, className, ...props }
         <h1 className="font-display text-3xl leading-none md:text-4xl">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
-      {children && <div className="flex items-center gap-2">{children}</div>}
+      {children && (
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto [&>input]:flex-1">{children}</div>
+      )}
     </header>
   );
 }

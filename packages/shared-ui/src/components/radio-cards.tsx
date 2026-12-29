@@ -21,8 +21,8 @@ export function RadioCards({ options, className, ...mixProps }: RadioCardsProps)
     <RadioGroup {...rest} className={cn("grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2", className)}>
       {options.map(({ value, label, description, icon: IconComponent }) => (
         <Label
-          {...card}
           key={value}
+          {...card}
           className={cn(
             "group min-h-12 cursor-pointer gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:bg-muted/60 has-data-[state=checked]:border-success has-data-[state=checked]:bg-success/5",
             card.className

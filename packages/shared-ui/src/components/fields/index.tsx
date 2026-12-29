@@ -89,7 +89,9 @@ export function PhoneField<TValues extends RHF.FieldValues>(props: With<TValues,
 
   return (
     <Field {...field}>
-      {(control) => <PhoneInput {...input} {...control} onChange={(value) => control.onChange(value || null)} />}
+      {({ value, ...control }) => (
+        <PhoneInput {...input} {...control} value={value ?? ""} onChange={(next) => control.onChange(next || null)} />
+      )}
     </Field>
   );
 }

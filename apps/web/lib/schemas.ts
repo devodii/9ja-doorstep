@@ -1,7 +1,7 @@
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-import { accounts, branches, merchants, orderEvents, orders, zones } from "../db/schema";
+import { accounts, branches, merchants, orders, zones } from "../db/schema";
 import { fromTable } from "./from-table";
 import { ORDER_SOURCE, ORDER_STATUS, VIEWS, type View } from "./status";
 
@@ -35,13 +35,15 @@ export const statusSchema = createInsertSchema(orders, { scheduledAt: z.coerce.d
   })
   .required({ status: true });
 
-export const commentSchema = createInsertSchema(orderEvents)
-  .pick({})
-  .extend({ body: z.string().trim().min(1, "Required"), visibility: z.enum(["internal", "merchant"]).optional() });
-
-export const accountSchema = fromTable(accounts).extend({
-  password: z.string().min(8, "At least 8 characters").optional(),
+export const commentSchema = z.object({
+  body: z.string().trim().min(1, "Required"),
+  visibility: z.enum(["internal", "merchant"]).optional(),
 });
+
+const password = z.string("Required").min(8, "At least 8 characters");
+
+export const accountSchema = fromTable(accounts).extend({ password: password.nullish() });
+export const newAccountSchema = accountSchema.extend({ password });
 export const merchantSchema = fromTable(merchants);
 export const zoneSchema = fromTable(zones);
 export const branchSchema = fromTable(branches);

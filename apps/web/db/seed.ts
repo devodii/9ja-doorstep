@@ -1,5 +1,5 @@
 import { postAccount } from "@/actions/account";
-import { type Principal, hashPassword, runAs } from "@/actions/auth";
+import { type Principal, runAs, sealPassword } from "@/actions/auth";
 import { postZone } from "@/actions/branch";
 import { postMerchant } from "@/actions/merchant";
 import { assignRider, postCall, postComment, postOrder, setStatus } from "@/actions/order";
@@ -78,7 +78,7 @@ const [admin] = await db
     phone: "+2348030000001",
     email: "admin@9jadoorstep.test",
     branchId: branch.id,
-    passwordHash: await hashPassword(PASSWORD),
+    passwordCipher: sealPassword(PASSWORD),
   })
   .returning();
 

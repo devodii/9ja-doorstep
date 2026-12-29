@@ -1,5 +1,5 @@
 {
-  "id": "82f461cf-40f4-46be-a618-b55679105045",
+  "id": "8af45d2d-573e-40f7-b4ba-ee12c587d82b",
   "prevId": "fe2536fe-5649-44da-bb99-7f20f285da78",
   "version": "7",
   "dialect": "postgresql",
@@ -37,7 +37,7 @@
           "name": "email",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "image": {
           "name": "image",
@@ -45,8 +45,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "password_hash": {
-          "name": "password_hash",
+        "password_cipher": {
+          "name": "password_cipher",
           "type": "text",
           "primaryKey": false,
           "notNull": true

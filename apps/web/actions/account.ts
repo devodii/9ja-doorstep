@@ -1,15 +1,15 @@
 "use server";
 
-import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { hashPassword } from "@/actions/auth";
+import { openPassword, sealPassword } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { accounts, orders } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 import { match } from "@/lib/query";
-import { accountSchema } from "@/lib/schemas";
+import { accountSchema, newAccountSchema } from "@/lib/schemas";
 import { ROLES } from "@/lib/status";
 import { lagosDayRange } from "@/lib/time";
 
@@ -27,7 +27,7 @@ export const retrieveAccounts = actionHandler({
       !crew || current
         ? { id: auth.accountId! }
         : { ...lookup, ...(auth.role === "staff" && { branchId: auth.branchId! }) };
-    const { passwordHash: _, telegramLinkToken: __, ...columns } = getTableColumns(accounts);
+    const { passwordCipher: _, telegramLinkToken: __, ...columns } = getTableColumns(accounts);
     const { start, end } = lagosDayRange();
     const today = sql`${orders.deliveredAt} >= ${start.toISOString()} and ${orders.deliveredAt} < ${end.toISOString()}`;
     const tally = (condition: ReturnType<typeof sql>) =>
@@ -51,13 +51,29 @@ export const retrieveAccounts = actionHandler({
   },
 });
 
+export const retrievePassword = actionHandler({
+  roles: ["admin"],
+  schema: z.tuple([z.uuid()]),
+  handler: async ({ auth }, id) => {
+    if (auth.kind === "api_key") throw new AppError("forbidden", "Sign in to view passwords");
+
+    const [account] = await db
+      .select()
+      .from(accounts)
+      .where(and(eq(accounts.id, id), inArray(accounts.role, ["staff", "rider"])));
+    if (!account) throw new AppError("not_found", "Not found");
+
+    return openPassword(account.passwordCipher);
+  },
+});
+
 export const postAccount = actionHandler({
   roles: ["admin"],
-  schema: z.tuple([accountSchema.required({ password: true })]),
-  handler: async (_, { password, ...data }) => {
+  schema: z.tuple([newAccountSchema]),
+  handler: async ({ auth }, { password, ...data }) => {
     const [account] = await db
       .insert(accounts)
-      .values({ ...data, passwordHash: await hashPassword(password) })
+      .values({ branchId: auth.branchId, ...data, passwordCipher: sealPassword(password) })
       .returning({ id: accounts.id });
 
     return account;
@@ -72,7 +88,7 @@ export const putAccount = actionHandler({
 
     await db
       .update(accounts)
-      .set({ ...data, ...(password && { passwordHash: await hashPassword(password) }) })
+      .set({ ...data, ...(password && { passwordCipher: sealPassword(password) }) })
       .where(eq(accounts.id, id));
   },
 });

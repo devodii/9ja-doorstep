@@ -83,7 +83,13 @@ export function actionHandler<
 
       return key && context.auth ? await once(context.auth.accountId ?? context.auth.label, key, run) : await run();
     } catch (e) {
-      const error = e instanceof z.ZodError ? new AppError("validation_failed", e.issues[0].message, e.issues) : e;
+      const duplicate = (e as { cause?: { code?: string } }).cause?.code === "23505";
+      const error =
+        e instanceof z.ZodError
+          ? new AppError("validation_failed", e.issues[0].message, e.issues)
+          : duplicate
+            ? new AppError("conflict", "That email, phone or code is already in use")
+            : e;
       if (!(error instanceof AppError)) throw error;
 
       return { __error: { code: error.code, message: error.message, details: error.details } } as TResult;

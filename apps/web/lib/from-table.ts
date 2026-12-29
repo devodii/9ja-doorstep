@@ -30,7 +30,7 @@ const SERVER_COLUMNS = [
   "paymentMethod",
   "settlementId",
   "hasUnreadMerchantComment",
-  "passwordHash",
+  "passwordCipher",
   "telegramChatId",
   "telegramLinkToken",
   "meta",

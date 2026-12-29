@@ -81,7 +81,7 @@ export const accounts = pgTable(
     phone: text("phone").notNull().unique(),
     email: text("email").notNull().unique(),
     image: text("image"),
-    passwordHash: text("password_hash").notNull(),
+    passwordCipher: text("password_cipher").notNull(),
     branchId: uuid("branch_id").references(() => branches.id),
     merchantId: uuid("merchant_id").references(() => merchants.id),
     telegramChatId: text("telegram_chat_id"),

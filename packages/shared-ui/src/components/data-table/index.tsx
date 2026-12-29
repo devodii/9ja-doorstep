@@ -155,8 +155,8 @@ export function DataTable<TData>({
                     ))
                   : rows.map((r) => (
                       <TableRow
-                        {...row}
                         key={r.id}
+                        {...row}
                         data-state={selected.includes(r.id) ? "selected" : undefined}
                         onClick={() => onRowClick?.(r.original)}
                         className={cn(onRowClick && "cursor-pointer", row.className, getRowClassName?.(r.original))}
@@ -171,7 +171,7 @@ export function DataTable<TData>({
                           </TableCell>
                         )}
                         {r.getVisibleCells().map((c) => (
-                          <TableCell {...cell} key={c.id} className={cn("px-3 py-3", cell.className)}>
+                          <TableCell key={c.id} {...cell} className={cn("px-3 py-3", cell.className)}>
                             {flexRender(c.column.columnDef.cell, c.getContext())}
                           </TableCell>
                         ))}
