@@ -248,14 +248,6 @@
 - Why: It works with every sort order
 - Alternatives rejected: Keyset pagination per sort column
 
-## D-032: Validation comes from the tables
-
-- Date: 2026-12-29
-- Milestone: M1
-- Decision: Zod schemas are built from the Drizzle tables with drizzle-zod in `lib/from-table.ts`, and `lib/schemas.ts` only lists what a table cannot express
-- Why: A new column needs no second edit
-- Alternatives rejected: Hand written Zod objects
-
 ## D-033: Phones use libphonenumber
 
 - Date: 2026-12-29
