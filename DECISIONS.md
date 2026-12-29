@@ -1,0 +1,209 @@
+# Decisions
+
+## D-001: Six order statuses
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Statuses are pending, booked, in_transit, delivered, failed, cancelled. Booked means the recipient confirmed. Failed can return to booked.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-002: Text columns for enums
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Status, role, source, kind and visibility are text columns with TypeScript enums, not Postgres enums.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-003: Reason codes live in config
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Reason codes are a config list per status in `lib/status.ts`, validated in the service layer.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-004: Unassigned means no rider
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Unassigned is `rider_id IS NULL`. No placeholder rider.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-005: One event log
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Comments, status history, edits, assignments, calls and attachments are all rows in `order_events`. Append only.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-006: Items are JSON on the order
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: A products table arrives only with stock tracking.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-007: Money is whole naira
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Integer columns.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-008: Merchants and recipients differ
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Merchants are users with a role. Recipients have no account and use a tracking token.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-009: Branch is the tenancy boundary
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: No organisation table.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-010: Side effects go through outbox
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Webhook, Telegram and SMS channels default to mock mode. Webhook mock still signs and sends over HTTP to an in-app sink.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-011: Telegram bot scope
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: The bot does push, one-tap status, photo and voice capture, live location, reply-to-comment, merchant group cards, digests, lookup and login codes. It does not create or list orders.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-012: Call buttons are logged
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Call buttons go through `/go/call/[ref]`, which logs a call event and redirects to `tel:`.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-013: No WhatsApp
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: No WhatsApp parsing, integration or links.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-014: Password sessions and API keys
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Login is phone or email plus password with server sessions, behind `resolvePrincipal`. API keys resolve to the same Principal type.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-015: Polling for realtime
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: The board polls on the `order_events.id` cursor. Server-sent events can replace it later with no schema change.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-016: Telegram file ids for attachments
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Stored as Telegram file ids and proxied, with no object storage.
+- Why: Decided in the build plan.
+- Alternatives rejected: Not specified in the plan.
+
+## D-017: Monorepo following stellar-tools
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: `apps/web` holds the app, `packages/shared-ui` holds components and Storybook. No `src/` directory.
+- Why: Asked for by the owner.
+- Alternatives rejected: Single app with `src/server`.
+
+## D-018: `actions/` replaces `src/server/services`
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Domain functions live in `apps/web/actions`, the database in `apps/web/db`, outbound channels in `apps/web/integrations`.
+- Why: Asked for by the owner.
+- Alternatives rejected: The layout in plan section 3.
+
+## D-019: The principal is never an argument
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Actions resolve the caller on the server. Telegram and cron code set it through a server-only wrapper.
+- Why: Exported server actions are callable by clients, so a principal argument could be forged.
+- Alternatives rejected: `(principal, input)` on exported actions.
+
+## D-020: No automated test suites
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Done-when checks are run by hand against the running app, with Playwright MCP and real requests.
+- Why: Asked for by the owner.
+- Alternatives rejected: Vitest and Playwright suites.
+
+## D-021: Reason can change without a status change
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: `setStatus` accepts the current status when only the reason or note changes.
+- Why: Staff mark a pending order as not picking calls, which the transition table does not allow.
+- Alternatives rejected: Adding self transitions to every status.
+
+## D-022: Extra failed reasons
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: `failed` also accepts `customer_unavailable` and `expired`.
+- Why: Asked for by the owner.
+- Alternatives rejected: A separate expired status.
+
+## D-023: Idempotency keys table
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: A thirteenth table stores `Idempotency-Key` for 24 hours.
+- Why: Retries must not record anything twice.
+- Alternatives rejected: In-memory storage.
+
+## D-024: Payment mode on delivery
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: Orders record how the money was collected: cash, transfer or POS. The currency picker offers only NGN.
+- Why: Asked for by the owner. D-007 keeps money in naira.
+- Alternatives rejected: Amount only.
+
+## D-025: Chip instead of Badge
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: One `Chip` covers badges and status labels. Status colours are its tones.
+- Why: Fewer overlapping components.
+- Alternatives rejected: Separate Badge and StatusBadge.
+
+## D-026: Filters and sorting run on the server
+
+- Date: 2026-12-29
+- Milestone: M0
+- Decision: `DataTable` and `FilterBar` are controlled and send their state with pagination.
+- Why: Client filtering only searches the loaded page.
+- Alternatives rejected: TanStack filtered row model.
