@@ -10,7 +10,7 @@ export * from "./components/icon-badge";
 export * from "./components/money-input";
 export * from "./components/option-select";
 export * from "./components/page-header";
-export * from "./components/rider-loader";
+export * from "./components/rider-scene";
 export * from "./components/segmented-control";
 export * from "./components/splash-screen";
 export * from "./components/theme-toggle";
