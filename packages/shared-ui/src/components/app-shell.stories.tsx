@@ -14,7 +14,7 @@ export const Staff: StoryObj = {
     <ThemeProvider attribute="class">
       <div className="-m-6">
         <AppShell
-          brand={<RiderScene mark aria-hidden className="size-10" />}
+          brand={<RiderScene mark still aria-hidden className="size-10" />}
           nav={[
             { label: "Board", icon: PackageIcon, active: true, badge: 12 },
             { label: "Riders", icon: MopedIcon },

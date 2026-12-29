@@ -16,7 +16,12 @@ const BUILDINGS = [
 
 const WHEELS = [140, 262];
 
-export function RiderScene({ mark, className, ...props }: React.ComponentProps<"svg"> & { mark?: boolean }) {
+export function RiderScene({
+  mark,
+  still,
+  className,
+  ...props
+}: React.ComponentProps<"svg"> & { mark?: boolean; still?: boolean }) {
   return (
     <svg
       role="status"
@@ -26,7 +31,7 @@ export function RiderScene({ mark, className, ...props }: React.ComponentProps<"
       strokeLinecap="round"
       strokeLinejoin="round"
       {...props}
-      className={cn("w-full overflow-hidden", !mark && "mask-x-from-75%", className)}
+      className={cn("w-full overflow-hidden", !mark && "mask-x-from-75%", still && "**:animate-none!", className)}
     >
       <g className={cn("fill-foreground/6 motion-safe:animate-city", mark && "hidden")}>
         {[0, 400].map((offset) =>
