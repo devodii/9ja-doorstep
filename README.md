@@ -47,3 +47,7 @@ Set `PASSWORD_KEY` in `apps/web/.env` to a long random value, for example from `
 Only admin, staff and rider emails can use it.
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `apps/web/.env`, and add `<your app url>/api/auth/google` as an authorised redirect URI in the Google console.
+
+## Schemas
+
+Validation schemas and types in `apps/web/lib/api` are generated, so don't edit them. After changing a table or `apps/web/openapi/build.ts`, run `pnpm openapi` and commit the result.

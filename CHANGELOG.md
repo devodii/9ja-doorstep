@@ -24,3 +24,4 @@
 - Admin people page to add and edit staff and riders, with passwords that can be revealed.
 - New order form with a repeat number warning, and the order page with status changes, rider assignment, calls, comments and timeline.
 - Redesigned order page with a delivery journey, custom status reasons and a Christmas hat on the rider portal.
+- Validation schemas and types are generated from an OpenAPI document built from the tables.

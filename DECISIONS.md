@@ -287,3 +287,11 @@
 - Decision: `data-season` on the page on the rider portal gives the rider a Santa hat from 1 December to 6 January. No other screen is decorated. Light mode has a tinted page, white cards, grey secondary text and visible input borders.
 - Why: Asked for by the owner. The copied theme gave no contrast between page, card and text.
 - Alternatives rejected: Lights, snow and icons around the pages, which the owner found cluttered.
+
+## D-038: Schemas are generated from an OpenAPI document
+
+- Date: 2026-12-29
+- Milestone: M2
+- Decision: `openapi/build.ts` writes `openapi.json` from the Drizzle tables, and `@hey-api/openapi-ts` generates the types and zod schemas in `lib/api`. Parsers OpenAPI can't describe (phone, email, date, slug) live in `lib/formats.ts`. CI fails if the generated files are out of date.
+- Why: Asked for by the owner. A table change reaches validation, types and the future API document with one command.
+- Alternatives rejected: Hand written zod schemas and our own wrapper over drizzle-zod.
