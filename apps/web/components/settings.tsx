@@ -34,6 +34,8 @@ import { useMerchants, useZones } from "@/hooks/use-lookups";
 import { zBranch, zMerchant, zZone } from "@/lib/api/zod.gen";
 import { phoneLabel } from "@/lib/phone-label";
 
+import { MerchantLogins } from "./merchant-logins";
+
 type Merchant = NonNullable<ReturnType<typeof useMerchants>["data"]>[number];
 type Zone = NonNullable<ReturnType<typeof useZones>["data"]>[number];
 type Branch = Awaited<ReturnType<typeof retrieveBranches>>[number];
@@ -235,7 +237,10 @@ export function Settings() {
             {tab === "zones" ? (
               <ZoneForm zone={editing?.zone} branchId={branches.data?.[0]?.id} onDone={close} />
             ) : (
-              <MerchantForm merchant={editing?.merchant} onDone={close} />
+              <div className="space-y-6">
+                <MerchantForm merchant={editing?.merchant} onDone={close} />
+                {editing?.merchant && <MerchantLogins merchantId={editing.merchant.id} />}
+              </div>
             )}
           </div>
         </SheetContent>

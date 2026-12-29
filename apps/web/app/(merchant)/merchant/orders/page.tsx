@@ -1,10 +1,9 @@
-import { EmptyState, PageHeader } from "@9ja-doorstep/shared-ui";
+import type { Metadata } from "next";
+
+import { MerchantOrders } from "@/components/merchant-orders";
+
+export const metadata: Metadata = { title: "Your orders" };
 
 export default function Page() {
-  return (
-    <>
-      <PageHeader title="Orders" />
-      <EmptyState title="Nothing here yet" description="Your orders will show here." />
-    </>
-  );
+  return <MerchantOrders />;
 }

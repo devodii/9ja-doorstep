@@ -29,7 +29,8 @@ import {
   WarningIcon,
 } from "@phosphor-icons/react";
 import { format, subDays } from "date-fns";
-import { useFieldArray, useWatch } from "react-hook-form";
+import type { z } from "zod";
+import { type Control, useFieldArray, useWatch } from "react-hook-form";
 
 import { postOrder, putOrder, retrieveOrders } from "@/actions/order";
 import { upload } from "@/hooks/upload";
@@ -69,7 +70,25 @@ function Duplicates({ merchantId, phone }: { merchantId?: string; phone?: string
   );
 }
 
-export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: string) => void }) {
+function MerchantPicker({ control }: { control: Control<z.input<typeof zOrder>, unknown, z.output<typeof zOrder>> }) {
+  const merchants = useMerchants();
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <SelectField
+        control={control}
+        name="merchantId"
+        label="Merchant"
+        options={(merchants.data ?? []).map((m) => ({ value: m.id, label: m.name }))}
+      />
+      <TextField control={control} name="externalRef" label="Merchant reference" placeholder="Optional" />
+    </div>
+  );
+}
+
+type OrderFormProps = { order?: Order; asMerchant?: boolean; onSaved: (ref: string) => void };
+
+export function OrderForm({ order, asMerchant, onSaved }: OrderFormProps) {
   const form = useZodForm(zOrder, {
     defaultValues: {
       merchantId: order?.merchantId,
@@ -93,7 +112,6 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
     control: form.control,
     name: ["merchantId", "recipientPhone", "zoneId"],
   });
-  const merchants = useMerchants();
   const zones = useZones();
 
   React.useEffect(() => {
@@ -118,16 +136,9 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
   return (
     <Form form={form} onSubmit={(values) => save.mutate(values as Values)} className="space-y-6">
       <SectionCard icon={UserCircleIcon} tone="info" title="Who it's for">
-        {!order && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField
-              control={form.control}
-              name="merchantId"
-              label="Merchant"
-              options={(merchants.data ?? []).map((m) => ({ value: m.id, label: m.name }))}
-            />
-            <TextField control={form.control} name="externalRef" label="Merchant reference" placeholder="Optional" />
-          </div>
+        {!order && !asMerchant && <MerchantPicker control={form.control} />}
+        {!order && asMerchant && (
+          <TextField control={form.control} name="externalRef" label="Your reference" placeholder="Optional" />
         )}
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField control={form.control} name="recipientName" label="Recipient" />
@@ -190,14 +201,14 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
       <SectionCard icon={MoneyWavyIcon} tone="success" title="Money and timing">
         <div className="grid gap-4 sm:grid-cols-2">
           <AmountField control={form.control} name="codAmount" label="Amount to collect" prefix="₦" />
-          <AmountField control={form.control} name="deliveryFee" label="Delivery fee" prefix="₦" />
+          {!asMerchant && <AmountField control={form.control} name="deliveryFee" label="Delivery fee" prefix="₦" />}
           <DateTimeField control={form.control} name="scheduledAt" label="Scheduled for" />
           <DateTimeField control={form.control} name="deadlineAt" label="Deliver before" />
         </div>
         <SwitchField control={form.control} name="isUrgent" label="Urgent" />
       </SectionCard>
 
-      {!order && (
+      {!order && !asMerchant && (
         <SectionCard icon={NotePencilIcon} tone="warning" title="Note for the team">
           <TextareaField control={form.control} name="internalNote" aria-label="Internal note" />
         </SectionCard>
