@@ -287,3 +287,19 @@
 - Decision: `openapi/build.ts` writes `openapi.json` from the Drizzle tables, and `@hey-api/openapi-ts` generates the types and zod schemas in `lib/api`. Parsers OpenAPI can't describe (phone, email, date, slug) live in `lib/formats.ts`. CI fails if the generated files are out of date.
 - Why: Asked for by the owner. A table change reaches validation, types and the future API document with one command.
 - Alternatives rejected: Hand written zod schemas and our own wrapper over drizzle-zod.
+
+## D-039: Our own date and time picker
+
+- Date: 2026-12-29
+- Milestone: M2
+- Decision: One field opens a calendar with a half hour time select, built from shadcn's Calendar, Popover and Select
+- Why: The native inputs looked out of place and shadcn has no time picker of its own
+- Alternatives rejected: Native date and time inputs, two boxes side by side which overlapped in narrow columns
+
+## D-040: Sample images come from public services
+
+- Date: 2026-12-29
+- Milestone: M2
+- Decision: The seed uses DiceBear avatars and DummyJSON product photos
+- Why: The owner wants to see real looking images while building
+- Alternatives rejected: Committing image files. These links are for sample data only, real uploads still go to UploadThing
