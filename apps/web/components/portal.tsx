@@ -12,7 +12,7 @@ export async function Portal({ roles, children }: { roles: Role[]; children: Rea
   if (!auth) redirect("/login");
   if (!roles.includes(auth.role)) redirect(ROLE_HOME[auth.role]);
 
-  const [account] = await execute(retrieveAccounts({ current: true }));
+  const [account] = await execute(retrieveAccounts({ id: auth.accountId! }));
 
   return (
     <PortalShell role={auth.role} name={account.name} image={account.image}>

@@ -15,18 +15,14 @@ import { lagosDayRange } from "@/lib/time";
 
 const SELF_COLUMNS = ["name", "image", "password"];
 
-const lookupSchema = z
-  .strictObject({ id: z.uuid(), role: z.enum(ROLES), isActive: z.boolean(), current: z.boolean() })
-  .partial();
+const lookupSchema = z.strictObject({ id: z.uuid(), role: z.enum(ROLES), isActive: z.boolean() }).partial();
 
 export const retrieveAccounts = actionHandler({
   schema: z.tuple([lookupSchema.optional()]),
-  handler: async ({ auth }, { current, ...lookup } = {}) => {
+  handler: async ({ auth }, lookup = {}) => {
     const crew = auth.role === "admin" || auth.role === "staff";
-    const fields =
-      !crew || current
-        ? { id: auth.accountId! }
-        : { ...lookup, ...(auth.role === "staff" && { branchId: auth.branchId! }) };
+    const scope = auth.role === "staff" ? { branchId: auth.branchId! } : {};
+    const fields = crew ? { ...lookup, ...scope } : { id: auth.accountId! };
     const { passwordCipher: _, telegramLinkToken: __, ...columns } = getTableColumns(accounts);
     const { start, end } = lagosDayRange();
     const today = sql`${orders.deliveredAt} >= ${start.toISOString()} and ${orders.deliveredAt} < ${end.toISOString()}`;

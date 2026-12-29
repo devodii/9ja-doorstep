@@ -9,7 +9,7 @@ const ERROR_STATUS = {
   rate_limited: 429,
 };
 
-export type ErrorCode = keyof typeof ERROR_STATUS;
+type ErrorCode = keyof typeof ERROR_STATUS;
 
 export class AppError extends Error {
   readonly status: number;

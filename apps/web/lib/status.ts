@@ -20,7 +20,7 @@ export type EventKind = (typeof EVENT_KIND)[number];
 export type Visibility = (typeof VISIBILITY)[number];
 export type PaymentMethod = (typeof PAYMENT_METHOD)[number];
 
-export const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ["booked", "failed", "cancelled"],
   booked: ["in_transit", "pending", "failed", "cancelled"],
   in_transit: ["delivered", "failed", "booked"],
@@ -85,7 +85,7 @@ export const validateReason = (status: OrderStatus, reason?: string | null) => {
 
 const OPEN: OrderStatus[] = ["pending", "booked", "in_transit", "failed"];
 
-export type ViewFilter = {
+type ViewFilter = {
   status?: OrderStatus[];
   reason?: string[] | "any" | "none";
   riderId?: string | null;

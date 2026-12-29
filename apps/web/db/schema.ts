@@ -266,13 +266,7 @@ export const idempotencyKeys = pgTable(
   (t) => [primaryKey({ columns: [t.owner, t.key] })]
 );
 
-export type Branch = typeof branches.$inferSelect;
 export type Zone = typeof zones.$inferSelect;
 export type Merchant = typeof merchants.$inferSelect;
 export type Account = typeof accounts.$inferSelect;
-export type ApiKey = typeof apiKeys.$inferSelect;
 export type Order = typeof orders.$inferSelect;
-export type OrderEvent = typeof orderEvents.$inferSelect;
-export type Settlement = typeof settlements.$inferSelect;
-export type WebhookEndpoint = typeof webhookEndpoints.$inferSelect;
-export type OutboxRow = typeof outbox.$inferSelect;

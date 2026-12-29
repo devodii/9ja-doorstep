@@ -42,6 +42,10 @@ type Range = { from?: string; to?: string };
 const TABS = (Object.keys(VIEWS) as View[]).filter((view) => view !== "action_needed");
 const REASON_CODES = [...new Set(Object.values(REASONS).flatMap(({ codes }) => codes))];
 const UNASSIGNED = "unassigned";
+const YES_NO = [
+  { value: "yes", label: "Yes" },
+  { value: "no", label: "No" },
+];
 
 const toOptions = (values: readonly string[], label: (value: string) => string) =>
   values.map((value) => ({ value, label: label(value) }));
@@ -184,26 +188,28 @@ export function Board() {
     { id: "merchantId", label: "Merchant", type: "options", multiple: true, options: named(merchants.data) },
     { id: "zoneId", label: "Zone", type: "options", multiple: true, options: named(zones.data) },
     { id: "source", label: "Source", type: "options", multiple: true, options: toOptions(ORDER_SOURCE, reasonLabel) },
-    { id: "urgent", label: "Urgent", type: "options", options: toOptions(["yes", "no"], reasonLabel) },
-    { id: "settled", label: "Settled", type: "options", options: toOptions(["yes", "no"], reasonLabel) },
+    { id: "urgent", label: "Urgent", type: "options", options: YES_NO },
+    { id: "settled", label: "Settled", type: "options", options: YES_NO },
     { id: "created", label: "Created", type: "date" },
     { id: "scheduled", label: "Scheduled", type: "date" },
   ];
 
   const { riderId, urgent, settled, created, scheduled, ...lists } = filters;
-  const flag = (value: unknown) => (value ? [value].flat()[0] === "yes" : undefined);
-  const rideBy = riderId ? ([riderId].flat()[0] as string) : undefined;
+  const one = (value: unknown) => (value ? ([value].flat()[0] as string) : undefined);
+  const flag = (value: unknown) => one(value) && one(value) === "yes";
+  const createdRange = (created ?? {}) as Range;
+  const scheduledRange = (scheduled ?? {}) as Range;
   const query = {
     ...lists,
     view,
     q: search || undefined,
-    riderId: rideBy === UNASSIGNED ? null : rideBy,
+    riderId: one(riderId) === UNASSIGNED ? null : one(riderId),
     urgent: flag(urgent),
     settled: flag(settled),
-    createdFrom: (created as Range)?.from || undefined,
-    createdTo: (created as Range)?.to || undefined,
-    scheduledFrom: (scheduled as Range)?.from || undefined,
-    scheduledTo: (scheduled as Range)?.to || undefined,
+    createdFrom: createdRange.from || undefined,
+    createdTo: createdRange.to || undefined,
+    scheduledFrom: scheduledRange.from || undefined,
+    scheduledTo: scheduledRange.to || undefined,
     sort: sorting[0] && { by: sorting[0].id as NonNullable<OrderFilters["sort"]>["by"], desc: sorting[0].desc },
   } as OrderFilters;
 

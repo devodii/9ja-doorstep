@@ -52,6 +52,15 @@ async function once<T>(owner: string, key: string, run: () => Promise<T>): Promi
   }
 }
 
+function toAppError(e: unknown) {
+  if (e instanceof z.ZodError) return new AppError("validation_failed", e.issues[0].message, e.issues);
+  if ((e as { cause?: { code?: string } }).cause?.code === "23505") {
+    return new AppError("conflict", "That email, phone or code is already in use");
+  }
+
+  return e;
+}
+
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 function throttle(key: string, { max, minutes }: { max: number; minutes: number }) {
@@ -83,13 +92,7 @@ export function actionHandler<
 
       return key && context.auth ? await once(context.auth.accountId ?? context.auth.label, key, run) : await run();
     } catch (e) {
-      const duplicate = (e as { cause?: { code?: string } }).cause?.code === "23505";
-      const error =
-        e instanceof z.ZodError
-          ? new AppError("validation_failed", e.issues[0].message, e.issues)
-          : duplicate
-            ? new AppError("conflict", "That email, phone or code is already in use")
-            : e;
+      const error = toAppError(e);
       if (!(error instanceof AppError)) throw error;
 
       return { __error: { code: error.code, message: error.message, details: error.details } } as TResult;
