@@ -166,11 +166,32 @@ function BranchForm({ branch }: { branch: Branch }) {
   );
 }
 
+const PAGE = 10;
+
+function usePages<T>(rows: T[] = []) {
+  const [page, setPage] = React.useState(0);
+  const last = Math.max(0, Math.ceil(rows.length / PAGE) - 1);
+  const current = Math.min(page, last);
+
+  return {
+    data: rows.slice(current * PAGE, (current + 1) * PAGE),
+    pagination: {
+      hasPrevious: current > 0,
+      hasNext: current < last,
+      onPrevious: () => setPage(current - 1),
+      onNext: () => setPage(current + 1),
+      label: `Page ${current + 1} of ${last + 1} · ${rows.length} in total`,
+    },
+  };
+}
+
 export function Settings() {
   const [tab, setTab] = React.useState("merchants");
   const [editing, setEditing] = React.useState<{ merchant?: Merchant; zone?: Zone } | null>(null);
   const merchants = useMerchants();
   const zones = useZones();
+  const merchantPage = usePages(merchants.data);
+  const zonePage = usePages(zones.data);
   const branches = useActionQuery(["branches"], () => retrieveBranches());
   const close = () => setEditing(null);
   const noun = tab === "zones" ? "zone" : "merchant";
@@ -189,7 +210,7 @@ export function Settings() {
       {tab === "merchants" && (
         <DataTable
           columns={MERCHANT_COLUMNS}
-          data={merchants.data ?? []}
+          {...merchantPage}
           getRowId={(row) => row.id}
           isLoading={merchants.isLoading}
           onRowClick={(merchant) => setEditing({ merchant })}
@@ -198,7 +219,7 @@ export function Settings() {
       {tab === "zones" && (
         <DataTable
           columns={ZONE_COLUMNS}
-          data={zones.data ?? []}
+          {...zonePage}
           getRowId={(row) => row.id}
           isLoading={zones.isLoading}
           onRowClick={(zone) => setEditing({ zone })}
