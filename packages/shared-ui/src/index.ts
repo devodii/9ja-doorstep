@@ -18,6 +18,7 @@ export * from "./components/radio-cards";
 export * from "./components/splash-screen";
 export * from "./components/theme-toggle";
 export * from "./components/timeline";
+export * from "./components/view-tabs";
 
 export * from "./lib/mixin";
 export * from "./lib/money";

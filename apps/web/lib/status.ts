@@ -65,6 +65,17 @@ export const REASONS: Record<OrderStatus, { codes: string[]; required: boolean }
   },
 };
 
+export const STATUS_LABEL: Record<OrderStatus, string> = {
+  pending: "Pending",
+  booked: "Booked",
+  in_transit: "On the way",
+  delivered: "Delivered",
+  failed: "Failed",
+  cancelled: "Cancelled",
+};
+
+export const reasonLabel = (code: string) => code.charAt(0).toUpperCase() + code.slice(1).replaceAll("_", " ");
+
 export const canTransition = (from: OrderStatus, to: OrderStatus) => TRANSITIONS[from].includes(to);
 
 export const validateReason = (status: OrderStatus, reason?: string | null) => {

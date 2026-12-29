@@ -13,6 +13,7 @@ import { Skeleton } from "../../ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../ui/table";
 import { EmptyState } from "../empty-state";
 
+export type { ColumnDef, SortingState } from "@tanstack/react-table";
 export * from "./filter-bar";
 export * from "./row-actions";
 

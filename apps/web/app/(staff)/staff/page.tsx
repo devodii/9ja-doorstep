@@ -1,10 +1,5 @@
-import { EmptyState, PageHeader } from "@9ja-doorstep/shared-ui";
+import { Board } from "@/components/board";
 
 export default function Page() {
-  return (
-    <>
-      <PageHeader title="Board" />
-      <EmptyState title="Nothing here yet" description="Orders from every merchant will line up here." />
-    </>
-  );
+  return <Board />;
 }
