@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "cn";
+import { format } from "date-fns";
 
 const BUILDINGS = [
   [8, 34, 62],
@@ -22,6 +23,9 @@ export function RiderScene({
   className,
   ...props
 }: React.ComponentProps<"svg"> & { mark?: boolean; still?: boolean }) {
+  const today = format(new Date(), "MM-dd");
+  const christmas = today >= "12-01" || today <= "01-06";
+
   return (
     <svg
       role="status"
@@ -101,7 +105,7 @@ export function RiderScene({
           <circle cx="204" cy="36" r="19" className="fill-success" />
           <path d="M207 30h15a19 19 0 0 1-2 16h-10a8 8 0 0 1-3-16Z" className="fill-foreground/85" />
           <path d="M188 30a19 19 0 0 1 24-11" className="stroke-background/60" strokeWidth="3" />
-          <g className="hidden festive:block">
+          <g className={cn(!christmas && "hidden")}>
             <path d="M188 25C192 4 214 4 222 24C206 18 196 20 188 25Z" className="fill-danger" />
             <path d="M200 10C186 6 172 14 169 32L178 30C181 20 190 16 204 18Z" className="fill-danger" />
             <path d="M188 26Q204 16 222 25" className="stroke-white" strokeWidth="7" />

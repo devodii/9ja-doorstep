@@ -335,3 +335,11 @@
 - Decision: Updates wait in IndexedDB with their idempotency key and send on reconnect. Signing out clears the saved data
 - Why: Riders lose signal, and the key stops a resent update counting twice
 - Alternatives rejected: Background Sync, which iOS does not support
+
+## D-045: The rider drawing wears the Christmas hat everywhere
+
+- Date: 2026-12-29
+- Milestone: M5
+- Decision: `RiderScene` shows the hat from 1 December to 6 January, on every page including the small brand mark. There are no other decorations
+- Why: The owner wants the hat on the rider wherever the drawing appears. This replaces limiting it to the rider portal (D-037)
+- Alternatives rejected: A season attribute set per layout
