@@ -27,7 +27,7 @@ export { Form } from "./form";
 type With<TValues extends RHF.FieldValues, TProps> = FieldProps<TValues> &
   Omit<TProps, keyof FieldProps<TValues> | "value" | "onChange" | "defaultValue">;
 
-const FIELD_PROP = /^(control$|name$|description$|label|wrapper)/;
+const FIELD_PROP = /^(control$|name$|description|action$|label|wrapper)/;
 
 function splitField<TValues extends RHF.FieldValues, TProps extends object>(props: With<TValues, TProps>) {
   const field: Record<string, unknown> = {};

@@ -2,8 +2,10 @@ export { cn } from "cn";
 export { toast } from "sonner";
 
 export * from "./components/amount-input";
+export * from "./components/app-modal";
 export * from "./components/app-shell";
 export * from "./components/chip";
+export * from "./components/code-block";
 export * from "./components/data-table";
 export * from "./components/empty-state";
 export * from "./components/fields";
@@ -30,6 +32,7 @@ export * from "./ui/avatar";
 export * from "./ui/button";
 export * from "./ui/card";
 export * from "./ui/checkbox";
+export * from "./ui/dialog";
 export * from "./ui/dropdown-menu";
 export * from "./ui/input";
 export * from "./ui/label";
