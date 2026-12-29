@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq, getTableColumns, isNull } from "drizzle-orm";
+import { and, desc, getTableColumns, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { randomToken, sha256 } from "@/actions/auth";
@@ -9,10 +9,9 @@ import { db } from "@/db";
 import { apiKeys } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 import { match } from "@/lib/query";
-import type { Lookup } from "@/lib/typescript";
 
 export const postApiKey = actionHandler({
-  auth: ["insert", apiKeys],
+  roles: ["admin", "merchant"],
   schema: z.tuple([z.object({ name: z.string().trim().min(1, "Name the key"), merchantId: z.uuid().optional() })]),
   handler: async ({ auth }, params) => {
     const merchantId = auth.merchantId ?? params.merchantId ?? null;
@@ -34,26 +33,32 @@ export const postApiKey = actionHandler({
 });
 
 export const retrieveApiKeys = actionHandler({
-  auth: ["select", apiKeys],
-  handler: async ({ where }, lookup: Lookup<typeof apiKeys> = {}) => {
+  roles: ["admin", "merchant"],
+  schema: z.tuple([z.strictObject({ merchantId: z.uuid() }).partial().optional()]),
+  handler: async ({ auth }, lookup = {}) => {
     const { keyHash: _, ...columns } = getTableColumns(apiKeys);
 
     return db
       .select(columns)
       .from(apiKeys)
-      .where(and(where, ...match(apiKeys, lookup)))
+      .where(and(...match(apiKeys, { ...lookup, ...(auth.merchantId && { merchantId: auth.merchantId }) })))
       .orderBy(desc(apiKeys.createdAt));
   },
 });
 
 export const putApiKey = actionHandler({
-  auth: ["update", apiKeys],
+  roles: ["admin", "merchant"],
   schema: z.tuple([z.uuid(), z.object({ revokedAt: z.coerce.date() })]),
-  handler: async ({ where }, id, params) => {
+  handler: async ({ auth }, id, params) => {
     const [updated] = await db
       .update(apiKeys)
       .set(params)
-      .where(and(where, eq(apiKeys.id, id), isNull(apiKeys.revokedAt)))
+      .where(
+        and(
+          ...match(apiKeys, { id, ...(auth.merchantId && { merchantId: auth.merchantId }) }),
+          isNull(apiKeys.revokedAt)
+        )
+      )
       .returning({ id: apiKeys.id });
     if (!updated) throw new AppError("not_found", "Key not found");
   },

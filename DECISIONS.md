@@ -208,13 +208,13 @@
 - Why: Client filtering only searches the loaded page.
 - Alternatives rejected: TanStack filtered row model.
 
-## D-027: Permissions and row ownership declared per table
+## D-027: Roles per action, one row filter
 
 - Date: 2026-12-29
-- Milestone: M1
-- Decision: One policy object typed against the Drizzle tables grants select, insert, update (optionally by column) and delete per role, and says which rows the role owns
-- Why: A renamed table or column fails the type check and a permission is changed in one place
-- Alternatives rejected: A hand written list of permission strings
+- Milestone: M2
+- Decision: Each action lists the roles that may call it, and `ownOrders` limits order queries to the caller's branch, deliveries or merchant.
+- Why: The permission table was more than the app needs. Actions still check, because the UI reaches them directly without passing through the REST API.
+- Alternatives rejected: A per table and per column permission policy, and no check inside actions.
 
 ## D-028: Users are called accounts
 
@@ -224,13 +224,13 @@
 - Why: Matches stellar-tools
 - Alternatives rejected: Keeping users
 
-## D-029: Two handlers, one per boundary
+## D-029: One handler for every action
 
 - Date: 2026-12-29
-- Milestone: M1
-- Decision: actionHandler wraps server actions and apiHandler wraps REST routes
-- Why: They do different jobs: the first returns errors to the UI, the second speaks HTTP
-- Alternatives rejected: One wrapper for both
+- Milestone: M2
+- Decision: `actionHandler` does sign-in, role, validation, rate limit and idempotency checks. An action without a schema receives no arguments. REST routes in M6 call the same actions.
+- Why: One place to get the checks right.
+- Alternatives rejected: A second `apiHandler` for REST routes.
 
 ## D-030: Uploads fall back to local disk
 

@@ -1,42 +1,36 @@
 import "server-only";
 
-import { type SQL, and, eq, lt } from "drizzle-orm";
-import type { PgTable } from "drizzle-orm/pg-core";
+import { and, eq, lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
-import { type Principal, can, resolvePrincipal, scope } from "@/actions/auth";
+import { type Principal, resolvePrincipal } from "@/actions/auth";
 import { db } from "@/db";
 import { idempotencyKeys } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
-import type { Column, Operation } from "@/lib/typescript";
+import type { Role } from "@/lib/status";
 
-type Access<T extends PgTable = PgTable> = [operation: Operation, table: T, ...columns: Column<T>[]];
+type Context<TRoles> = { auth: TRoles extends null ? null : Principal };
 
-type Context<TAccess> = { auth: TAccess extends null ? null : Principal; where: SQL | undefined };
-
-type Config<TArgs extends unknown[], TInput extends unknown[], TResult, TAccess, TOnce> = {
-  auth?: TAccess;
+type Config<TArgs extends unknown[], TInput extends unknown[], TResult, TRoles, TOnce> = {
+  roles?: TRoles;
   schema?: z.ZodType<TArgs, TInput>;
   idempotent?: TOnce;
   rateLimit?: { max: number; minutes: number };
-  handler: (context: Context<TAccess>, ...args: TArgs) => Promise<TResult>;
+  handler: (context: Context<TRoles>, ...args: NoInfer<TArgs>) => Promise<TResult>;
 };
 
-async function authorize(access: Access | null | undefined) {
-  if (access === null) return { auth: null, where: undefined };
+async function authorize(roles: Role[] | null | undefined) {
+  if (roles === null) return { auth: null };
 
   const auth = await resolvePrincipal();
   if (!auth) throw new AppError("unauthorized", "Sign in to continue");
-  if (!access) return { auth, where: undefined };
+  if (roles && !roles.includes(auth.role)) throw new AppError("forbidden", "You can't do that");
 
-  const [operation, table, ...columns] = access;
-  if (!can(auth, operation, table, { columns })) throw new AppError("forbidden", "You can't do that");
-
-  return { auth, where: scope(auth, table) };
+  return { auth };
 }
 
-export async function once<T>(owner: string, key: string, run: () => Promise<T>): Promise<T> {
+async function once<T>(owner: string, key: string, run: () => Promise<T>): Promise<T> {
   const where = and(eq(idempotencyKeys.owner, owner), eq(idempotencyKeys.key, key));
   const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
   await db.delete(idempotencyKeys).where(and(where, lt(idempotencyKeys.createdAt, dayAgo)));
@@ -60,7 +54,7 @@ export async function once<T>(owner: string, key: string, run: () => Promise<T>)
 
 const hits = new Map<string, { count: number; resetAt: number }>();
 
-export function throttle(key: string, { max, minutes }: { max: number; minutes: number }) {
+function throttle(key: string, { max, minutes }: { max: number; minutes: number }) {
   const hit = hits.get(key);
   const live = hit && hit.resetAt > Date.now() ? hit : null;
   if (live && live.count >= max) throw new AppError("rate_limited", "Too many attempts. Try again in a few minutes.");
@@ -70,20 +64,20 @@ export function throttle(key: string, { max, minutes }: { max: number; minutes: 
 
 export function actionHandler<
   TResult,
-  TArgs extends unknown[],
+  TArgs extends unknown[] = [],
   TInput extends unknown[] = TArgs,
-  TAccess extends Access | null | undefined = undefined,
+  TRoles extends Role[] | null | undefined = undefined,
   TOnce extends boolean = false,
->({ auth: access, schema, idempotent, rateLimit, handler }: Config<TArgs, TInput, TResult, TAccess, TOnce>) {
+>({ roles, schema, idempotent, rateLimit, handler }: Config<TArgs, TInput, TResult, TRoles, TOnce>) {
   const bucket = crypto.randomUUID();
 
   return async (...args: TOnce extends true ? [...TInput, idempotencyKey?: string] : TInput): Promise<TResult> => {
     try {
       if (rateLimit) throttle(`${bucket}:${(await headers()).get("x-forwarded-for") ?? "local"}`, rateLimit);
 
-      const context = (await authorize(access)) as Context<TAccess>;
+      const context = (await authorize(roles)) as Context<TRoles>;
       const arity = idempotent ? (schema as unknown as z.ZodTuple).def.items.length : args.length;
-      const input = schema ? schema.parse(args.slice(0, arity)) : (args as unknown as TArgs);
+      const input = schema ? schema.parse(args.slice(0, arity)) : ([] as unknown as TArgs);
       const key = args[arity] as string | undefined;
       const run = () => handler(context, ...input);
 

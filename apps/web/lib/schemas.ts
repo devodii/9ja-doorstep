@@ -3,6 +3,12 @@ import { z } from "zod";
 
 import { accounts, branches, merchants, orderEvents, orders, zones } from "../db/schema";
 import { fromTable } from "./from-table";
+import { ORDER_SOURCE, ORDER_STATUS, VIEWS, type View } from "./status";
+
+export const loginSchema = z.object({
+  identifier: z.string("Required").trim().min(1, "Required"),
+  password: z.string("Required").min(1, "Required"),
+});
 
 export const itemSchema = z.object({
   name: z.string().trim().min(1, "Required"),
@@ -30,8 +36,8 @@ export const statusSchema = createInsertSchema(orders, { scheduledAt: z.coerce.d
   .required({ status: true });
 
 export const commentSchema = createInsertSchema(orderEvents)
-  .pick({ visibility: true })
-  .extend({ body: z.string().trim().min(1, "Required") });
+  .pick({})
+  .extend({ body: z.string().trim().min(1, "Required"), visibility: z.enum(["internal", "merchant"]).optional() });
 
 export const accountSchema = fromTable(accounts).extend({
   password: z.string().min(8, "At least 8 characters").optional(),
@@ -39,3 +45,37 @@ export const accountSchema = fromTable(accounts).extend({
 export const merchantSchema = fromTable(merchants);
 export const zoneSchema = fromTable(zones);
 export const branchSchema = fromTable(branches);
+
+const uuids = z.union([z.uuid(), z.array(z.uuid())]);
+const day = z.iso.date();
+
+export const orderFiltersSchema = z
+  .strictObject({
+    view: z.enum(Object.keys(VIEWS) as [View, ...View[]]),
+    ref: z.string(),
+    ids: z.array(z.uuid()),
+    status: z.array(z.enum(ORDER_STATUS)),
+    reason: z.union([z.array(z.string()), z.enum(["any", "none"])]),
+    riderId: z.uuid().nullable(),
+    merchantId: uuids,
+    zoneId: uuids,
+    source: z.array(z.enum(ORDER_SOURCE)),
+    urgent: z.boolean(),
+    settled: z.boolean(),
+    due: z.enum(["today", "overdue"]),
+    q: z.string().max(100),
+    phone: z.string(),
+    externalRef: z.string(),
+    settlementId: z.uuid(),
+    createdFrom: day,
+    createdTo: day,
+    scheduledFrom: day,
+    scheduledTo: day,
+    deliveredOn: day,
+    sort: z.object({ by: z.enum(["deadline", "scheduled", "created", "zone"]), desc: z.boolean().optional() }),
+    limit: z.number().int(),
+    cursor: z.string().nullable(),
+  })
+  .partial();
+
+export type OrderFilters = z.output<typeof orderFiltersSchema>;

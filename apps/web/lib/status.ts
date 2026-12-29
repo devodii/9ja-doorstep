@@ -8,6 +8,13 @@ export const OUTBOX_STATUS = ["queued", "sent", "failed", "dead"] as const;
 export const PAYMENT_METHOD = ["cash", "transfer", "pos"] as const;
 
 export type Role = (typeof ROLES)[number];
+
+export const ROLE_HOME: Record<Role, string> = {
+  admin: "/staff",
+  staff: "/staff",
+  rider: "/rider",
+  merchant: "/merchant/orders",
+};
 export type OrderStatus = (typeof ORDER_STATUS)[number];
 export type EventKind = (typeof EVENT_KIND)[number];
 export type Visibility = (typeof VISIBILITY)[number];

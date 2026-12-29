@@ -33,6 +33,7 @@ const SERVER_COLUMNS = [
   "passwordHash",
   "telegramChatId",
   "telegramLinkToken",
+  "meta",
 ] as const;
 
 function rule(name: string, column: Column) {

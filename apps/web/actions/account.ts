@@ -3,24 +3,30 @@
 import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { can, hashPassword } from "@/actions/auth";
+import { hashPassword } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { accounts, orders } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 import { match } from "@/lib/query";
 import { accountSchema } from "@/lib/schemas";
+import { ROLES } from "@/lib/status";
 import { lagosDayRange } from "@/lib/time";
-import type { Lookup } from "@/lib/typescript";
 
 const SELF_COLUMNS = ["name", "image", "password"];
 
-export type AccountLookup = Lookup<typeof accounts> | { current: true };
+const lookupSchema = z
+  .strictObject({ id: z.uuid(), role: z.enum(ROLES), isActive: z.boolean(), current: z.boolean() })
+  .partial();
 
 export const retrieveAccounts = actionHandler({
-  auth: ["select", accounts],
-  handler: async ({ auth, where }, lookup: AccountLookup = {}) => {
-    const fields = "current" in lookup ? { id: auth.accountId ?? undefined } : lookup;
+  schema: z.tuple([lookupSchema.optional()]),
+  handler: async ({ auth }, { current, ...lookup } = {}) => {
+    const crew = auth.role === "admin" || auth.role === "staff";
+    const fields =
+      !crew || current
+        ? { id: auth.accountId! }
+        : { ...lookup, ...(auth.role === "staff" && { branchId: auth.branchId! }) };
     const { passwordHash: _, telegramLinkToken: __, ...columns } = getTableColumns(accounts);
     const { start, end } = lagosDayRange();
     const today = sql`${orders.deliveredAt} >= ${start.toISOString()} and ${orders.deliveredAt} < ${end.toISOString()}`;
@@ -39,14 +45,14 @@ export const retrieveAccounts = actionHandler({
       })
       .from(accounts)
       .leftJoin(orders, eq(orders.riderId, accounts.id))
-      .where(and(where, ...match(accounts, fields)))
+      .where(and(...match(accounts, fields)))
       .groupBy(accounts.id)
       .orderBy(asc(accounts.name));
   },
 });
 
 export const postAccount = actionHandler({
-  auth: ["insert", accounts],
+  roles: ["admin"],
   schema: z.tuple([accountSchema.required({ password: true })]),
   handler: async (_, { password, ...data }) => {
     const [account] = await db
@@ -62,7 +68,7 @@ export const putAccount = actionHandler({
   schema: z.tuple([z.uuid(), accountSchema.partial()]),
   handler: async ({ auth }, id, { password, ...data }) => {
     const self = auth.accountId === id && Object.keys(data).every((key) => SELF_COLUMNS.includes(key));
-    if (!self && !can(auth, "update", accounts)) throw new AppError("forbidden", "You can't do that");
+    if (!self && auth.role !== "admin") throw new AppError("forbidden", "You can't do that");
 
     await db
       .update(accounts)

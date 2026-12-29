@@ -13,6 +13,10 @@
 - Tables for branches, zones, merchants, accounts, orders, events, settlements, webhooks, outbox and idempotency keys.
 - Role permissions and row ownership declared once per table.
 - Validation schemas built from the tables.
-- Server actions on `actionHandler`, REST routes on `apiHandler`, with the first two order endpoints.
+- Server actions on `actionHandler`, which checks sign-in, role and input.
 - Phone input with a country picker, combobox and radio cards.
 - Seed with one branch, 40 zones, two merchants, five riders and 40 orders.
+
+## M2: staff portal (in progress)
+
+- Sign in with phone or email, session routing by role, and the staff, rider and merchant shells.

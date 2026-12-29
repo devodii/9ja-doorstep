@@ -2,19 +2,17 @@
 
 import { type SQL, and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 
-import { type Principal, can, randomToken, scope, seesInternal } from "@/actions/auth";
+import { type Principal, ownOrders, randomToken, seesInternal } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { type EventData, type Order, branches, merchants, orderEvents, orders, accounts, zones } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 import { phone } from "@/lib/from-table";
-import { type PageParams, match, pageWindow } from "@/lib/query";
-import { commentSchema, orderSchema, statusSchema } from "@/lib/schemas";
+import { match, pageWindow } from "@/lib/query";
+import { type OrderFilters, commentSchema, orderFiltersSchema, orderSchema, statusSchema } from "@/lib/schemas";
 import {
   type EventKind,
-  ORDER_SOURCE,
   type View,
-  type ViewFilter,
   VIEWS,
   type Visibility,
   EDITABLE_WHILE,
@@ -27,37 +25,16 @@ import { z } from "zod";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export type OrderFilters = ViewFilter &
-  PageParams & {
-    view?: View;
-    ref?: string;
-    ids?: string[];
-    merchantId?: string | string[];
-    zoneId?: string | string[];
-    source?: (typeof ORDER_SOURCE)[number][];
-    urgent?: boolean;
-    q?: string;
-    phone?: string;
-    externalRef?: string;
-    settlementId?: string;
-    createdFrom?: string;
-    createdTo?: string;
-    scheduledFrom?: string;
-    scheduledTo?: string;
-    deliveredOn?: string;
-    sort?: { by: "deadline" | "scheduled" | "created" | "zone"; desc?: boolean };
-  };
-
 const searchText = sql`(${orders.ref} || ' ' || coalesce(${orders.externalRef}, '') || ' ' || coalesce(${orders.recipientName}, '') || ' ' || ${orders.recipientPhone})`;
 
-function conditions(where: SQL | undefined, { view, ...rest }: OrderFilters) {
+function conditions(owned: SQL | undefined, { view, ...rest }: OrderFilters) {
   const f: OrderFilters = { ...(view ? VIEWS[view].filter : {}), ...rest };
   const today = lagosDayRange();
   const phoneDigits = f.q?.replace(/[\s\-+]/g, "");
   const term = phoneDigits && /^\d{6,}$/.test(phoneDigits) ? phoneDigits.replace(/^(234|0)/, "") : f.q?.trim();
 
   return and(
-    where,
+    owned,
     ...match(orders, {
       ref: f.ref,
       id: f.ids,
@@ -93,8 +70,8 @@ function conditions(where: SQL | undefined, { view, ...rest }: OrderFilters) {
 }
 
 export const retrieveOrders = actionHandler({
-  auth: ["select", orders],
-  handler: async ({ auth, where }, filters: OrderFilters = {}) => {
+  schema: z.tuple([orderFiltersSchema.optional()]),
+  handler: async ({ auth }, filters = {}) => {
     const page = pageWindow(filters);
     const column = {
       deadline: orders.deadlineAt,
@@ -115,7 +92,7 @@ export const retrieveOrders = actionHandler({
       .innerJoin(merchants, eq(orders.merchantId, merchants.id))
       .leftJoin(zones, eq(orders.zoneId, zones.id))
       .leftJoin(accounts, eq(orders.riderId, accounts.id))
-      .where(conditions(where, filters))
+      .where(conditions(ownOrders(auth), filters))
       .orderBy(sql`${direction(column)} nulls last`, desc(orders.createdAt))
       .limit(page.limit)
       .offset(page.offset);
@@ -131,12 +108,12 @@ export const retrieveOrders = actionHandler({
 });
 
 export const retrieveOrderCounts = actionHandler({
-  auth: ["select", orders],
-  handler: async ({ where }, views: View[]) => {
+  schema: z.tuple([z.array(orderFiltersSchema.shape.view.unwrap())]),
+  handler: async ({ auth }, views) => {
     const selection = Object.fromEntries(
       views.map((view) => [
         view,
-        sql<number>`count(*) filter (where ${conditions(where, { view }) ?? sql`true`})`.mapWith(Number),
+        sql<number>`count(*) filter (where ${conditions(ownOrders(auth), { view }) ?? sql`true`})`.mapWith(Number),
       ])
     );
     const [counts] = await db.select(selection).from(orders);
@@ -159,7 +136,7 @@ async function lockOrder(tx: Tx, auth: Principal, ref: string) {
   const [order] = await tx
     .select()
     .from(orders)
-    .where(and(eq(orders.ref, ref), scope(auth, orders)))
+    .where(and(eq(orders.ref, ref), ownOrders(auth)))
     .for("update");
   if (!order) throw new AppError("not_found", "Order not found");
 
@@ -167,7 +144,7 @@ async function lockOrder(tx: Tx, auth: Principal, ref: string) {
 }
 
 export const postOrder = actionHandler({
-  auth: ["insert", orders],
+  roles: ["admin", "staff", "merchant"],
   schema: z.tuple([orderSchema]),
   idempotent: true,
   handler: async ({ auth }, { internalNote, ...data }) => {
@@ -219,10 +196,11 @@ export const postOrder = actionHandler({
 });
 
 export const putOrder = actionHandler({
-  auth: ["update", orders],
+  roles: ["admin", "staff", "merchant"],
   schema: z.tuple([z.string(), orderSchema.omit({ merchantId: true, branchId: true, internalNote: true }).partial()]),
   handler: async ({ auth }, ref, data) =>
     db.transaction(async (tx) => {
+      if (auth.role === "merchant") delete data.deliveryFee;
       const order = await lockOrder(tx, auth, ref);
       if (EDITABLE_WHILE[auth.role]?.includes(order.status) === false) {
         throw new AppError("forbidden", "This order can no longer be edited");
@@ -232,9 +210,6 @@ export const putOrder = actionHandler({
         .map((field) => ({ field, old: order[field as keyof Order] ?? null, new: data[field] ?? null }))
         .filter((change) => JSON.stringify(change.old) !== JSON.stringify(change.new));
       if (!changes.length) return order;
-      if (!can(auth, "update", orders, { columns: changes.map((c) => c.field) })) {
-        throw new AppError("forbidden", "You can't change that");
-      }
       if (order.settlementId && changes.some((c) => c.field === "codAmount" || c.field === "deliveryFee")) {
         throw new AppError("conflict", "Amounts on a settled order can't change");
       }
@@ -251,7 +226,6 @@ export const putOrder = actionHandler({
 });
 
 export const setStatus = actionHandler({
-  auth: ["update", orders],
   schema: z.tuple([z.string(), statusSchema]),
   idempotent: true,
   handler: async ({ auth }, ref, next) =>
@@ -261,7 +235,7 @@ export const setStatus = actionHandler({
       const note = next.statusNote || null;
       const sameStatus = next.status === order.status;
       const blocked =
-        (!sameStatus && STATUS_TARGETS[auth.role]?.includes(next.status) === false) ||
+        STATUS_TARGETS[auth.role]?.includes(next.status) === false ||
         EDITABLE_WHILE[auth.role]?.includes(order.status) === false;
       if (blocked) throw new AppError("forbidden", "You can't do that");
 
@@ -308,7 +282,7 @@ export const setStatus = actionHandler({
 });
 
 export const assignRider = actionHandler({
-  auth: ["update", orders, "riderId"],
+  roles: ["admin", "staff"],
   schema: z.tuple([z.string(), z.uuid().nullable()]),
   handler: async ({ auth }, ref, riderId) =>
     db.transaction(async (tx) => {
@@ -338,7 +312,6 @@ export const assignRider = actionHandler({
 });
 
 export const postComment = actionHandler({
-  auth: ["insert", orderEvents],
   schema: z.tuple([z.string(), commentSchema]),
   idempotent: true,
   handler: async ({ auth }, ref, { body, visibility = "merchant" }) =>
@@ -353,8 +326,8 @@ export const postComment = actionHandler({
 });
 
 export const postCall = actionHandler({
-  auth: ["select", orders],
-  handler: async ({ auth }, ref: string, phone: string) =>
+  schema: z.tuple([z.string(), z.string().max(20)]),
+  handler: async ({ auth }, ref, phone) =>
     db.transaction(async (tx) => {
       const order = await lockOrder(tx, auth, ref);
       await record(tx, auth, order.id, "call", { data: { phone } });
@@ -362,18 +335,19 @@ export const postCall = actionHandler({
 });
 
 export const markOrderRead = actionHandler({
-  auth: ["update", orders, "hasUnreadMerchantComment"],
-  handler: async ({ where }, ref: string) => {
+  roles: ["admin", "staff"],
+  schema: z.tuple([z.string()]),
+  handler: async ({ auth }, ref) => {
     await db
       .update(orders)
       .set({ hasUnreadMerchantComment: false })
-      .where(and(eq(orders.ref, ref), where));
+      .where(and(eq(orders.ref, ref), ownOrders(auth)));
   },
 });
 
 export const retrieveEvents = actionHandler({
-  auth: ["select", orders],
-  handler: async ({ auth, where }, filters: { ref?: string; after?: number } = {}) => {
+  schema: z.tuple([z.strictObject({ ref: z.string(), after: z.number().int() }).partial().optional()]),
+  handler: async ({ auth }, filters = {}) => {
     if (!filters.ref && filters.after === undefined) {
       const [{ latest }] = await db
         .select({ latest: sql<number>`coalesce(max(${orderEvents.id}), 0)`.mapWith(Number) })
@@ -387,7 +361,7 @@ export const retrieveEvents = actionHandler({
       .innerJoin(orders, eq(orderEvents.orderId, orders.id))
       .where(
         and(
-          where,
+          ownOrders(auth),
           seesInternal(auth) ? undefined : inArray(orderEvents.visibility, ["merchant", "public"]),
           filters.ref ? eq(orders.ref, filters.ref) : undefined,
           filters.after === undefined ? undefined : sql`${orderEvents.id} > ${filters.after}`

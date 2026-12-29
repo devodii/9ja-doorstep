@@ -5,19 +5,21 @@ import { and, eq, or } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { z } from "zod";
 
-import { SESSION_COOKIE, randomToken, sha256 } from "@/actions/auth";
+import { randomToken, sha256 } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { accounts, sessions } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 import { phone } from "@/lib/from-table";
+import { loginSchema } from "@/lib/schemas";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 const DAYS_30 = 30 * 24 * 60 * 60 * 1000;
 
 export const login = actionHandler({
-  auth: null,
+  roles: null,
   rateLimit: { max: 10, minutes: 5 },
-  schema: z.tuple([z.object({ identifier: z.string(), password: z.string() })]),
+  schema: z.tuple([loginSchema]),
   handler: async (_, { identifier, password }) => {
     const value = identifier.trim().toLowerCase();
     const { data: number } = phone.safeParse(value);
@@ -49,7 +51,7 @@ export const login = actionHandler({
 });
 
 export const logout = actionHandler({
-  auth: null,
+  roles: null,
   handler: async () => {
     const jar = await cookies();
     const token = jar.get(SESSION_COOKIE)?.value;
