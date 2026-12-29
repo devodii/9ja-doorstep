@@ -149,6 +149,9 @@ const schemas = {
     limit: { type: "integer" },
     cursor: nullable(text),
   }),
+  NewSettlement: object({ merchantId: uuid, orderIds: { ...list(uuid), minItems: 1 } }, ["merchantId", "orderIds"]),
+  Payment: object({ proofNote: { type: "string", minLength: 1 } }, ["proofNote"]),
+  SettlementLookup: object({ ref: text, merchantId: uuid }),
   Assignment: object({ riderId: nullable(uuid) }, ["riderId"]),
   OrderFilters: object({
     view: oneOf(Object.keys(VIEWS)),

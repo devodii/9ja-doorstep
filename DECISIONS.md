@@ -399,3 +399,11 @@
 - Decision: No message queue page, customer texts, webhook mock mode or Telegram fields. Webhooks always go to the endpoint's own address, and their deliveries show on the developers page. `settlement.paid` returns with settlements. Replaces the mock and live modes of the plan
 - Why: The owner wants the code small and easy to maintain
 - Alternatives rejected: Keeping placeholders for providers that aren't chosen
+
+## D-053: Webhook endpoints are https only
+
+- Date: 2026-12-29
+- Milestone: M7
+- Decision: An endpoint must be an https address. The private address check is gone
+- Why: One rule, checked once where the endpoint is saved
+- Alternatives rejected: Allowing http; looking up the address before each delivery

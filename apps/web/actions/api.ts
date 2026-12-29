@@ -9,6 +9,7 @@ import * as branch from "@/actions/branch";
 import { type Api, throttle, toAppError } from "@/actions/handler";
 import * as merchant from "@/actions/merchant";
 import * as order from "@/actions/order";
+import * as settlement from "@/actions/settlement";
 import * as tracking from "@/actions/tracking";
 import * as webhook from "@/actions/webhook";
 import { AppError } from "@/lib/action-handler";
@@ -25,7 +26,9 @@ type Action = ((...args: unknown[]) => Promise<unknown>) & {
 const SECRET_KEYS = /cipher/i;
 
 export function endpoints() {
-  const actions = [account, branch, merchant, order, tracking, webhook].flatMap((module) => Object.values(module));
+  const actions = [account, branch, merchant, order, settlement, tracking, webhook].flatMap((module) =>
+    Object.values(module)
+  );
 
   return (actions as unknown as Action[]).flatMap((action) => {
     if (!action.api) return [];

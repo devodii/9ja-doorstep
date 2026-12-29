@@ -13,6 +13,7 @@ export const WEBHOOK_EVENTS = [
   "order.cancelled",
   "order.updated",
   "order.comment",
+  "settlement.paid",
 ] as const;
 export const OUTBOX_STATUS = ["queued", "sent", "failed", "dead"] as const;
 export const PAYMENT_METHOD = ["cash", "transfer", "pos"] as const;

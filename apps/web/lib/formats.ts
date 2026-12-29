@@ -16,4 +16,4 @@ export const slug = z
   .string()
   .trim()
   .transform((value) => value.toLowerCase().replace(/[\s_]+/g, "_"));
-export const url = z.url({ protocol: /^https?$/, message: "Enter a full web address" }).trim();
+export const url = z.url({ protocol: /^https$/, message: "Use an https address" }).trim();

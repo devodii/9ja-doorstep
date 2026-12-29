@@ -66,3 +66,10 @@ Webhook endpoints come with M7 and settlement endpoints with M9.
 - Alerts on the board: due soon with no rider, not called yet, out over 3 hours.
 
 The Telegram bot (M8) is not being built.
+
+## M9: settlements
+
+- Staff settle delivered orders per merchant, hold some over, set missing fees and mark the payout paid.
+- Merchants see their settlements and export them as CSV. `GET /settlements` and `GET /settlements/{ref}`.
+- A cash sheet per rider per day.
+- Webhook endpoints must use https, and `settlement.paid` is sent when a payout is marked paid.

@@ -215,7 +215,8 @@ export const zWebhook = z.object({
         'order.failed',
         'order.cancelled',
         'order.updated',
-        'order.comment'
+        'order.comment',
+        'settlement.paid'
     ])).min(1),
     merchantId: z.uuid().optional()
 });
@@ -231,7 +232,8 @@ export const zWebhookPatch = z.object({
         'order.failed',
         'order.cancelled',
         'order.updated',
-        'order.comment'
+        'order.comment',
+        'settlement.paid'
     ])).min(1).optional(),
     isActive: z.boolean().optional()
 });
@@ -245,6 +247,20 @@ export const zDeliveryFilters = z.object({
     ]).optional(),
     limit: z.int().optional(),
     cursor: z.string().trim().nullish()
+});
+
+export const zNewSettlement = z.object({
+    merchantId: z.uuid(),
+    orderIds: z.array(z.uuid()).min(1)
+});
+
+export const zPayment = z.object({
+    proofNote: z.string().trim().min(1)
+});
+
+export const zSettlementLookup = z.object({
+    ref: z.string().trim().optional(),
+    merchantId: z.uuid().optional()
 });
 
 export const zAssignment = z.object({

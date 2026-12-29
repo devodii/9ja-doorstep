@@ -167,13 +167,13 @@ export type EventFilters = {
 
 export type Webhook = {
     url: string;
-    events: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment'>;
+    events: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment' | 'settlement.paid'>;
     merchantId?: string;
 };
 
 export type WebhookPatch = {
     url?: string;
-    events?: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment'>;
+    events?: Array<'order.created' | 'order.booked' | 'order.assigned' | 'order.in_transit' | 'order.delivered' | 'order.failed' | 'order.cancelled' | 'order.updated' | 'order.comment' | 'settlement.paid'>;
     isActive?: boolean;
 };
 
@@ -181,6 +181,20 @@ export type DeliveryFilters = {
     status?: 'queued' | 'sent' | 'failed' | 'dead';
     limit?: number;
     cursor?: string | null;
+};
+
+export type NewSettlement = {
+    merchantId: string;
+    orderIds: Array<string>;
+};
+
+export type Payment = {
+    proofNote: string;
+};
+
+export type SettlementLookup = {
+    ref?: string;
+    merchantId?: string;
 };
 
 export type Assignment = {

@@ -776,7 +776,8 @@
                 "order.failed",
                 "order.cancelled",
                 "order.updated",
-                "order.comment"
+                "order.comment",
+                "settlement.paid"
               ]
             },
             "minItems": 1
@@ -812,7 +813,8 @@
                 "order.failed",
                 "order.cancelled",
                 "order.updated",
-                "order.comment"
+                "order.comment",
+                "settlement.paid"
               ]
             },
             "minItems": 1
@@ -848,6 +850,55 @@
                 "type": "null"
               }
             ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "NewSettlement": {
+        "type": "object",
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "merchantId",
+          "orderIds"
+        ],
+        "additionalProperties": false
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "proofNote": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "proofNote"
+        ],
+        "additionalProperties": false
+      },
+      "SettlementLookup": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "merchantId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [],

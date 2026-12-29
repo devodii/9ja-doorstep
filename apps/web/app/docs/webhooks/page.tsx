@@ -45,8 +45,8 @@ export default function Page() {
     <PublicFrame>
       <PageHeader title="Webhooks" description="A signed POST to your server for each event you subscribe to." />
       <p className="text-sm text-muted-foreground">
-        Reply with a 2xx within 10 seconds. Otherwise we try again after 1 minute, 5 minutes, 30 minutes, 2 hours and 12
-        hours, then stop. The same event can arrive twice, so use its id to skip repeats.
+        Endpoints must use https. Reply with a 2xx within 10 seconds. Otherwise we try again after 1 minute, 5 minutes,
+        30 minutes, 2 hours and 12 hours, then stop. The same event can arrive twice, so use its id to skip repeats.
       </p>
       <h2 className="font-display text-2xl">Events</h2>
       <ul className="flex flex-wrap gap-2">

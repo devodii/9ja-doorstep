@@ -1,7 +1,6 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
-import { lookup } from "node:dns/promises";
 
 import { and, asc, eq, inArray, isNull, lt, lte, sql } from "drizzle-orm";
 
@@ -15,7 +14,6 @@ type Row = typeof outbox.$inferSelect;
 type OrderEvent = { id: number; orderId: string; kind: EventKind; visibility: Visibility; data?: EventData };
 
 const RETRY_MINUTES = [1, 5, 30, 120, 720];
-const PRIVATE_ADDRESS = /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|::1|f[cd]|fe80)/i;
 
 function webhookType({ kind, visibility, data }: OrderEvent) {
   if (visibility === "internal" && kind === "comment") return;
@@ -45,15 +43,12 @@ export async function fanOut(tx: Tx, event: OrderEvent) {
   const { order, riderName } = found;
   const trackingUrl = `${process.env.APP_URL}/t/${order.trackingToken}`;
 
-  const endpoints = await tx
-    .select()
-    .from(webhookEndpoints)
-    .where(and(eq(webhookEndpoints.merchantId, order.merchantId), eq(webhookEndpoints.isActive, true)));
-  const payload = {
-    id: `evt_${event.id}`,
+  await queueWebhooks(
+    tx,
+    order.merchantId,
     type,
-    createdAt: new Date().toISOString(),
-    data: {
+    `evt_${event.id}`,
+    {
       ref: order.ref,
       externalRef: order.externalRef,
       status: order.status,
@@ -66,22 +61,32 @@ export async function fanOut(tx: Tx, event: OrderEvent) {
       scheduledAt: order.scheduledAt,
       trackingUrl,
     },
-  };
+    event.id
+  );
+}
+
+export async function queueWebhooks(
+  tx: Tx,
+  merchantId: string,
+  type: WebhookEvent,
+  id: string,
+  data: Record<string, unknown>,
+  eventId?: number
+) {
+  const endpoints = await tx
+    .select()
+    .from(webhookEndpoints)
+    .where(and(eq(webhookEndpoints.merchantId, merchantId), eq(webhookEndpoints.isActive, true)));
+  const payload = { id, type, createdAt: new Date().toISOString(), data };
   const rows = endpoints
     .filter((endpoint) => endpoint.events.includes(type))
-    .map((endpoint) => ({ eventId: event.id, target: endpoint.id, payload }));
+    .map((endpoint) => ({ eventId, target: endpoint.id, payload }));
   if (rows.length) await tx.insert(outbox).values(rows);
 }
 
 async function send(row: Row) {
   const [endpoint] = await db.select().from(webhookEndpoints).where(eq(webhookEndpoints.id, row.target));
   if (!endpoint) throw new Error("The endpoint was removed");
-
-  if (process.env.NODE_ENV === "production") {
-    const { protocol, hostname } = new URL(endpoint.url);
-    const { address } = await lookup(hostname);
-    if (protocol !== "https:" || PRIVATE_ADDRESS.test(address)) throw new Error("Use a public https address");
-  }
 
   const body = JSON.stringify(row.payload);
   const at = Math.floor(Date.now() / 1000);

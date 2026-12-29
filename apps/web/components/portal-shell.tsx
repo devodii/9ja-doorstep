@@ -7,6 +7,7 @@ import { AppModal, AppShell, AppShellNavItem, Button, Person, RiderScene } from 
 import {
   ClockCounterClockwiseIcon,
   GearSixIcon,
+  HandCoinsIcon,
   type Icon,
   KeyIcon,
   MopedIcon,
@@ -24,6 +25,7 @@ import { ROLE_HOME, type Role } from "@/lib/status";
 const STAFF_NAV = [
   { href: "/staff", label: "Board", icon: SquaresFourIcon },
   { href: "/staff/riders", label: "Riders", icon: MopedIcon },
+  { href: "/staff/settlements", label: "Settlements", icon: HandCoinsIcon },
 ];
 
 const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
@@ -40,6 +42,7 @@ const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
   ],
   merchant: [
     { href: "/merchant/orders", label: "Orders", icon: PackageIcon },
+    { href: "/merchant/settlements", label: "Settlements", icon: HandCoinsIcon },
     { href: "/merchant/developers", label: "Developers", icon: KeyIcon },
   ],
 };
