@@ -343,3 +343,19 @@
 - Decision: `RiderScene` shows the hat from 1 December to 6 January, on every page including the small brand mark. There are no other decorations
 - Why: The owner wants the hat on the rider wherever the drawing appears. This replaces limiting it to the rider portal (D-037)
 - Alternatives rejected: A season attribute set per layout
+
+## D-046: One API route that calls the server actions
+
+- Date: 2026-12-29
+- Milestone: M6
+- Decision: `app/api/v1/[...path]` maps each endpoint in `lib/api-routes.ts` to a server action. `actionHandler` throws when the API is the caller, and query values are parsed with the generated zod schema. The OpenAPI file is built from the same list
+- Why: The API can't drift from the web app, and an endpoint is added in one place
+- Alternatives rejected: A route file per endpoint; hand-written query parsing
+
+## D-047: The API uses the same field names as the app
+
+- Date: 2026-12-29
+- Milestone: M6
+- Decision: Order fields are camelCase (`externalRef`). Lists are `{ data, next_cursor }`. Rate limits and idempotency are per key, and the rate limit is kept in memory
+- Why: One set of schemas for both, and one server process for now
+- Alternatives rejected: A second snake_case schema; a database-backed limiter

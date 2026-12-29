@@ -47,3 +47,11 @@
 - A tracking page per order with progress, rider, map and arrival time, and a find my order page.
 - Staff can copy the tracking link. A text message with the link is queued when delivery starts, and is sent once the worker exists (M7).
 - The rider drawing wears the Christmas hat on every page.
+
+## M6: REST API
+
+- `/api/v1` for orders, events, comments, riders, zones, merchants and tracking. Docs at `/docs/api`.
+- API keys for admins and merchants: shown once, revocable.
+- Signing out now asks for confirmation.
+
+Webhook endpoints come with M7 and settlement endpoints with M9.
