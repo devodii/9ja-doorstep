@@ -10,6 +10,7 @@ import { Input } from "../../ui/input";
 import { Switch } from "../../ui/switch";
 import { Textarea } from "../../ui/textarea";
 import { AmountInput } from "../amount-input";
+import { ImageUpload } from "../image-upload";
 import { MoneyInput } from "../money-input";
 import { OptionSelect, type OptionSelectProps } from "../option-select";
 import { SegmentedControl } from "../segmented-control";
@@ -151,6 +152,19 @@ export function SwitchField<TValues extends RHF.FieldValues>({
           <Switch {...input} {...control} checked={!!value} onCheckedChange={onChange} />
         </label>
       )}
+    </Field>
+  );
+}
+
+type UploadProps = Partial<React.ComponentProps<typeof ImageUpload>> &
+  Pick<React.ComponentProps<typeof ImageUpload>, "upload">;
+
+export function ImageField<TValues extends RHF.FieldValues>(props: With<TValues, UploadProps>) {
+  const { field, input } = splitField<TValues, UploadProps>(props);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, id }) => <ImageUpload {...input} value={value} onChange={onChange} inputId={id} />}
     </Field>
   );
 }

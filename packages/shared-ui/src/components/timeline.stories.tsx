@@ -11,6 +11,7 @@ import {
 
 import { Chip } from "./chip";
 import { PageHeader } from "./page-header";
+import { RiderScene } from "./rider-scene";
 import { Timeline, TimelineItem } from "./timeline";
 
 export default { title: "Components/Timeline" } satisfies Meta;
@@ -30,7 +31,9 @@ export const OrderHistory: StoryObj = {
           Customer wants it after 2pm, she is still at work.
         </TimelineItem>
         <TimelineItem icon={UserCheckIcon} tone="info" title="Assigned to Emeka" meta="09:20" />
-        <TimelineItem icon={MopedIcon} tone="violet" title="Out for delivery" meta="13:40" />
+        <TimelineItem icon={MopedIcon} tone="violet" title="Out for delivery" meta="13:40">
+          <RiderScene aria-label="Rider on the way" className="max-w-64 rounded-xl border bg-card px-2 pt-2" />
+        </TimelineItem>
         <TimelineItem icon={CheckCircleIcon} tone="success" title="Delivered" meta="14:05">
           Collected ₦12,500 by transfer
         </TimelineItem>
