@@ -1,15 +1,47 @@
 import "server-only";
 
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
-import { and, eq, gt, isNull } from "drizzle-orm";
-import { cookies, headers } from "next/headers";
+import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { betterAuth } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
+import { and, eq, isNull } from "drizzle-orm";
+import { headers } from "next/headers";
 
 import { db } from "@/db";
-import { accounts, apiKeys, orders, sessions } from "@/db/schema";
-import { SESSION_COOKIE } from "@/lib/session-cookie";
+import { accounts, apiKeys, credentials, orders, sessions, verifications } from "@/db/schema";
 import type { Role } from "@/lib/status";
+
+const { GOOGLE_CLIENT_ID: clientId = "", GOOGLE_CLIENT_SECRET: clientSecret = "" } = process.env;
+
+export const auth = betterAuth({
+  baseURL: process.env.APP_URL,
+  database: drizzleAdapter(db, { provider: "pg", schema: { accounts, sessions, credentials, verifications } }),
+  user: {
+    modelName: "accounts",
+    additionalFields: { role: { type: "string", input: false }, phone: { type: "string", input: false } },
+  },
+  session: { modelName: "sessions", expiresIn: 60 * 60 * 24 * 30 },
+  account: { modelName: "credentials" },
+  verification: { modelName: "verifications" },
+  advanced: { database: { generateId: "uuid" } },
+  emailAndPassword: { enabled: true, disableSignUp: true },
+  socialProviders: clientId ? { google: { clientId, clientSecret, disableSignUp: true } } : {},
+  databaseHooks: {
+    session: {
+      create: {
+        before: async ({ userId }, context) => {
+          const [account] = await db.select().from(accounts).where(eq(accounts.id, userId));
+          const google = context?.path?.startsWith("/callback");
+
+          return !!account?.isActive && !(google && account.role === "merchant");
+        },
+      },
+    },
+  },
+  plugins: [nextCookies()],
+});
 
 export type Principal = {
   kind: "session" | "api_key" | "system";
@@ -24,60 +56,13 @@ export type Principal = {
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 export const randomToken = (bytes = 24) => randomBytes(bytes).toString("base64url");
 
-function passwordKey() {
-  if (!process.env.PASSWORD_KEY) throw new Error("PASSWORD_KEY is not set");
-
-  return createHash("sha256").update(process.env.PASSWORD_KEY).digest();
-}
-
-export function sealPassword(password: string) {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", passwordKey(), iv);
-  const body = Buffer.concat([cipher.update(password, "utf8"), cipher.final()]);
-
-  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64");
-}
-
-export function openPassword(sealed: string) {
-  const bytes = Buffer.from(sealed, "base64");
-  const decipher = createDecipheriv("aes-256-gcm", passwordKey(), bytes.subarray(0, 12));
-  decipher.setAuthTag(bytes.subarray(12, 28));
-
-  return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString("utf8");
-}
-
-export const passwordMatches = (password: string, sealed: string) =>
-  timingSafeEqual(Buffer.from(sha256(password)), Buffer.from(sha256(openPassword(sealed))));
+export const seesInternal = ({ role }: Principal) => role !== "merchant";
 
 export function ownOrders({ role, branchId, accountId, merchantId }: Principal) {
   if (role === "staff") return eq(orders.branchId, branchId!);
   if (role === "rider") return eq(orders.riderId, accountId!);
   if (role === "merchant") return eq(orders.merchantId, merchantId!);
 }
-
-export async function startSession(accountId: string) {
-  const token = randomToken(32);
-  const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-  await db.insert(sessions).values({ accountId, tokenHash: sha256(token), expiresAt });
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    expires: expiresAt,
-  });
-}
-
-export async function activeAccount(email: string) {
-  const [account] = await db
-    .select()
-    .from(accounts)
-    .where(and(eq(accounts.email, email.toLowerCase()), eq(accounts.isActive, true)));
-
-  return account;
-}
-
-export const seesInternal = ({ role }: Principal) => role !== "merchant";
 
 const override = new AsyncLocalStorage<Principal | null>();
 
@@ -95,27 +80,21 @@ async function resolveApiKey(key: string): Promise<Principal | null> {
   if (!found || found.keyHash !== sha256(secret.join("_"))) return null;
 
   await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, found.id));
+  const { id, role, merchantId, branchId, name } = found;
 
-  return {
-    kind: "api_key",
-    role: found.role,
-    accountId: null,
-    merchantId: found.merchantId,
-    branchId: found.branchId,
-    label: `api: ${found.name}`,
-    keyId: found.id,
-  };
+  return { kind: "api_key", role, accountId: null, merchantId, branchId, label: `api: ${name}`, keyId: id };
 }
 
-async function resolveSession(token: string): Promise<Principal | null> {
-  const [found] = await db
-    .select({ account: accounts })
-    .from(sessions)
-    .innerJoin(accounts, eq(sessions.accountId, accounts.id))
-    .where(and(eq(sessions.tokenHash, sha256(token)), gt(sessions.expiresAt, new Date()), eq(accounts.isActive, true)));
-  if (!found) return null;
+async function resolveSession(): Promise<Principal | null> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
 
-  const { id, role, name, merchantId, branchId } = found.account;
+  const [account] = await db
+    .select()
+    .from(accounts)
+    .where(and(eq(accounts.id, session.user.id), eq(accounts.isActive, true)));
+  if (!account) return null;
+  const { id, role, name, merchantId, branchId } = account;
 
   return { kind: "session", role, accountId: id, merchantId, branchId, label: `${name} (${role})` };
 }
@@ -125,9 +104,18 @@ export async function resolvePrincipal(): Promise<Principal | null> {
   if (forced !== undefined) return forced;
 
   const bearer = (await headers()).get("authorization")?.match(/^Bearer (9jd_\S+)$/)?.[1];
-  if (bearer) return resolveApiKey(bearer);
 
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return bearer ? resolveApiKey(bearer) : resolveSession();
+}
 
-  return token ? resolveSession(token) : null;
+export async function setPassword(userId: string, password: string) {
+  const { password: hasher } = await auth.$context;
+  const hash = await hasher.hash(password);
+  await db
+    .insert(credentials)
+    .values({ userId, accountId: userId, providerId: "credential", password: hash })
+    .onConflictDoUpdate({
+      target: [credentials.providerId, credentials.accountId],
+      set: { password: hash, updatedAt: new Date() },
+    });
 }

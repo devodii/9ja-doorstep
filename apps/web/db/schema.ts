@@ -32,6 +32,11 @@ import {
 const id = () => uuid("id").primaryKey().defaultRandom();
 const at = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => at("created_at").notNull().defaultNow();
+const updatedAt = () => at("updated_at").notNull().defaultNow();
+const accountId = () =>
+  uuid("user_id")
+    .notNull()
+    .references(() => accounts.id, { onDelete: "cascade" });
 
 export type OrderItem = Item;
 export type EventData = {
@@ -98,11 +103,12 @@ export const accounts = pgTable(
     phone: text("phone").notNull().unique(),
     email: text("email").notNull().unique(),
     image: text("image"),
-    passwordCipher: text("password_cipher").notNull(),
     branchId: uuid("branch_id").references(() => branches.id),
     merchantId: uuid("merchant_id").references(() => merchants.id),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    updatedAt: updatedAt(),
   },
   (t) => [
     check("merchant_has_merchant", sql`${t.role} <> 'merchant' or ${t.merchantId} is not null`),
@@ -112,12 +118,42 @@ export const accounts = pgTable(
 
 export const sessions = pgTable("sessions", {
   id: id(),
-  accountId: uuid("account_id")
-    .notNull()
-    .references(() => accounts.id, { onDelete: "cascade" }),
-  tokenHash: text("token_hash").notNull().unique(),
+  userId: accountId(),
+  token: text("token").notNull().unique(),
+  expiresAt: at("expires_at").notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const credentials = pgTable(
+  "credentials",
+  {
+    id: id(),
+    userId: accountId(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    password: text("password"),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: at("access_token_expires_at"),
+    refreshTokenExpiresAt: at("refresh_token_expires_at"),
+    scope: text("scope"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("credentials_provider").on(t.providerId, t.accountId)]
+);
+
+export const verifications = pgTable("verifications", {
+  id: id(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
   expiresAt: at("expires_at").notNull(),
   createdAt: createdAt(),
+  updatedAt: updatedAt(),
 });
 
 export const apiKeys = pgTable("api_keys", {

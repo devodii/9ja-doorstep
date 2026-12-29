@@ -1,5 +1,5 @@
 import { postAccount } from "@/actions/account";
-import { type Principal, runAs, sealPassword } from "@/actions/auth";
+import { type Principal, runAs, setPassword } from "@/actions/auth";
 import { postZone } from "@/actions/branch";
 import { postMerchant } from "@/actions/merchant";
 import { assignRider, postCall, postComment, postOrder, setStatus } from "@/actions/order";
@@ -89,9 +89,10 @@ const [admin] = await db
     email: "admin@9jadoorstep.test",
     image: avatar("admin"),
     branchId: branch.id,
-    passwordCipher: sealPassword(PASSWORD),
+    emailVerified: true,
   })
   .returning();
+await setPassword(admin.id, PASSWORD);
 
 const as = (role: Role, name: string, accountId: string, merchantId: string | null = null): Principal => ({
   kind: "session",

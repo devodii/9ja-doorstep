@@ -83,3 +83,9 @@ The Telegram bot (M8) is not being built.
 
 - Today and History are one table with search and filters, and compact cards on phones.
 - The location notice says whether location is blocked or just not found, with a retry.
+
+## Sign in
+
+- Better Auth replaces the hand written sessions, password sealing and Google flow.
+- Admins can set a new password for anyone but can no longer read one.
+- Set `BETTER_AUTH_SECRET`. `PASSWORD_KEY` and `SESSION_SECRET` are gone. The Google redirect URI is now `/api/auth/callback/google`.

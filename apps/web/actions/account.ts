@@ -1,9 +1,9 @@
 "use server";
 
-import { and, asc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { openPassword, sealPassword } from "@/actions/auth";
+import { setPassword } from "@/actions/auth";
 import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { accounts, orders } from "@/db/schema";
@@ -12,7 +12,7 @@ import { match } from "@/lib/query";
 import { zAccount, zNewAccount, zAccountLookup } from "@/lib/api/zod.gen";
 import { lagosDayRange } from "@/lib/time";
 
-const SELF_COLUMNS = ["name", "image", "password"];
+const SELF_COLUMNS = ["name", "image"];
 
 export const retrieveAccounts = actionHandler({
   schema: z.tuple([zAccountLookup.optional()]),
@@ -20,7 +20,6 @@ export const retrieveAccounts = actionHandler({
     const crew = auth.role === "admin" || auth.role === "staff";
     const scope = auth.role === "staff" ? { branchId: auth.branchId! } : {};
     const fields = crew ? { ...lookup, ...scope } : { id: auth.accountId! };
-    const { passwordCipher: _, ...columns } = getTableColumns(accounts);
     const { start, end } = lagosDayRange();
     const today = sql`${orders.deliveredAt} >= ${start.toISOString()} and ${orders.deliveredAt} < ${end.toISOString()}`;
     const tally = (condition: ReturnType<typeof sql>) =>
@@ -29,7 +28,7 @@ export const retrieveAccounts = actionHandler({
 
     return db
       .select({
-        ...columns,
+        ...getTableColumns(accounts),
         assigned: tally(sql`${orders.status} in ('pending', 'booked')`),
         inTransit: tally(sql`${orders.status} = 'in_transit'`),
         deliveredToday: tally(today),
@@ -44,30 +43,15 @@ export const retrieveAccounts = actionHandler({
   },
 });
 
-export const retrievePassword = actionHandler({
-  roles: ["admin"],
-  schema: z.tuple([z.uuid()]),
-  handler: async ({ auth }, id) => {
-    if (auth.kind === "api_key") throw new AppError("forbidden", "Sign in to view passwords");
-
-    const [account] = await db
-      .select()
-      .from(accounts)
-      .where(and(eq(accounts.id, id), inArray(accounts.role, ["staff", "rider"])));
-    if (!account) throw new AppError("not_found", "Not found");
-
-    return openPassword(account.passwordCipher);
-  },
-});
-
 export const postAccount = actionHandler({
   roles: ["admin"],
   schema: z.tuple([zNewAccount]),
   handler: async ({ auth }, { password, ...data }) => {
     const [account] = await db
       .insert(accounts)
-      .values({ branchId: auth.branchId, ...data, passwordCipher: sealPassword(password) })
+      .values({ branchId: auth.branchId, ...data, emailVerified: true })
       .returning({ id: accounts.id });
+    await setPassword(account.id, password);
 
     return account;
   },
@@ -81,8 +65,9 @@ export const putAccount = actionHandler({
 
     await db
       .update(accounts)
-      .set({ ...data, ...(password && { passwordCipher: sealPassword(password) }) })
+      .set({ ...data, updatedAt: new Date() })
       .where(eq(accounts.id, id));
+    if (password) await setPassword(id, password);
   },
 });
 

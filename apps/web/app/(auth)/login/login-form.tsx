@@ -2,17 +2,27 @@
 
 import { useRouter } from "next/navigation";
 
-import { Button, Form, PasswordField, Separator, TextField, useZodForm } from "@9ja-doorstep/shared-ui";
+import { Button, Form, PasswordField, Separator, TextField, toast, useZodForm } from "@9ja-doorstep/shared-ui";
 import { ArrowRightIcon, CircleNotchIcon, GoogleLogoIcon } from "@phosphor-icons/react";
+import { useMutation } from "@tanstack/react-query";
+import { createAuthClient } from "better-auth/react";
 
 import { login } from "@/actions/session";
 import { execute } from "@/lib/action-handler";
 import { zLogin } from "@/lib/api/zod.gen";
 import { ROLE_HOME } from "@/lib/status";
 
+const { signIn } = createAuthClient();
+
 export function LoginForm({ next, error }: { next?: string; error?: string }) {
   const router = useRouter();
   const form = useZodForm(zLogin, { defaultValues: { email: "", password: "" } });
+  const google = useMutation({
+    mutationFn: () => signIn.social({ provider: "google", callbackURL: "/", errorCallbackURL: "/login" }),
+    onSuccess: ({ error }) => {
+      if (error) toast.error("Google sign in isn't set up on this server yet");
+    },
+  });
   const busy = form.formState.isSubmitting || form.formState.isSubmitSuccessful;
 
   return (
@@ -22,11 +32,9 @@ export function LoginForm({ next, error }: { next?: string; error?: string }) {
           {error}
         </p>
       )}
-      <Button asChild variant="outline" size="lg" className="w-full">
-        <a href="/api/auth/google">
-          <GoogleLogoIcon weight="bold" />
-          Continue with Google
-        </a>
+      <Button variant="outline" size="lg" className="w-full" loading={google.isPending} onClick={() => google.mutate()}>
+        <GoogleLogoIcon weight="bold" />
+        Continue with Google
       </Button>
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
         <Separator className="flex-1" />

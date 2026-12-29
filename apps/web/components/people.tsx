@@ -16,7 +16,6 @@ import {
   Person,
   PhoneField,
   RadioCardsField,
-  SecretValue,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -30,12 +29,11 @@ import {
 } from "@9ja-doorstep/shared-ui";
 import { HeadsetIcon, MopedIcon, ShuffleIcon, UserPlusIcon } from "@phosphor-icons/react";
 
-import { postAccount, putAccount, retrieveAccounts, retrievePassword } from "@/actions/account";
+import { postAccount, putAccount, retrieveAccounts } from "@/actions/account";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
 import { upload } from "@/hooks/upload";
 import { usePages } from "@/hooks/use-pages";
-import { execute } from "@/lib/action-handler";
 import { phoneLabel } from "@/lib/phone-label";
 import { zAccount, zNewAccount } from "@/lib/api/zod.gen";
 
@@ -118,16 +116,6 @@ function Role({ account }: { account: Account }) {
   );
 }
 
-const password = (account: Account) => (
-  <div onClick={(e) => e.stopPropagation()}>
-    <SecretValue
-      label={`password for ${account.name}`}
-      reveal={() => execute(retrievePassword(account.id))}
-      className="w-48"
-    />
-  </div>
-);
-
 const today = (account: Account) =>
   account.role === "rider" ? (
     <p className="text-sm whitespace-nowrap tabular-nums">
@@ -152,7 +140,6 @@ const COLUMNS: ColumnDef<Account>[] = [
     cell: ({ row }) => <span className="whitespace-nowrap tabular-nums">{phoneLabel(row.original.phone)}</span>,
   },
   { id: "today", header: "Today", cell: ({ row }) => today(row.original) },
-  { id: "password", header: "Password", cell: ({ row }) => password(row.original) },
 ];
 
 export function People() {
@@ -219,7 +206,6 @@ export function People() {
             </div>
             <p className="text-sm text-muted-foreground tabular-nums">{phoneLabel(account.phone)}</p>
             {account.role === "rider" && today(account)}
-            {password(account)}
           </div>
         )}
       />
