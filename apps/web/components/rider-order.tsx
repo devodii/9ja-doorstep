@@ -13,7 +13,7 @@ import { CommentForm } from "./comment-form";
 import { DeliveryMap } from "./delivery-map";
 import { OrderTimeline } from "./order-timeline";
 import { RiderActions } from "./rider-actions";
-import { StatusChip } from "./status-chip";
+import { StatusChip, StatusNote } from "./status-chip";
 
 export function RiderOrder({ orderRef }: { orderRef: string }) {
   const found = useActionQuery(["orders", "one", orderRef], () => retrieveOrders({ ref: orderRef }), {
@@ -32,9 +32,18 @@ export function RiderOrder({ orderRef }: { orderRef: string }) {
           Today
         </Link>
       </Button>
-      <PageHeader title={order.ref} description={order.merchantName}>
-        <StatusChip status={order.status} reason={order.statusReason} />
-      </PageHeader>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            {order.ref}
+            <span className="font-sans">
+              <StatusChip status={order.status} />
+            </span>
+          </span>
+        }
+        description={order.merchantName}
+      />
+      <StatusNote status={order.status} reason={order.statusReason} note={order.statusNote} />
       <RiderActions order={order} />
       <SectionCard icon={MapPinIcon} tone="danger" title={order.recipientName ?? "No name"}>
         <DeliveryMap order={order} />

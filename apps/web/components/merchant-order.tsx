@@ -37,7 +37,7 @@ import { CommentForm } from "./comment-form";
 import { DeliveryMap } from "./delivery-map";
 import { OrderForm } from "./order-form";
 import { OrderTimeline } from "./order-timeline";
-import { STATUS_LOOK, StatusChip } from "./status-chip";
+import { STATUS_LOOK, StatusChip, StatusNote } from "./status-chip";
 
 const JOURNEY: OrderStatus[] = ["pending", "booked", "in_transit", "delivered"];
 
@@ -69,8 +69,17 @@ export function MerchantOrder({ orderRef }: { orderRef: string }) {
           Orders
         </Link>
       </Button>
-      <PageHeader title={order.ref} description={order.externalRef ?? undefined}>
-        <StatusChip status={order.status} reason={order.statusReason} />
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            {order.ref}
+            <span className="font-sans">
+              <StatusChip status={order.status} />
+            </span>
+          </span>
+        }
+        description={order.externalRef ?? undefined}
+      >
         {open && (
           <>
             <Button variant="outline" onClick={() => setEditing(true)}>
@@ -89,6 +98,7 @@ export function MerchantOrder({ orderRef }: { orderRef: string }) {
           </>
         )}
       </PageHeader>
+      <StatusNote status={order.status} reason={order.statusReason} />
       <Journey
         tone={tone}
         current={stopped ? 3 : JOURNEY.indexOf(order.status)}

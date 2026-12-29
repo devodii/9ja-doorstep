@@ -53,7 +53,7 @@ import { CommentForm } from "./comment-form";
 import { DeliveryMap } from "./delivery-map";
 import { OrderForm } from "./order-form";
 import { OrderTimeline } from "./order-timeline";
-import { STATUS_LOOK, StatusChip } from "./status-chip";
+import { STATUS_LOOK, StatusChip, StatusNote } from "./status-chip";
 import { StatusForm } from "./status-form";
 
 const REFRESH = [["orders"], ["events"]];
@@ -117,10 +117,19 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
             Board
           </Link>
         </Button>
-        <PageHeader title={order.ref} description={`${order.merchantName} · ${formatMoment(order.createdAt)}`}>
-          <StatusChip status={order.status} reason={order.statusReason} />
+        <PageHeader
+          title={
+            <span className="flex flex-wrap items-center gap-3">
+              {order.ref}
+              <span className="font-sans">
+                <StatusChip status={order.status} />
+              </span>
+            </span>
+          }
+          description={`${order.merchantName} · ${formatMoment(order.createdAt)}`}
+        >
           <Button
-            variant="outline"
+            variant="ghost"
             size="lg"
             onClick={async () => {
               await navigator.clipboard.writeText(`${window.location.origin}/t/${order.trackingToken}`);
@@ -128,7 +137,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
             }}
           >
             <LinkIcon />
-            Tracking link
+            Copy link
           </Button>
           {TRANSITIONS[order.status].length > 0 && (
             <DropdownMenu>
@@ -157,6 +166,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
             </DropdownMenu>
           )}
         </PageHeader>
+        <StatusNote status={order.status} reason={order.statusReason} note={order.statusNote} />
         <Journey
           tone={tone}
           current={stopped ? 3 : JOURNEY.indexOf(order.status)}

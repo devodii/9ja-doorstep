@@ -30,3 +30,25 @@ export function StatusChip({ status, reason }: { status: OrderStatus; reason?: s
     </div>
   );
 }
+
+export function StatusNote({
+  status,
+  reason,
+  note,
+}: {
+  status: OrderStatus;
+  reason: string | null;
+  note?: string | null;
+}) {
+  const { tone, icon: StatusIcon } = STATUS_LOOK[status];
+  const text = [reason && reasonLabel(reason), note].filter(Boolean).join(" · ");
+
+  return (
+    text && (
+      <p data-tone={tone} className="flex items-center gap-2 rounded-lg border tone-surface px-3 py-2 text-sm">
+        <StatusIcon weight="duotone" className="size-4 shrink-0" />
+        {text}
+      </p>
+    )
+  );
+}
