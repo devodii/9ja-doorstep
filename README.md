@@ -51,3 +51,7 @@ Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `apps/web/.env`, and add `<
 ## Schemas
 
 Validation schemas and types in `apps/web/lib/api` are generated, so don't edit them. After changing a table or `apps/web/openapi/build.ts`, run `pnpm openapi` and commit the result.
+
+## Arrival times
+
+Set `GOOGLE_MAPS_API_KEY` (Routes API, billing on) for road distance with traffic. Without it you get a rough estimate from OpenStreetMap, or none if it cannot find the address. `GEOCODE_MODE=off` stops addresses being sent to OpenStreetMap.

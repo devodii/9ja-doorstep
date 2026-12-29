@@ -111,3 +111,10 @@
 - Why it matters: Merchants need accounts before their portal is useful, and the People page only manages staff and riders.
 - Default I am building with: An admin adds the merchant's login from the merchant in Settings.
 - Status: open
+
+## Q-017: Google Maps API key
+
+- Milestone: M3
+- Why it matters: Accurate arrival times need a key with the Routes API and billing switched on. Delivery addresses and rider positions are sent to Google
+- Default I am building with: No key, so a rough estimate, and none when OpenStreetMap cannot find the address
+- Status: open

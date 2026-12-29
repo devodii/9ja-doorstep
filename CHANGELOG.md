@@ -29,3 +29,10 @@
 - Date and time pickers, a single status menu on the order page, and avatar and product images in the sample data.
 - The order page shows the delivery address on a map with a directions link.
 - A redesigned order timeline grouped by day, with clearer rider assignment entries.
+- Merchants and zones are paginated in settings.
+
+## M3: rider portal
+
+- Today's list, the order page, 7 days of history, call, start, delivered and failed.
+- Location sharing with arrival times on the order page.
+- Installable on the phone, and status changes are saved while offline.

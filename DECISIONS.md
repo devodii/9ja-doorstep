@@ -311,3 +311,27 @@
 - Decision: The address is shown with Google's keyless map embed
 - Why: Orders have an address and no coordinates, and Google can search an address
 - Alternatives rejected: Leaflet now, which needs coordinates we do not have until M10
+
+## D-042: Arrival times come from Google Routes, with a rough fallback
+
+- Date: 2026-12-29
+- Milestone: M3
+- Decision: With `GOOGLE_MAPS_API_KEY` set, the rider's position and the delivery address go to Google Routes for road distance and time with traffic. Without it the app geocodes with OpenStreetMap and shows a straight line estimate labelled "Roughly". Results are cached for a minute per order
+- Why: The owner needs accurate times, and OpenStreetMap does not know many Port Harcourt streets
+- Alternatives rejected: OpenStreetMap only, and the public OSRM demo server, which is not for production
+
+## D-043: Riders share location only while the app is open
+
+- Date: 2026-12-29
+- Milestone: M3
+- Decision: The rider portal sends the phone's position every 20 seconds, and an assigned order takes that position. Merchants only see it while the order is on the way
+- Why: A web app cannot track in the background, and a rider's position between jobs is not the merchant's business
+- Alternatives rejected: A native app
+
+## D-044: Status changes queue on the phone when offline
+
+- Date: 2026-12-29
+- Milestone: M3
+- Decision: Updates wait in IndexedDB with their idempotency key and send on reconnect. Signing out clears the saved data
+- Why: Riders lose signal, and the key stops a resent update counting twice
+- Alternatives rejected: Background Sync, which iOS does not support
