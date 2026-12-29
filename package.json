@@ -11,7 +11,6 @@
     "format": "prettier --write .",
     "db:generate": "pnpm --filter @9ja-doorstep/web db:generate",
     "db:migrate": "pnpm --filter @9ja-doorstep/web db:migrate",
-    "db:seed": "pnpm --filter @9ja-doorstep/web db:seed",
     "db:reset": "pnpm --filter @9ja-doorstep/web db:reset"
   },
   "devDependencies": {
