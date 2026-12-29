@@ -104,3 +104,10 @@
 - Why it matters: Google sign in needs a client id, secret and allowed redirect address.
 - Default I am building with: The button shows, and says it is not set up until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
 - Status: open
+
+## Q-016: Who creates merchant logins?
+
+- Milestone: M4
+- Why it matters: Merchants need accounts before their portal is useful, and the People page only manages staff and riders.
+- Default I am building with: An admin adds the merchant's login from the merchant in Settings.
+- Status: open

@@ -4,16 +4,31 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { AppShell, AppShellNavItem, Button, Person, RiderScene } from "@9ja-doorstep/shared-ui";
-import { type Icon, MopedIcon, PackageIcon, SignOutIcon, SquaresFourIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import {
+  GearSixIcon,
+  type Icon,
+  MopedIcon,
+  PackageIcon,
+  SignOutIcon,
+  SquaresFourIcon,
+  UsersThreeIcon,
+} from "@phosphor-icons/react";
 
 import { logout } from "@/actions/session";
 import { useAction } from "@/hooks/use-action";
 import { ROLE_HOME, type Role } from "@/lib/status";
 
-const STAFF_NAV = [{ href: "/staff", label: "Board", icon: SquaresFourIcon }];
+const STAFF_NAV = [
+  { href: "/staff", label: "Board", icon: SquaresFourIcon },
+  { href: "/staff/riders", label: "Riders", icon: MopedIcon },
+];
 
 const NAV: Record<Role, { href: string; label: string; icon: Icon }[]> = {
-  admin: [...STAFF_NAV, { href: "/staff/people", label: "People", icon: UsersThreeIcon }],
+  admin: [
+    ...STAFF_NAV,
+    { href: "/staff/people", label: "People", icon: UsersThreeIcon },
+    { href: "/staff/settings", label: "Settings", icon: GearSixIcon },
+  ],
   staff: STAFF_NAV,
   rider: [{ href: "/rider", label: "Today", icon: MopedIcon }],
   merchant: [{ href: "/merchant/orders", label: "Orders", icon: PackageIcon }],

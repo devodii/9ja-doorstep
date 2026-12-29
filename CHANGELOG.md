@@ -17,7 +17,7 @@
 - Phone input with a country picker, combobox and radio cards.
 - Seed with one branch, 40 zones, two merchants, five riders and 40 orders.
 
-## M2: staff portal (in progress)
+## M2: staff portal
 
 - Sign in with email or Google, session routing by role, and the staff, rider and merchant shells.
 - Staff board with view tabs, filters, search, sorting and live updates.
@@ -25,3 +25,4 @@
 - New order form with a repeat number warning, and the order page with status changes, rider assignment, calls, comments and timeline.
 - Redesigned order page with a delivery journey, custom status reasons and a Christmas hat on the rider portal.
 - Validation schemas and types are generated from an OpenAPI document built from the tables.
+- Riders page, settings for merchants, zones and branch hours, and bulk assign and status changes on the board.

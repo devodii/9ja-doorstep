@@ -36,6 +36,7 @@ import type { OrderFilters } from "@/lib/api";
 import { ORDER_SOURCE, ORDER_STATUS, REASONS, STATUS_LABEL, VIEWS, type View, reasonLabel } from "@/lib/status";
 import { formatMoment } from "@/lib/time";
 
+import { BulkBar } from "./bulk-bar";
 import { StatusChip } from "./status-chip";
 
 type Row = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
@@ -73,7 +74,7 @@ function Reference({ order }: { order: Row }) {
         {order.hasUnreadMerchantComment && <span aria-label="Unread comment" className="size-2 rounded-full bg-info" />}
       </p>
       <p className="text-xs whitespace-nowrap text-muted-foreground">
-        {order.merchantName} · {formatDistanceToNowStrict(order.createdAt)}
+        {order.merchantName} · {formatDistanceToNowStrict(order.createdAt, { addSuffix: true })}
       </p>
     </div>
   );
@@ -156,6 +157,7 @@ export function Board() {
   const filters = url.json<FilterValues>("filter", {});
   const sorting = url.json<SortingState>("sort", []);
   const [draft, setDraft] = React.useState(search);
+  const [selected, setSelected] = React.useState<string[]>([]);
   const fresh = useOrderFeed();
 
   React.useEffect(() => {
@@ -247,7 +249,10 @@ export function Board() {
         tabs={TABS.map((value) => ({ value, label: VIEWS[value].label, count: counts.data?.[value] }))}
       />
       <FilterBar filters={definitions} value={filters} onChange={(filter) => url.set({ filter })} />
+      {selected.length > 0 && <BulkBar refs={selected} onDone={() => setSelected([])} />}
       <DataTable
+        selected={selected}
+        onSelectedChange={setSelected}
         columns={COLUMNS}
         data={orders.data}
         getRowId={(order) => order.ref}
