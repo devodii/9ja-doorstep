@@ -4,10 +4,15 @@ import * as React from "react";
 
 import { cn } from "cn";
 import * as Flags from "country-flag-icons/react/3x2";
-import { AsYouType, type CountryCode, getCountries, getCountryCallingCode } from "libphonenumber-js";
+import {
+  AsYouType,
+  type CountryCode,
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+} from "libphonenumber-js";
 
 import { type MixinProps, splitProps } from "../lib/mixin";
-import { DEFAULT_COUNTRY, parsePhone } from "../lib/phone";
 import { Input } from "../ui/input";
 import { Combobox } from "./combobox";
 
@@ -34,8 +39,8 @@ export type PhoneInputProps = Omit<React.ComponentProps<typeof Input>, "value" |
 
 export function PhoneInput({ value = "", onChange, className, ...mixProps }: PhoneInputProps) {
   const { wrapper, rest } = splitProps(mixProps, "wrapper");
-  const [picked, setPicked] = React.useState<CountryCode>(DEFAULT_COUNTRY);
-  const country = parsePhone(value)?.country ?? picked;
+  const [picked, setPicked] = React.useState<CountryCode>("NG");
+  const country = parsePhoneNumberFromString(value)?.country ?? picked;
   const prefix = `+${getCountryCallingCode(country)}`;
   const national = value.startsWith(prefix) ? value.slice(prefix.length) : value.replace(/\D/g, "");
   const display = national ? new AsYouType().input(`${prefix}${national}`).slice(prefix.length).trim() : "";
@@ -44,7 +49,7 @@ export function PhoneInput({ value = "", onChange, className, ...mixProps }: Pho
     const digits = raw.replace(/\D/g, "");
     if (!digits) return "";
     if (raw.trim().startsWith("+")) return `+${digits}`;
-    const parsed = parsePhone(digits, target);
+    const parsed = parsePhoneNumberFromString(digits, target);
 
     return parsed?.isValid() ? parsed.number : `+${getCountryCallingCode(target)}${digits.replace(/^0/, "")}`;
   }

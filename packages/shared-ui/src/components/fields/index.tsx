@@ -54,6 +54,7 @@ export function TextField<TValues extends RHF.FieldValues>({
             {...input}
             {...control}
             value={value ?? ""}
+            onChange={(e) => control.onChange(e.target.value || null)}
             className={cn(IconComponent && "pl-10", input.className)}
           />
         </div>
@@ -65,7 +66,11 @@ export function TextField<TValues extends RHF.FieldValues>({
 export function PhoneField<TValues extends RHF.FieldValues>(props: With<TValues, PhoneInputProps>) {
   const { field, input } = splitField<TValues, PhoneInputProps>(props);
 
-  return <Field {...field}>{(control) => <PhoneInput {...input} {...control} />}</Field>;
+  return (
+    <Field {...field}>
+      {(control) => <PhoneInput {...input} {...control} onChange={(value) => control.onChange(value || null)} />}
+    </Field>
+  );
 }
 
 export function TextareaField<TValues extends RHF.FieldValues>(
@@ -74,7 +79,16 @@ export function TextareaField<TValues extends RHF.FieldValues>(
   const { field, input } = splitField<TValues, React.ComponentProps<typeof Textarea>>(props);
 
   return (
-    <Field {...field}>{({ value, ...control }) => <Textarea {...input} {...control} value={value ?? ""} />}</Field>
+    <Field {...field}>
+      {({ value, ...control }) => (
+        <Textarea
+          {...input}
+          {...control}
+          value={value ?? ""}
+          onChange={(e) => control.onChange(e.target.value || null)}
+        />
+      )}
+    </Field>
   );
 }
 

@@ -20,7 +20,6 @@ export * from "./components/timeline";
 
 export * from "./lib/mixin";
 export * from "./lib/money";
-export * from "./lib/tones";
 
 export * from "./ui/avatar";
 export * from "./ui/button";
@@ -42,4 +41,3 @@ export * from "./ui/tooltip";
 export * from "./components/combobox";
 export * from "./components/phone-input";
 export * from "./hooks/use-zod-form";
-export * from "./lib/phone";

@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { BankIcon, MapPinIcon, MoneyIcon, UserIcon } from "@phosphor-icons/react";
+import { isValidPhoneNumber } from "libphonenumber-js";
 import { z } from "zod";
 
 import { useZodForm } from "../../hooks/use-zod-form";
-import { toE164 } from "../../lib/phone";
 import { Button } from "../../ui/button";
 import { AmountField, Form, MoneyField, PhoneField, SelectField, SwitchField, TextField, TextareaField } from "./index";
 
@@ -12,7 +12,7 @@ export default { title: "Components/Fields" } satisfies Meta;
 
 const schema = z.object({
   name: z.string().min(1, "Enter a name"),
-  phone: z.string().refine(toE164, "Enter a valid phone number"),
+  phone: z.string("Required").refine((v) => isValidPhoneNumber(v, "NG"), "Enter a valid phone number"),
   zone: z.string().min(1, "Pick a zone"),
   address: z.string().min(1, "Enter an address"),
   fee: z.number().nullable(),

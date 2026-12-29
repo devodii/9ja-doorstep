@@ -1,6 +1,5 @@
 "use server";
 
-import { toE164 } from "@9ja-doorstep/shared-ui/lib/phone";
 import { type SQL, and, asc, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 
 import { type Principal, can, randomToken, scope, seesInternal } from "@/actions/auth";
@@ -8,6 +7,7 @@ import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { type EventData, type Order, branches, merchants, orderEvents, orders, accounts, zones } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
+import { phone } from "@/lib/from-table";
 import { type PageParams, match, pageWindow } from "@/lib/query";
 import { commentSchema, orderSchema, statusSchema } from "@/lib/schemas";
 import {
@@ -69,7 +69,7 @@ function conditions(where: SQL | undefined, { view, ...rest }: OrderFilters) {
       isUrgent: f.urgent,
       externalRef: f.externalRef,
       settlementId: f.settlementId,
-      recipientPhone: f.phone ? (toE164(f.phone) ?? f.phone) : undefined,
+      recipientPhone: f.phone ? (phone.safeParse(f.phone).data ?? f.phone) : undefined,
     }),
     f.reason === "any" ? isNotNull(orders.statusReason) : undefined,
     f.reason === "none" ? isNull(orders.statusReason) : undefined,

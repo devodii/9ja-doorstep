@@ -5,8 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./global.css": "./src/global.css",
-    "./lib/phone": "./src/lib/phone.ts"
+    "./global.css": "./src/global.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

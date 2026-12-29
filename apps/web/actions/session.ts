@@ -1,6 +1,5 @@
 "use server";
 
-import { toE164 } from "@9ja-doorstep/shared-ui/lib/phone";
 import { verify } from "@node-rs/argon2";
 import { and, eq, or } from "drizzle-orm";
 import { cookies } from "next/headers";
@@ -11,6 +10,7 @@ import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { accounts, sessions } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
+import { phone } from "@/lib/from-table";
 
 const DAYS_30 = 30 * 24 * 60 * 60 * 1000;
 
@@ -20,13 +20,13 @@ export const login = actionHandler({
   schema: z.tuple([z.object({ identifier: z.string(), password: z.string() })]),
   handler: async (_, { identifier, password }) => {
     const value = identifier.trim().toLowerCase();
-    const phone = toE164(value);
+    const { data: number } = phone.safeParse(value);
 
     const [account] = await db
       .select()
       .from(accounts)
       .where(
-        and(or(eq(accounts.email, value), phone ? eq(accounts.phone, phone) : undefined), eq(accounts.isActive, true))
+        and(or(eq(accounts.email, value), number ? eq(accounts.phone, number) : undefined), eq(accounts.isActive, true))
       );
 
     if (!account || !(await verify(account.passwordHash, password))) {
