@@ -9,6 +9,7 @@ export * from "./components/code-block";
 export * from "./components/data-table";
 export * from "./components/empty-state";
 export * from "./components/fields";
+export * from "./components/find-scene";
 export * from "./components/icon-badge";
 export * from "./components/image-upload";
 export * from "./components/journey";
