@@ -36,3 +36,8 @@
 - Today's list, the order page, 7 days of history, call, start, delivered and failed.
 - Location sharing with arrival times on the order page.
 - Installable on the phone, and status changes are saved while offline.
+
+## M4: merchant portal
+
+- Order list with search, booking, one order's page with edit, cancel and comments.
+- Admins add merchant logins from Settings. Settlements and API keys come with M9 and M6.

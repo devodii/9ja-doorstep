@@ -110,7 +110,7 @@
 - Milestone: M4
 - Why it matters: Merchants need accounts before their portal is useful, and the People page only manages staff and riders.
 - Default I am building with: An admin adds the merchant's login from the merchant in Settings.
-- Status: open
+- Status: built this way
 
 ## Q-017: Google Maps API key
 
