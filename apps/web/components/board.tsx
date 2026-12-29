@@ -23,16 +23,13 @@ import {
   formatMoney,
 } from "@9ja-doorstep/shared-ui";
 import { LightningIcon, PlusIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 
-import { retrieveAccounts } from "@/actions/account";
-import { retrieveZones } from "@/actions/branch";
-import { retrieveMerchants } from "@/actions/merchant";
 import { retrieveOrderCounts, retrieveOrders } from "@/actions/order";
+import { useActionQuery } from "@/hooks/use-action-query";
 import { useCursorQuery } from "@/hooks/use-cursor-query";
+import { useMerchants, useRiders, useZones } from "@/hooks/use-lookups";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { useUrlState } from "@/hooks/use-url-state";
-import { execute } from "@/lib/action-handler";
 import { phoneLabel } from "@/lib/phone-label";
 import type { OrderFilters } from "@/lib/schemas";
 import { ORDER_SOURCE, ORDER_STATUS, REASONS, STATUS_LABEL, VIEWS, type View, reasonLabel } from "@/lib/status";
@@ -167,10 +164,10 @@ export function Board() {
     return () => clearTimeout(timer);
   }, [draft, search, url]);
 
-  const merchants = useQuery({ queryKey: ["merchants"], queryFn: () => execute(retrieveMerchants()) });
-  const zones = useQuery({ queryKey: ["zones"], queryFn: () => execute(retrieveZones()) });
-  const riders = useQuery({ queryKey: ["riders"], queryFn: () => execute(retrieveAccounts({ role: "rider" })) });
-  const counts = useQuery({ queryKey: ["orders", "counts"], queryFn: () => execute(retrieveOrderCounts(TABS)) });
+  const merchants = useMerchants();
+  const zones = useZones();
+  const riders = useRiders();
+  const counts = useActionQuery(["orders", "counts"], () => retrieveOrderCounts(TABS));
 
   const named = (rows: { id: string; name: string }[] = []) => rows.map(({ id, name }) => ({ value: id, label: name }));
   const definitions: FilterDef[] = [
@@ -216,7 +213,7 @@ export function Board() {
     sort: sorting[0] && { by: sorting[0].id as NonNullable<OrderFilters["sort"]>["by"], desc: sorting[0].desc },
   } as OrderFilters;
 
-  const orders = useCursorQuery(["orders", "list", query], (page) => execute(retrieveOrders({ ...query, ...page })));
+  const orders = useCursorQuery(["orders", "list", query], (page) => retrieveOrders({ ...query, ...page }));
 
   return (
     <>

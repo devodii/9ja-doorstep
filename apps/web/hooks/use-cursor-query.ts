@@ -2,13 +2,15 @@
 
 import * as React from "react";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData } from "@tanstack/react-query";
 
 import type { Page, PageParams } from "@/lib/query";
 
+import { useActionQuery } from "./use-action-query";
+
 export function useCursorQuery<T>(
   key: unknown[],
-  queryFn: (page: PageParams) => Promise<Page<T>>,
+  actionFn: (page: PageParams) => Promise<Page<T>>,
   { limit = 25 }: { limit?: number } = {}
 ) {
   const scope = JSON.stringify(key);
@@ -16,9 +18,7 @@ export function useCursorQuery<T>(
   const cursors = state.scope === scope ? state.cursors : [];
   const cursor = cursors.at(-1) ?? null;
 
-  const query = useQuery({
-    queryKey: [...key, cursor],
-    queryFn: () => queryFn({ limit, cursor }),
+  const query = useActionQuery([...key, cursor], () => actionFn({ limit, cursor }), {
     placeholderData: keepPreviousData,
   });
   const next = query.data?.nextCursor;

@@ -18,15 +18,13 @@ import {
   useZodForm,
 } from "@9ja-doorstep/shared-ui";
 import { PlusIcon, TrashIcon, WarningIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import { useFieldArray, useWatch } from "react-hook-form";
 
-import { retrieveZones } from "@/actions/branch";
-import { retrieveMerchants } from "@/actions/merchant";
 import { postOrder, putOrder, retrieveOrders } from "@/actions/order";
 import { upload } from "@/hooks/upload";
 import { useAction } from "@/hooks/use-action";
-import { execute } from "@/lib/action-handler";
+import { useActionQuery } from "@/hooks/use-action-query";
+import { useMerchants, useZones } from "@/hooks/use-lookups";
 import { orderSchema } from "@/lib/schemas";
 import { formatMoment, lagosDay, toInputValue } from "@/lib/time";
 
@@ -37,12 +35,11 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 function Duplicates({ merchantId, phone }: { merchantId?: string; phone?: string | null }) {
   const enabled = !!merchantId && (phone?.length ?? 0) >= 14;
-  const { data } = useQuery({
-    queryKey: ["orders", "duplicates", merchantId, phone],
-    enabled,
-    queryFn: () =>
-      execute(retrieveOrders({ merchantId, phone: phone!, createdFrom: lagosDay(new Date(Date.now() - WEEK)) })),
-  });
+  const { data } = useActionQuery(
+    ["orders", "duplicates", merchantId, phone],
+    () => retrieveOrders({ merchantId, phone: phone!, createdFrom: lagosDay(new Date(Date.now() - WEEK)) }),
+    { enabled }
+  );
   const open = data?.data.filter((order) => order.status !== "cancelled") ?? [];
   if (!enabled || !open.length) return null;
 
@@ -85,8 +82,8 @@ export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: st
     control: form.control,
     name: ["merchantId", "recipientPhone", "zoneId"],
   });
-  const merchants = useQuery({ queryKey: ["merchants"], queryFn: () => execute(retrieveMerchants()) });
-  const zones = useQuery({ queryKey: ["zones"], queryFn: () => execute(retrieveZones()) });
+  const merchants = useMerchants();
+  const zones = useZones();
 
   React.useEffect(() => {
     const fee = zones.data?.find((zone) => zone.id === zoneId)?.deliveryFee;

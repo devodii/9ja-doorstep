@@ -37,10 +37,10 @@ import {
   ShuffleIcon,
   UserPlusIcon,
 } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 
 import { postAccount, putAccount, retrieveAccounts, retrievePassword } from "@/actions/account";
 import { useAction } from "@/hooks/use-action";
+import { useActionQuery } from "@/hooks/use-action-query";
 import { upload } from "@/hooks/upload";
 import { execute } from "@/lib/action-handler";
 import { phoneLabel } from "@/lib/phone-label";
@@ -167,7 +167,7 @@ export function People() {
   const [search, setSearch] = React.useState("");
   const [editing, setEditing] = React.useState<Account | null>(null);
   const [open, setOpen] = React.useState(false);
-  const accounts = useQuery({ queryKey: ["accounts"], queryFn: () => execute(retrieveAccounts()) });
+  const accounts = useActionQuery(["accounts"], () => retrieveAccounts());
 
   const crew = (accounts.data ?? []).filter((a) => a.role === "staff" || a.role === "rider");
   const shown = crew.filter(

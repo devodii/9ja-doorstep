@@ -36,14 +36,13 @@ import {
   PhoneIcon,
   SwapIcon,
 } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { retrieveAccounts } from "@/actions/account";
 import { assignRider, markOrderRead, postComment, retrieveEvents, retrieveOrders, setStatus } from "@/actions/order";
 import { useAction } from "@/hooks/use-action";
+import { useActionQuery } from "@/hooks/use-action-query";
+import { useRiders } from "@/hooks/use-lookups";
 import { useOrderFeed } from "@/hooks/use-order-feed";
-import { execute } from "@/lib/action-handler";
 import { phoneLabel } from "@/lib/phone-label";
 import { commentSchema, statusSchema } from "@/lib/schemas";
 import { type OrderStatus, PAYMENT_METHOD, REASONS, STATUS_LABEL, TRANSITIONS, reasonLabel } from "@/lib/status";
@@ -184,21 +183,15 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
   const [editing, setEditing] = React.useState(false);
   useOrderFeed();
 
-  const found = useQuery({
-    queryKey: ["orders", "one", orderRef],
-    queryFn: () => execute(retrieveOrders({ ref: orderRef })),
-  });
+  const found = useActionQuery(["orders", "one", orderRef], () => retrieveOrders({ ref: orderRef }));
   const order = found.data?.data[0];
-  const events = useQuery({
-    queryKey: ["events", orderRef, order?.updatedAt],
-    queryFn: () => execute(retrieveEvents({ ref: orderRef })),
-  });
-  const others = useQuery({
-    queryKey: ["orders", "phone", order?.recipientPhone],
-    enabled: !!order,
-    queryFn: () => execute(retrieveOrders({ phone: order!.recipientPhone, limit: 6 })),
-  });
-  const riders = useQuery({ queryKey: ["riders"], queryFn: () => execute(retrieveAccounts({ role: "rider" })) });
+  const events = useActionQuery(["events", orderRef, order?.updatedAt], () => retrieveEvents({ ref: orderRef }));
+  const others = useActionQuery(
+    ["orders", "phone", order?.recipientPhone],
+    () => retrieveOrders({ phone: order!.recipientPhone, limit: 6 }),
+    { enabled: !!order }
+  );
+  const riders = useRiders();
   const assign = useAction((riderId: string | null) => assignRider(orderRef, riderId), {
     invalidate: REFRESH,
     successMsg: "Rider updated",
