@@ -7,12 +7,12 @@ import { ArrowRightIcon, CircleNotchIcon, GoogleLogoIcon } from "@phosphor-icons
 
 import { login } from "@/actions/session";
 import { execute } from "@/lib/action-handler";
-import { loginSchema } from "@/lib/schemas";
+import { zLogin } from "@/lib/api/zod.gen";
 import { ROLE_HOME } from "@/lib/status";
 
 export function LoginForm({ next, error }: { next?: string; error?: string }) {
   const router = useRouter();
-  const form = useZodForm(loginSchema, { defaultValues: { email: "", password: "" } });
+  const form = useZodForm(zLogin, { defaultValues: { email: "", password: "" } });
   const busy = form.formState.isSubmitting || form.formState.isSubmitSuccessful;
 
   return (

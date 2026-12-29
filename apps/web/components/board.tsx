@@ -31,7 +31,7 @@ import { useMerchants, useReasons, useRiders, useZones } from "@/hooks/use-looku
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { useUrlState } from "@/hooks/use-url-state";
 import { phoneLabel } from "@/lib/phone-label";
-import type { OrderFilters } from "@/lib/schemas";
+import type { OrderFilters } from "@/lib/api";
 import { ORDER_SOURCE, ORDER_STATUS, REASONS, STATUS_LABEL, VIEWS, type View, reasonLabel } from "@/lib/status";
 import { formatAge, formatDue } from "@/lib/time";
 

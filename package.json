@@ -9,6 +9,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm --filter @9ja-doorstep/web lint",
     "format": "prettier --write .",
+    "openapi": "pnpm --filter @9ja-doorstep/web openapi",
     "db:generate": "pnpm --filter @9ja-doorstep/web db:generate",
     "db:migrate": "pnpm --filter @9ja-doorstep/web db:migrate",
     "db:reset": "pnpm --filter @9ja-doorstep/web db:reset",

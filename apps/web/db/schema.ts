@@ -16,9 +16,8 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { z } from "zod";
 
-import type { itemSchema } from "../lib/schemas";
+import type { Item } from "../lib/api";
 
 import {
   EVENT_KIND,
@@ -35,7 +34,7 @@ const id = () => uuid("id").primaryKey().defaultRandom();
 const at = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => at("created_at").notNull().defaultNow();
 
-export type OrderItem = z.output<typeof itemSchema>;
+export type OrderItem = Item;
 export type EventData = {
   changes?: { field: string; old: unknown; new: unknown }[];
   from?: string | null;

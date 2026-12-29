@@ -44,7 +44,7 @@ import { useActionQuery } from "@/hooks/use-action-query";
 import { upload } from "@/hooks/upload";
 import { execute } from "@/lib/action-handler";
 import { phoneLabel } from "@/lib/phone-label";
-import { accountSchema, newAccountSchema } from "@/lib/schemas";
+import { zAccount, zNewAccount } from "@/lib/api/zod.gen";
 
 type Account = Awaited<ReturnType<typeof retrieveAccounts>>[number];
 
@@ -62,7 +62,7 @@ const suggestPassword = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => "abcdefghjkmnpqrstuvwxyz23456789"[n % 31]).join("");
 
 function AccountForm({ account, onDone }: { account: Account | null; onDone: () => void }) {
-  const form = useZodForm(account ? accountSchema : newAccountSchema, {
+  const form = useZodForm(account ? zAccount : zNewAccount, {
     defaultValues: {
       role: account?.role ?? "rider",
       name: account?.name ?? "",

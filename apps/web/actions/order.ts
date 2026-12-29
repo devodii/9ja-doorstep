@@ -17,9 +17,10 @@ import {
   zones,
 } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
-import { phone } from "@/lib/from-table";
+import { phone } from "@/lib/formats";
 import { match, pageWindow } from "@/lib/query";
-import { type OrderFilters, commentSchema, orderFiltersSchema, orderSchema, statusSchema } from "@/lib/schemas";
+import { zComment, zEventFilters, zOrderFilters, zOrder, zStatusChange } from "@/lib/api/zod.gen";
+import type { OrderFilters } from "@/lib/api";
 import {
   type EventKind,
   type View,
@@ -80,7 +81,7 @@ function conditions(owned: SQL | undefined, { view, ...rest }: OrderFilters) {
 }
 
 export const retrieveOrders = actionHandler({
-  schema: z.tuple([orderFiltersSchema.optional()]),
+  schema: z.tuple([zOrderFilters.optional()]),
   handler: async ({ auth }, filters = {}) => {
     const page = pageWindow(filters);
     const column = {
@@ -118,7 +119,7 @@ export const retrieveOrders = actionHandler({
 });
 
 export const retrieveOrderCounts = actionHandler({
-  schema: z.tuple([z.array(orderFiltersSchema.shape.view.unwrap())]),
+  schema: z.tuple([z.array(zOrderFilters.shape.view.unwrap())]),
   handler: async ({ auth }, views) => {
     const selection = Object.fromEntries(
       views.map((view) => [
@@ -155,7 +156,7 @@ async function lockOrder(tx: Tx, auth: Principal, ref: string) {
 
 export const postOrder = actionHandler({
   roles: ["admin", "staff", "merchant"],
-  schema: z.tuple([orderSchema]),
+  schema: z.tuple([zOrder]),
   idempotent: true,
   handler: async ({ auth }, { internalNote, ...data }) => {
     const merchantId = auth.role === "merchant" ? auth.merchantId! : data.merchantId;
@@ -207,7 +208,7 @@ export const postOrder = actionHandler({
 
 export const putOrder = actionHandler({
   roles: ["admin", "staff", "merchant"],
-  schema: z.tuple([z.string(), orderSchema.omit({ merchantId: true, branchId: true, internalNote: true }).partial()]),
+  schema: z.tuple([z.string(), zOrder.omit({ merchantId: true, branchId: true, internalNote: true }).partial()]),
   handler: async ({ auth }, ref, data) =>
     db.transaction(async (tx) => {
       if (auth.role === "merchant") delete data.deliveryFee;
@@ -236,7 +237,7 @@ export const putOrder = actionHandler({
 });
 
 export const setStatus = actionHandler({
-  schema: z.tuple([z.string(), statusSchema]),
+  schema: z.tuple([z.string(), zStatusChange]),
   idempotent: true,
   handler: async ({ auth }, ref, next) =>
     db.transaction(async (tx) => {
@@ -327,7 +328,7 @@ export const assignRider = actionHandler({
 });
 
 export const postComment = actionHandler({
-  schema: z.tuple([z.string(), commentSchema]),
+  schema: z.tuple([z.string(), zComment]),
   idempotent: true,
   handler: async ({ auth }, ref, { body, visibility = "merchant" }) =>
     db.transaction(async (tx) => {
@@ -361,7 +362,7 @@ export const markOrderRead = actionHandler({
 });
 
 export const retrieveEvents = actionHandler({
-  schema: z.tuple([z.strictObject({ ref: z.string(), after: z.number().int() }).partial().optional()]),
+  schema: z.tuple([zEventFilters.optional()]),
   handler: async ({ auth }, filters = {}) => {
     if (!filters.ref && filters.after === undefined) {
       const [{ latest }] = await db

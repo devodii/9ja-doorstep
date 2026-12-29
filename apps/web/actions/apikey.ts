@@ -8,11 +8,12 @@ import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { apiKeys } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
+import { zApiKey, zApiKeyPatch } from "@/lib/api/zod.gen";
 import { match } from "@/lib/query";
 
 export const postApiKey = actionHandler({
   roles: ["admin", "merchant"],
-  schema: z.tuple([z.object({ name: z.string().trim().min(1, "Name the key"), merchantId: z.uuid().optional() })]),
+  schema: z.tuple([zApiKey]),
   handler: async ({ auth }, params) => {
     const merchantId = auth.merchantId ?? params.merchantId ?? null;
     const prefix = randomToken(6).replace(/[-_]/g, "a");
@@ -48,7 +49,7 @@ export const retrieveApiKeys = actionHandler({
 
 export const putApiKey = actionHandler({
   roles: ["admin", "merchant"],
-  schema: z.tuple([z.uuid(), z.object({ revokedAt: z.coerce.date() })]),
+  schema: z.tuple([z.uuid(), zApiKeyPatch]),
   handler: async ({ auth }, id, params) => {
     const [updated] = await db
       .update(apiKeys)

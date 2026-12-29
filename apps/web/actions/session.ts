@@ -9,13 +9,13 @@ import { actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { sessions } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
-import { loginSchema } from "@/lib/schemas";
+import { zLogin } from "@/lib/api/zod.gen";
 import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 export const login = actionHandler({
   roles: null,
   rateLimit: { max: 10, minutes: 5 },
-  schema: z.tuple([loginSchema]),
+  schema: z.tuple([zLogin]),
   handler: async (_, { email, password }) => {
     const account = await activeAccount(email);
 

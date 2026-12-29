@@ -34,7 +34,7 @@ import { upload } from "@/hooks/upload";
 import { useAction } from "@/hooks/use-action";
 import { useActionQuery } from "@/hooks/use-action-query";
 import { useMerchants, useZones } from "@/hooks/use-lookups";
-import { orderSchema } from "@/lib/schemas";
+import { zOrder } from "@/lib/api/zod.gen";
 import { formatMoment, lagosDay, toInputValue } from "@/lib/time";
 
 type Order = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
@@ -68,7 +68,7 @@ function Duplicates({ merchantId, phone }: { merchantId?: string; phone?: string
 }
 
 export function OrderForm({ order, onSaved }: { order?: Order; onSaved: (ref: string) => void }) {
-  const form = useZodForm(orderSchema, {
+  const form = useZodForm(zOrder, {
     defaultValues: {
       merchantId: order?.merchantId,
       externalRef: order?.externalRef ?? null,

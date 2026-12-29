@@ -54,7 +54,7 @@ import { useActionQuery } from "@/hooks/use-action-query";
 import { useReasons, useRiders } from "@/hooks/use-lookups";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { phoneLabel } from "@/lib/phone-label";
-import { commentSchema, reasonSchema, statusSchema } from "@/lib/schemas";
+import { zComment, zReason, zStatusChange } from "@/lib/api/zod.gen";
 import { type OrderStatus, PAYMENT_METHOD, REASONS, STATUS_LABEL, TRANSITIONS, reasonLabel } from "@/lib/status";
 import { formatMoment } from "@/lib/time";
 
@@ -66,13 +66,13 @@ type Event = Awaited<ReturnType<typeof retrieveEvents>>["data"][number];
 
 const REFRESH = [["orders"], ["events"]];
 
-const changeSchema = statusSchema.omit({ collectedAmount: true, paymentMethod: true }).extend({
+const changeSchema = zStatusChange.omit({ collectedAmount: true, paymentMethod: true }).extend({
   money: z.object({ amount: z.number().nullable(), currency: z.string(), method: z.enum(PAYMENT_METHOD) }).optional(),
 });
 
 function AddReason({ status, onAdded }: { status: OrderStatus; onAdded: (code: string) => void }) {
-  const form = useZodForm(reasonSchema, { defaultValues: { status, code: "" } });
-  const add = useAction((values: z.output<typeof reasonSchema>) => postReason(values), {
+  const form = useZodForm(zReason, { defaultValues: { status, code: "" } });
+  const add = useAction((values: z.output<typeof zReason>) => postReason(values), {
     invalidate: [["reasons"]],
     onSuccess: (reason) => {
       onAdded(reason.code);
@@ -159,11 +159,11 @@ function StatusForm({ order, status, onDone }: { order: Order; status: OrderStat
 }
 
 function CommentForm({ orderRef }: { orderRef: string }) {
-  const form = useZodForm(commentSchema, { defaultValues: { body: "", visibility: "internal" } });
-  const post = useAction(
-    (values: z.output<typeof commentSchema>) => postComment(orderRef, values, crypto.randomUUID()),
-    { invalidate: REFRESH, onSuccess: () => form.reset() }
-  );
+  const form = useZodForm(zComment, { defaultValues: { body: "", visibility: "internal" } });
+  const post = useAction((values: z.output<typeof zComment>) => postComment(orderRef, values, crypto.randomUUID()), {
+    invalidate: REFRESH,
+    onSuccess: () => form.reset(),
+  });
 
   return (
     <Form form={form} onSubmit={(values) => post.mutate(values)} className="space-y-3">

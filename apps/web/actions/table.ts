@@ -2,7 +2,6 @@ import "server-only";
 
 import { type SQL, and, eq } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
-import { createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
 import { actionHandler } from "@/actions/handler";
@@ -12,13 +11,15 @@ import { match } from "@/lib/query";
 import type { Role } from "@/lib/status";
 import type { IdTable, Lookup } from "@/lib/typescript";
 
-export const retrieveRows = <T extends PgTable>(table: T, orderBy: SQL, roles?: Role[]) =>
+export const retrieveRows = <T extends PgTable>(
+  table: T,
+  lookupSchema: z.ZodType<Lookup<T>>,
+  orderBy: SQL,
+  roles?: Role[]
+) =>
   actionHandler({
     roles,
-    schema: z.tuple([createSelectSchema(table).partial().strict().optional()]) as unknown as z.ZodType<
-      [Lookup<T>?],
-      [Lookup<T>?]
-    >,
+    schema: z.tuple([lookupSchema.optional()]),
     handler: async (_, lookup = {}) => {
       const rows = await db
         .select()

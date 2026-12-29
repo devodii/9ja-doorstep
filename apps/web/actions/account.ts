@@ -9,16 +9,13 @@ import { db } from "@/db";
 import { accounts, orders } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
 import { match } from "@/lib/query";
-import { accountSchema, newAccountSchema } from "@/lib/schemas";
-import { ROLES } from "@/lib/status";
+import { zAccount, zNewAccount, zAccountLookup } from "@/lib/api/zod.gen";
 import { lagosDayRange } from "@/lib/time";
 
 const SELF_COLUMNS = ["name", "image", "password"];
 
-const lookupSchema = z.strictObject({ id: z.uuid(), role: z.enum(ROLES), isActive: z.boolean() }).partial();
-
 export const retrieveAccounts = actionHandler({
-  schema: z.tuple([lookupSchema.optional()]),
+  schema: z.tuple([zAccountLookup.optional()]),
   handler: async ({ auth }, lookup = {}) => {
     const crew = auth.role === "admin" || auth.role === "staff";
     const scope = auth.role === "staff" ? { branchId: auth.branchId! } : {};
@@ -65,7 +62,7 @@ export const retrievePassword = actionHandler({
 
 export const postAccount = actionHandler({
   roles: ["admin"],
-  schema: z.tuple([newAccountSchema]),
+  schema: z.tuple([zNewAccount]),
   handler: async ({ auth }, { password, ...data }) => {
     const [account] = await db
       .insert(accounts)
@@ -77,7 +74,7 @@ export const postAccount = actionHandler({
 });
 
 export const putAccount = actionHandler({
-  schema: z.tuple([z.uuid(), accountSchema.partial()]),
+  schema: z.tuple([z.uuid(), zAccount.partial()]),
   handler: async ({ auth }, id, { password, ...data }) => {
     const self = auth.accountId === id && Object.keys(data).every((key) => SELF_COLUMNS.includes(key));
     if (!self && auth.role !== "admin") throw new AppError("forbidden", "You can't do that");
