@@ -1,0 +1,21 @@
+{
+  "name": "9ja-doorstep",
+  "private": true,
+  "packageManager": "pnpm@11.18.0",
+  "scripts": {
+    "dev": "pnpm --filter @9ja-doorstep/web dev",
+    "build": "pnpm --filter @9ja-doorstep/web build",
+    "storybook": "pnpm --filter @9ja-doorstep/shared-ui storybook",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm --filter @9ja-doorstep/web lint",
+    "format": "prettier --write .",
+    "db:generate": "pnpm --filter @9ja-doorstep/web db:generate",
+    "db:migrate": "pnpm --filter @9ja-doorstep/web db:migrate",
+    "db:seed": "pnpm --filter @9ja-doorstep/web db:seed",
+    "db:reset": "pnpm --filter @9ja-doorstep/web db:reset"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1"
+  }
+}
