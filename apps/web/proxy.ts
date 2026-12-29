@@ -1,6 +1,5 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
-
-import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 const HOST_PREFIX: Record<string, string> = { app: "/staff", rider: "/rider", merchant: "/merchant" };
 const SHARED = /^\/(login|api|t|find|go|docs|uploads)(\/|$)/;
@@ -13,7 +12,7 @@ export function proxy(req: NextRequest) {
   const rewrite = prefix && !SHARED.test(url.pathname) && !url.pathname.startsWith(prefix);
   const path = rewrite ? `${prefix}${url.pathname === "/" ? "" : url.pathname}` : url.pathname;
 
-  if (/^\/(staff|rider|merchant)(\/|$)/.test(path) && !req.cookies.has(SESSION_COOKIE)) {
+  if (/^\/(staff|rider|merchant)(\/|$)/.test(path) && !getSessionCookie(req)) {
     const login = new URL("/login", req.url);
     login.searchParams.set("next", `${url.pathname}${url.search}`);
     return NextResponse.redirect(login);

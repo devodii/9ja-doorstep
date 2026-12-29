@@ -38,15 +38,15 @@ To use an existing Postgres instead of Docker, create an empty database and set 
 
 Every seeded account uses the password `password123`. Sign in as `admin@9jadoorstep.test`, `joy.wike@9jadoorstep.test` (staff), `sunday.pepple@9jadoorstep.test` (rider) or `moadop.desk@9jadoorstep.test` (merchant).
 
-## Password key
+## Sign in
 
-Set `PASSWORD_KEY` in `apps/web/.env` to a long random value, for example from `openssl rand -hex 32`. Passwords are encrypted with it, so changing it locks everyone out.
+[Better Auth](https://better-auth.com) handles sessions and passwords. Set `BETTER_AUTH_SECRET` in `apps/web/.env` to a long random value, for example from `openssl rand -base64 32`. Only an admin can add people or set a password, and nobody can read one back.
 
 ## Google sign in
 
 Only admin, staff and rider emails can use it.
 
-Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `apps/web/.env`, and add `<your app url>/api/auth/google` as an authorised redirect URI in the Google console.
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `apps/web/.env`, and add `<your app url>/api/auth/callback/google` as an authorised redirect URI in the Google console.
 
 ## Schemas
 

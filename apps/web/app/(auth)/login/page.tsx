@@ -10,11 +10,8 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-const ERRORS: Record<string, string> = {
-  no_account: "There's no staff or rider account for that Google email. Ask your admin to add you.",
-  google_failed: "Google sign in didn't go through. Try again.",
-  google_unconfigured: "Google sign in isn't set up on this server yet.",
-};
+const NO_ACCOUNT = "There's no staff or rider account for that Google email. Ask your admin to add you.";
+const ERRORS: Record<string, string> = { signup_disabled: NO_ACCOUNT, unable_to_create_session: NO_ACCOUNT };
 
 export default async function LoginPage({
   searchParams,
@@ -30,7 +27,7 @@ export default async function LoginPage({
       <h1 className="font-display text-4xl">Welcome back</h1>
       <LoginForm
         next={next?.startsWith("/") && !next.startsWith("//") ? next : undefined}
-        error={error ? ERRORS[error] : undefined}
+        error={error ? (ERRORS[error] ?? "Google sign in didn't go through. Try again.") : undefined}
       />
     </IntroLayout>
   );

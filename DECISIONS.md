@@ -423,3 +423,11 @@
 - Decision: Products and stock movements are not built. Order items stay as free text
 - Why: The owner doesn't need it
 - Alternatives rejected: Keeping it hidden behind a flag
+
+## D-056: Better Auth handles sign in
+
+- Date: 2026-12-29
+- Milestone: M12
+- Decision: Better Auth owns sessions, password hashing and Google sign in, on our database. `accounts` is its user table. Public sign up is off and only an admin sets passwords. API keys and roles stay ours
+- Why: Less security code to maintain
+- Alternatives rejected: Keeping our sessions and sealed passwords. This also ends revealing a person's password, since only a hash is stored

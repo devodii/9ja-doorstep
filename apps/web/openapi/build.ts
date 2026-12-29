@@ -26,7 +26,7 @@ const SERVER_FIELDS = [
   "paymentMethod",
   "settlementId",
   "hasUnreadMerchantComment",
-  "passwordCipher",
+  "emailVerified",
   "meta",
   "createdAt",
   "updatedAt",
