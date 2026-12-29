@@ -29,8 +29,6 @@ import {
   Skeleton,
   TextField,
   TextareaField,
-  Timeline,
-  TimelineItem,
   formatMoney,
   useZodForm,
 } from "@9ja-doorstep/shared-ui";
@@ -38,7 +36,6 @@ import {
   ArrowLeftIcon,
   ArrowSquareOutIcon,
   CaretDownIcon,
-  ChatCircleIcon,
   ClockCounterClockwiseIcon,
   MapPinIcon,
   MoneyWavyIcon,
@@ -65,10 +62,10 @@ import { type OrderStatus, PAYMENT_METHOD, REASONS, STATUS_LABEL, TRANSITIONS, r
 import { formatMoment } from "@/lib/time";
 
 import { OrderForm } from "./order-form";
+import { OrderTimeline } from "./order-timeline";
 import { STATUS_LOOK, StatusChip } from "./status-chip";
 
 type Order = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
-type Event = Awaited<ReturnType<typeof retrieveEvents>>["data"][number];
 
 const REFRESH = [["orders"], ["events"]];
 
@@ -180,42 +177,15 @@ function CommentForm({ orderRef }: { orderRef: string }) {
             { value: "internal", label: "Team only" },
             { value: "merchant", label: "Merchant sees it" },
           ]}
-          wrapperClassName="min-w-72"
+          className="flex flex-wrap"
+          cardClassName="min-h-8 gap-2 px-2.5 py-1.5 text-xs"
         />
-        <Button type="submit" disabled={post.isPending}>
+        <Button type="submit" size="sm" disabled={post.isPending}>
           Comment
         </Button>
       </div>
     </Form>
   );
-}
-
-function describe({ kind, data, body, visibility }: Event) {
-  if (kind === "created") return { icon: PackageIcon, title: "Order created" };
-  if (kind === "call") return { icon: PhoneIcon, title: `Called ${phoneLabel(data?.phone ?? "")}` };
-  if (kind === "edited") {
-    const fields = data?.changes?.map((c) => c.field).join(", ");
-    return { icon: PencilSimpleIcon, title: "Details edited", detail: fields };
-  }
-  if (kind === "assigned") {
-    return { icon: MopedIcon, title: data?.to ? `Assigned to ${data.to}` : "Rider removed" };
-  }
-  if (kind === "status") {
-    const status = data?.to as OrderStatus;
-    const money = data?.collectedAmount != null && `${formatMoney(data.collectedAmount)} by ${data.paymentMethod}`;
-    const detail = [data?.reason && reasonLabel(data.reason), money, body].filter(Boolean).join(" · ");
-
-    const { tone, icon } = STATUS_LOOK[status];
-
-    return { tone, icon, title: STATUS_LABEL[status], detail };
-  }
-
-  return {
-    icon: ChatCircleIcon,
-    tone: visibility === "internal" ? undefined : ("info" as const),
-    title: visibility === "internal" ? "Team comment" : "Comment for merchant",
-    detail: body,
-  };
 }
 
 const JOURNEY: OrderStatus[] = ["pending", "booked", "in_transit", "delivered"];
@@ -362,25 +332,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
           </SectionCard>
 
           <SectionCard icon={ClockCounterClockwiseIcon} tone="violet" title="Timeline">
-            <Timeline>
-              {events.data?.data.map((event) => {
-                const { detail, ...item } = describe(event);
-
-                return (
-                  <TimelineItem
-                    key={event.id}
-                    {...item}
-                    meta={`${event.actorLabel} · ${formatMoment(event.createdAt)}`}
-                  >
-                    {detail && event.kind === "comment" ? (
-                      <p className="w-fit rounded-2xl rounded-tl-sm bg-muted px-3 py-2 text-foreground">{detail}</p>
-                    ) : (
-                      detail
-                    )}
-                  </TimelineItem>
-                );
-              })}
-            </Timeline>
+            <OrderTimeline events={events.data?.data ?? []} status={order.status} />
             <CommentForm orderRef={orderRef} />
           </SectionCard>
         </div>
