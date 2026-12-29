@@ -5,6 +5,7 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
 import { accounts, branches, merchants, orders, reasons, zones } from "@/db/schema";
+import { type ApiRoute, API_ROUTES } from "@/lib/api-routes";
 import { ORDER_SOURCE, ORDER_STATUS, VIEWS } from "@/lib/status";
 
 type Schema = { [key: string]: unknown; type?: unknown; properties?: Record<string, Schema>; required?: string[] };
@@ -132,6 +133,9 @@ const schemas = {
   BranchLookup: lookup(branches),
   ReasonLookup: lookup(reasons),
   EventFilters: object({ ref: text, after: { type: "integer" } }),
+  EventCursor: object({ after: { type: "integer" } }),
+  Assignment: object({ riderId: nullable(uuid) }, ["riderId"]),
+  Error: object({ error: object({ code: text, message: text, details: {} }, ["code", "message"]) }, ["error"]),
   OrderFilters: object({
     view: oneOf(Object.keys(VIEWS)),
     ref: text,
@@ -161,11 +165,51 @@ const schemas = {
   }),
 };
 
+const merchantInput = input(orders, orderExtras, ["items"]);
+const patchable = Object.entries(merchantInput.properties!).filter(
+  ([name]) => !["merchantId", "branchId", "internalNote"].includes(name)
+);
+Object.assign(schemas, { OrderPatch: object(Object.fromEntries(patchable)) });
+
+const json = (schema: object) => ({ content: { "application/json": { schema } } });
+
+function operation(operationId: string, route: ApiRoute) {
+  const inPath = [...route.path.matchAll(/\{(\w+)\}/g)].map(([, name]) => ({
+    name,
+    in: "path",
+    required: true,
+    schema: text,
+  }));
+  const inQuery = Object.entries((schemas as Record<string, Schema>)[route.query ?? ""]?.properties ?? {}).map(
+    ([name, schema]) => ({ name, in: "query", schema })
+  );
+  const header = route.method === "POST" ? [{ name: "Idempotency-Key", in: "header", schema: text }] : [];
+
+  return {
+    operationId,
+    summary: route.summary,
+    security: route.public ? [] : [{ apiKey: [] }],
+    parameters: [...inPath, ...inQuery, ...header],
+    ...(route.body && { requestBody: { required: true, ...json(ref(route.body)) } }),
+    responses: {
+      "200": { description: "OK" },
+      "4XX": { description: "Error", ...json(ref("Error")) },
+    },
+  };
+}
+
+const paths: Record<string, Record<string, object>> = {};
+for (const [id, route] of Object.entries<ApiRoute>(API_ROUTES)) {
+  paths[route.path] ??= {};
+  paths[route.path][route.method.toLowerCase()] = operation(id, route);
+}
+
 const document = {
   openapi: "3.1.0",
   info: { title: "9ja Doorstep", version: "1.0.0" },
-  paths: {},
-  components: { schemas },
+  servers: [{ url: "/api/v1" }],
+  paths,
+  components: { schemas, securitySchemes: { apiKey: { type: "http", scheme: "bearer" } } },
 };
 
 writeFileSync(new URL("./openapi.json", import.meta.url), `${JSON.stringify(document, null, 2)}\n`);

@@ -18,6 +18,7 @@ export type Principal = {
   merchantId: string | null;
   branchId: string | null;
   label: string;
+  keyId?: string;
 };
 
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -78,9 +79,10 @@ export async function activeAccount(email: string) {
 
 export const seesInternal = ({ role }: Principal) => role !== "merchant";
 
-const override = new AsyncLocalStorage<Principal>();
+const override = new AsyncLocalStorage<Principal | null>();
 
-export const runAs = <T>(principal: Principal, fn: () => Promise<T>) => override.run(principal, fn);
+export const runAs = <T>(principal: Principal | null, fn: () => Promise<T>) => override.run(principal, fn);
+export const runningAs = () => override.getStore() !== undefined;
 
 async function resolveApiKey(key: string): Promise<Principal | null> {
   const [, , prefix, ...secret] = key.split("_");
@@ -101,6 +103,7 @@ async function resolveApiKey(key: string): Promise<Principal | null> {
     merchantId: found.merchantId,
     branchId: found.branchId,
     label: `api: ${found.name}`,
+    keyId: found.id,
   };
 }
 
@@ -119,7 +122,7 @@ async function resolveSession(token: string): Promise<Principal | null> {
 
 export async function resolvePrincipal(): Promise<Principal | null> {
   const forced = override.getStore();
-  if (forced) return forced;
+  if (forced !== undefined) return forced;
 
   const bearer = (await headers()).get("authorization")?.match(/^Bearer (9jd_\S+)$/)?.[1];
   if (bearer) return resolveApiKey(bearer);

@@ -4,7 +4,7 @@ import { and, eq, lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 
-import { type Principal, resolvePrincipal } from "@/actions/auth";
+import { type Principal, resolvePrincipal, runningAs } from "@/actions/auth";
 import { db } from "@/db";
 import { idempotencyKeys } from "@/db/schema";
 import { AppError } from "@/lib/action-handler";
@@ -52,10 +52,14 @@ async function once<T>(owner: string, key: string, run: () => Promise<T>): Promi
   }
 }
 
-function toAppError(e: unknown) {
+export function toAppError(e: unknown) {
   if (e instanceof z.ZodError) return new AppError("validation_failed", e.issues[0].message, e.issues);
   if ((e as { cause?: { code?: string } }).cause?.code === "23505") {
     return new AppError("conflict", "That email, phone or code is already in use");
+  }
+
+  if ((e as { cause?: { code?: string } }).cause?.code === "23503") {
+    return new AppError("validation_failed", "Something this refers to doesn't exist");
   }
 
   return e;
@@ -63,7 +67,7 @@ function toAppError(e: unknown) {
 
 const hits = new Map<string, { count: number; resetAt: number }>();
 
-function throttle(key: string, { max, minutes }: { max: number; minutes: number }) {
+export function throttle(key: string, { max, minutes }: { max: number; minutes: number }) {
   const hit = hits.get(key);
   const live = hit && hit.resetAt > Date.now() ? hit : null;
   if (live && live.count >= max) throw new AppError("rate_limited", "Too many attempts. Try again in a few minutes.");
@@ -90,10 +94,10 @@ export function actionHandler<
       const key = args[arity] as string | undefined;
       const run = () => handler(context, ...input);
 
-      return key && context.auth ? await once(context.auth.accountId ?? context.auth.label, key, run) : await run();
+      return key && context.auth ? await once(context.auth.accountId ?? context.auth.keyId!, key, run) : await run();
     } catch (e) {
       const error = toAppError(e);
-      if (!(error instanceof AppError)) throw error;
+      if (!(error instanceof AppError) || runningAs()) throw error;
 
       return { __error: { code: error.code, message: error.message, details: error.details } } as TResult;
     }

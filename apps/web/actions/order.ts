@@ -21,7 +21,7 @@ import {
 import { AppError } from "@/lib/action-handler";
 import { phone } from "@/lib/formats";
 import { match, pageWindow } from "@/lib/query";
-import { zComment, zEventFilters, zOrderFilters, zOrder, zStatusChange } from "@/lib/api/zod.gen";
+import { zComment, zEventFilters, zOrderFilters, zOrder, zOrderPatch, zStatusChange } from "@/lib/api/zod.gen";
 import type { OrderFilters } from "@/lib/api";
 import {
   type EventKind,
@@ -220,7 +220,7 @@ export const postOrder = actionHandler({
 
 export const putOrder = actionHandler({
   roles: ["admin", "staff", "merchant"],
-  schema: z.tuple([z.string(), zOrder.omit({ merchantId: true, branchId: true, internalNote: true }).partial()]),
+  schema: z.tuple([z.string(), zOrderPatch]),
   handler: async ({ auth }, ref, data) =>
     db.transaction(async (tx) => {
       if (auth.role === "merchant") delete data.deliveryFee;

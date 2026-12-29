@@ -204,6 +204,22 @@ export const zEventFilters = z.object({
     after: z.int().optional()
 });
 
+export const zEventCursor = z.object({
+    after: z.int().optional()
+});
+
+export const zAssignment = z.object({
+    riderId: z.uuid().nullable()
+});
+
+export const zError = z.object({
+    error: z.object({
+        code: z.string().trim(),
+        message: z.string().trim(),
+        details: z.unknown().optional()
+    })
+});
+
 export const zOrderFilters = z.object({
     view: z.enum([
         'all',
@@ -269,4 +285,146 @@ export const zOrderFilters = z.object({
     }).optional(),
     limit: z.int().optional(),
     cursor: z.string().trim().nullish()
+});
+
+export const zOrderPatch = z.object({
+    externalRef: z.string().trim().nullish(),
+    recipientName: z.string().trim().nullish(),
+    recipientPhone: phone.optional(),
+    recipientPhone2: phone.nullish(),
+    recipientEmail: email.nullish(),
+    address: z.string().trim().min(1).optional(),
+    zoneId: z.uuid().nullish(),
+    items: z.array(zItem).min(1).optional(),
+    image: z.string().trim().nullish(),
+    codAmount: z.int().gte(0).lte(2147483647).optional(),
+    deliveryFee: z.int().gte(0).lte(2147483647).nullish(),
+    scheduledAt: moment.nullish(),
+    deadlineAt: moment.nullish(),
+    isUrgent: z.boolean().optional()
+});
+
+export const zListOrdersQuery = z.object({
+    view: z.enum([
+        'all',
+        'needs_calling',
+        'stuck',
+        'unassigned',
+        'due_today',
+        'late',
+        'out_now',
+        'retry',
+        'unsettled',
+        'action_needed'
+    ]).optional(),
+    ref: z.string().trim().optional(),
+    ids: z.array(z.uuid()).optional(),
+    status: z.array(z.enum([
+        'pending',
+        'booked',
+        'in_transit',
+        'delivered',
+        'failed',
+        'cancelled'
+    ])).optional(),
+    reason: z.union([
+        z.array(z.string().trim()),
+        z.enum(['any', 'none'])
+    ]).optional(),
+    riderId: z.uuid().nullish(),
+    merchantId: z.union([
+        z.uuid(),
+        z.array(z.uuid())
+    ]).optional(),
+    zoneId: z.union([
+        z.uuid(),
+        z.array(z.uuid())
+    ]).optional(),
+    source: z.array(z.enum([
+        'web',
+        'api',
+        'telegram'
+    ])).optional(),
+    urgent: z.boolean().optional(),
+    settled: z.boolean().optional(),
+    due: z.enum(['today', 'overdue']).optional(),
+    q: z.string().trim().max(100).optional(),
+    phone: z.string().trim().optional(),
+    externalRef: z.string().trim().optional(),
+    settlementId: z.uuid().optional(),
+    createdFrom: z.iso.date().optional(),
+    createdTo: z.iso.date().optional(),
+    scheduledFrom: z.iso.date().optional(),
+    scheduledTo: z.iso.date().optional(),
+    deliveredOn: z.iso.date().optional(),
+    updatedFrom: z.iso.date().optional(),
+    sort: z.object({
+        by: z.enum([
+            'deadline',
+            'scheduled',
+            'created',
+            'zone'
+        ]),
+        desc: z.boolean().optional()
+    }).optional(),
+    limit: z.int().optional(),
+    cursor: z.string().trim().nullish()
+});
+
+export const zCreateOrderBody = zOrder;
+
+export const zCreateOrderHeaders = z.object({
+    'Idempotency-Key': z.string().trim().optional()
+});
+
+export const zGetOrderPath = z.object({
+    ref: z.string().trim()
+});
+
+export const zUpdateOrderBody = zOrderPatch;
+
+export const zUpdateOrderPath = z.object({
+    ref: z.string().trim()
+});
+
+export const zSetStatusBody = zStatusChange;
+
+export const zSetStatusHeaders = z.object({
+    'Idempotency-Key': z.string().trim().optional()
+});
+
+export const zSetStatusPath = z.object({
+    ref: z.string().trim()
+});
+
+export const zAssignRiderBody = zAssignment;
+
+export const zAssignRiderHeaders = z.object({
+    'Idempotency-Key': z.string().trim().optional()
+});
+
+export const zAssignRiderPath = z.object({
+    ref: z.string().trim()
+});
+
+export const zListOrderEventsPath = z.object({
+    ref: z.string().trim()
+});
+
+export const zAddCommentBody = zComment;
+
+export const zAddCommentHeaders = z.object({
+    'Idempotency-Key': z.string().trim().optional()
+});
+
+export const zAddCommentPath = z.object({
+    ref: z.string().trim()
+});
+
+export const zListEventsQuery = z.object({
+    after: z.int().optional()
+});
+
+export const zTrackOrderPath = z.object({
+    token: z.string().trim()
 });
