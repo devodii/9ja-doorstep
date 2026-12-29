@@ -27,10 +27,8 @@ export function RiderMap() {
     let gone = false;
     void import("leaflet").then((L) => {
       if (gone) return;
-      map = L.map(container.current!).setView(PORT_HARCOURT, 12);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors",
-      }).addTo(map);
+      map = L.map(container.current!, { attributionControl: false }).setView(PORT_HARCOURT, 12);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
       setLeaflet({ L, map, pins: L.layerGroup().addTo(map) });
     });
 
@@ -66,10 +64,20 @@ export function RiderMap() {
     <>
       <PageHeader title="Live map" description="Riders seen in the last 30 minutes." />
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-        <div
-          ref={container}
-          className="isolate h-[60vh] rounded-xl border dark:[&_.leaflet-tile-pane]:hue-rotate-180 dark:[&_.leaflet-tile-pane]:invert-90"
-        />
+        <div>
+          <div
+            ref={container}
+            className="isolate h-[60vh] rounded-xl border dark:[&_.leaflet-tile-pane]:hue-rotate-180 dark:[&_.leaflet-tile-pane]:invert-90"
+          />
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 block text-right text-[10px] text-muted-foreground/70"
+          >
+            © OpenStreetMap
+          </a>
+        </div>
         {riders.data && !riders.data.length ? (
           <EmptyState
             icon={MapTrifoldIcon}
