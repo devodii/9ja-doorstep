@@ -20,7 +20,7 @@ export type EventKind = (typeof EVENT_KIND)[number];
 export type Visibility = (typeof VISIBILITY)[number];
 export type PaymentMethod = (typeof PAYMENT_METHOD)[number];
 
-const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+export const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ["booked", "failed", "cancelled"],
   booked: ["in_transit", "pending", "failed", "cancelled"],
   in_transit: ["delivered", "failed", "booked"],

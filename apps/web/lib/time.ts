@@ -4,7 +4,7 @@ const day = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
 const clock = new Intl.DateTimeFormat("en-NG", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" });
 const date = new Intl.DateTimeFormat("en-NG", { timeZone: TIME_ZONE, day: "numeric", month: "short" });
 
-const lagosDay = (date = new Date()) => day.format(date);
+export const lagosDay = (date = new Date()) => day.format(date);
 
 export function lagosDayRange(date: string = lagosDay()) {
   const start = new Date(`${date}T00:00:00+01:00`);
@@ -21,3 +21,8 @@ export function formatAge(at: Date) {
 
   return `${Math.floor(minutes / 1440)}d`;
 }
+
+export const formatMoment = (at: Date) => `${date.format(at)}, ${clock.format(at)}`;
+
+export const toInputValue = (at: Date | null) =>
+  at ? new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : null;

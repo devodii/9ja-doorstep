@@ -36,7 +36,17 @@ const at = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => at("created_at").notNull().defaultNow();
 
 export type OrderItem = z.output<typeof itemSchema>;
-export type EventData = Record<string, unknown>;
+export type EventData = {
+  changes?: { field: string; old: unknown; new: unknown }[];
+  from?: string | null;
+  to?: string | null;
+  fromId?: string | null;
+  toId?: string | null;
+  reason?: string | null;
+  collectedAmount?: number | null;
+  paymentMethod?: string | null;
+  phone?: string;
+};
 
 export const branches = pgTable("branches", {
   id: id(),

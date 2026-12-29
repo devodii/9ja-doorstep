@@ -11,6 +11,7 @@ import { Input } from "../../ui/input";
 import { Switch } from "../../ui/switch";
 import { Textarea } from "../../ui/textarea";
 import { AmountInput } from "../amount-input";
+import { Combobox, type ComboboxProps } from "../combobox";
 import { ImageUpload } from "../image-upload";
 import { MoneyInput } from "../money-input";
 import { OptionSelect, type OptionSelectProps } from "../option-select";
@@ -122,6 +123,29 @@ export function SelectField<TValues extends RHF.FieldValues>(props: With<TValues
     <Field {...field}>
       {({ value, onChange, onBlur, ref, id, ...aria }) => (
         <OptionSelect
+          {...input}
+          value={value ?? ""}
+          onValueChange={onChange}
+          triggerId={id}
+          triggerRef={ref}
+          triggerOnBlur={onBlur}
+          triggerAria-invalid={aria["aria-invalid"]}
+          triggerClassName={cn("w-full", input.triggerClassName)}
+        />
+      )}
+    </Field>
+  );
+}
+
+export function ComboboxField<TValues extends RHF.FieldValues>(
+  props: With<TValues, Omit<ComboboxProps, "onValueChange">>
+) {
+  const { field, input } = splitField<TValues, ComboboxProps>(props as With<TValues, ComboboxProps>);
+
+  return (
+    <Field {...field}>
+      {({ value, onChange, onBlur, ref, id, ...aria }) => (
+        <Combobox
           {...input}
           value={value ?? ""}
           onValueChange={onChange}

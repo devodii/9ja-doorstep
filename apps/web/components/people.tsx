@@ -38,12 +38,12 @@ import {
   UserPlusIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 import { postAccount, putAccount, retrieveAccounts, retrievePassword } from "@/actions/account";
-import { uploadImage } from "@/actions/upload";
 import { useAction } from "@/hooks/use-action";
+import { upload } from "@/hooks/upload";
 import { execute } from "@/lib/action-handler";
+import { phoneLabel } from "@/lib/phone-label";
 import { accountSchema, newAccountSchema } from "@/lib/schemas";
 
 type Account = Awaited<ReturnType<typeof retrieveAccounts>>[number];
@@ -57,13 +57,6 @@ const TABS = [
   { value: "staff", label: "Staff" },
   { value: "rider", label: "Riders" },
 ];
-
-const upload = (file: File) => {
-  const form = new FormData();
-  form.set("file", file);
-
-  return execute(uploadImage(form));
-};
 
 const suggestPassword = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => "abcdefghjkmnpqrstuvwxyz23456789"[n % 31]).join("");
@@ -147,7 +140,7 @@ function AccountCard({ account, onEdit }: { account: Account; onEdit: () => void
           <PhoneIcon className="shrink-0" />
           <dd>
             <a href={`tel:${account.phone}`} className="hover:text-foreground">
-              {parsePhoneNumberFromString(account.phone)?.formatNational() ?? account.phone}
+              {phoneLabel(account.phone)}
             </a>
           </dd>
         </div>

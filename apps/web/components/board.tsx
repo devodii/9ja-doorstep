@@ -2,7 +2,11 @@
 
 import * as React from "react";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import {
+  Button,
   Chip,
   type ColumnDef,
   DataTable,
@@ -18,9 +22,8 @@ import {
   cn,
   formatMoney,
 } from "@9ja-doorstep/shared-ui";
-import { LightningIcon } from "@phosphor-icons/react";
+import { LightningIcon, PlusIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 import { retrieveAccounts } from "@/actions/account";
 import { retrieveZones } from "@/actions/branch";
@@ -30,6 +33,7 @@ import { useCursorQuery } from "@/hooks/use-cursor-query";
 import { useOrderFeed } from "@/hooks/use-order-feed";
 import { useUrlState } from "@/hooks/use-url-state";
 import { execute } from "@/lib/action-handler";
+import { phoneLabel } from "@/lib/phone-label";
 import type { OrderFilters } from "@/lib/schemas";
 import { ORDER_SOURCE, ORDER_STATUS, REASONS, STATUS_LABEL, VIEWS, type View, reasonLabel } from "@/lib/status";
 import { formatAge, formatDue } from "@/lib/time";
@@ -49,8 +53,6 @@ const YES_NO = [
 
 const toOptions = (values: readonly string[], label: (value: string) => string) =>
   values.map((value) => ({ value, label: label(value) }));
-
-const phoneLabel = (phone: string) => parsePhoneNumberFromString(phone)?.formatNational() ?? phone;
 
 function Due({ order }: { order: Row }) {
   const at = order.deadlineAt ?? order.scheduledAt;
@@ -150,6 +152,7 @@ function OrderCard({ order }: { order: Row }) {
 
 export function Board() {
   const url = useUrlState();
+  const router = useRouter();
   const view = (url.get("view") || "all") as View;
   const search = url.get("q");
   const filters = url.json<FilterValues>("filter", {});
@@ -226,6 +229,12 @@ export function Board() {
           onChange={(e) => setDraft(e.target.value)}
           className="w-64 max-w-full"
         />
+        <Button asChild>
+          <Link href="/staff/orders/new">
+            <PlusIcon />
+            New order
+          </Link>
+        </Button>
       </PageHeader>
       <ViewTabs
         value={view}
@@ -241,6 +250,7 @@ export function Board() {
         sorting={sorting}
         onSortingChange={(sort) => url.set({ sort })}
         pagination={orders.pagination}
+        onRowClick={(order) => router.push(`/staff/orders/${order.ref}`)}
         renderCard={(order) => <OrderCard order={order} />}
         getRowClassName={(order) => (fresh.includes(order.ref) ? "bg-success/10 transition-colors" : undefined)}
         empty={
