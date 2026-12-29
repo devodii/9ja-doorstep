@@ -12,17 +12,15 @@ type Order = Awaited<ReturnType<typeof retrieveOrders>>["data"][number];
 
 const FRESH_MINUTES = 15;
 
-export function DeliveryMap({ order }: { order: Order }) {
-  const place = [order.address, order.zoneName, "Port Harcourt"].filter(Boolean).join(", ");
-  const { position } = order;
-  const live = position && differenceInMinutes(new Date(), position.recordedAt) < FRESH_MINUTES;
-  const arrival = useActionQuery(["arrival", order.ref, order.address], () => estimateArrival(order.ref), {
-    enabled: !!live,
-    refetchInterval: 60_000,
-    placeholderData: undefined,
-  });
-  const trip = live ? arrival.data : null;
-  const query = live
+type RouteMapProps = {
+  address: string;
+  place: string;
+  position?: { lat: number; lng: number; recordedAt: Date } | null;
+  trip?: { km: number; minutes: number; rough: boolean } | null;
+};
+
+export function RouteMap({ address, place, position, trip }: RouteMapProps) {
+  const query = position
     ? `saddr=${position.lat},${position.lng}&daddr=${encodeURIComponent(place)}`
     : `q=${encodeURIComponent(place)}&z=15`;
 
@@ -35,7 +33,7 @@ export function DeliveryMap({ order }: { order: Order }) {
         referrerPolicy="no-referrer"
         className="block h-56 w-full dark:hue-rotate-180 dark:invert-90"
       />
-      {trip && (
+      {position && trip && (
         <p data-tone="violet" className="flex items-center gap-3 border-t tone-surface p-3 text-sm">
           <ClockIcon weight="duotone" className="size-6 shrink-0" />
           <span className="flex-1">
@@ -44,7 +42,7 @@ export function DeliveryMap({ order }: { order: Order }) {
               {format(addMinutes(lagos(), trip.minutes), "h:mm a")}
             </span>
             <span className="block text-xs">
-              {trip.km.toFixed(1)} km away · rider seen {formatDistanceToNowStrict(position!.recordedAt)} ago
+              {trip.km.toFixed(1)} km away · rider seen {formatDistanceToNowStrict(position.recordedAt)} ago
             </span>
           </span>
         </p>
@@ -56,10 +54,29 @@ export function DeliveryMap({ order }: { order: Order }) {
         className="flex items-center gap-3 border-t bg-muted/60 p-3 text-sm hover:bg-muted"
       >
         <MapPinIcon weight="duotone" className="size-6 shrink-0 text-danger" />
-        <span className="flex-1">{order.address}</span>
+        <span className="flex-1">{address}</span>
         <span className="font-medium">Directions</span>
         <ArrowSquareOutIcon className="text-muted-foreground" />
       </a>
     </div>
+  );
+}
+
+export function DeliveryMap({ order }: { order: Order }) {
+  const { position } = order;
+  const live = position && differenceInMinutes(new Date(), position.recordedAt) < FRESH_MINUTES;
+  const arrival = useActionQuery(["arrival", order.ref, order.address], () => estimateArrival(order.ref), {
+    enabled: !!live,
+    refetchInterval: 60_000,
+    placeholderData: undefined,
+  });
+
+  return (
+    <RouteMap
+      address={order.address}
+      place={[order.address, order.zoneName, "Port Harcourt"].filter(Boolean).join(", ")}
+      position={live ? position : null}
+      trip={live ? arrival.data : null}
+    />
   );
 }

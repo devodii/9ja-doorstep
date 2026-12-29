@@ -6,9 +6,17 @@ import { Toaster, TooltipProvider } from "@9ja-doorstep/shared-ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 
+import { AppError } from "@/lib/action-handler";
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(
-    () => new QueryClient({ defaultOptions: { mutations: { networkMode: "always" } } })
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { retry: (count, error) => !(error instanceof AppError) && count < 3 },
+          mutations: { networkMode: "always" },
+        },
+      })
   );
 
   return (

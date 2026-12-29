@@ -24,11 +24,13 @@ import {
   SheetTitle,
   Skeleton,
   formatMoney,
+  toast,
 } from "@9ja-doorstep/shared-ui";
 import {
   ArrowLeftIcon,
   CaretDownIcon,
   ClockCounterClockwiseIcon,
+  LinkIcon,
   MoneyWavyIcon,
   MopedIcon,
   PackageIcon,
@@ -117,6 +119,17 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
         </Button>
         <PageHeader title={order.ref} description={`${order.merchantName} · ${formatMoment(order.createdAt)}`}>
           <StatusChip status={order.status} reason={order.statusReason} />
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={async () => {
+              await navigator.clipboard.writeText(`${window.location.origin}/t/${order.trackingToken}`);
+              toast.success("Tracking link copied");
+            }}
+          >
+            <LinkIcon />
+            Tracking link
+          </Button>
           {TRANSITIONS[order.status].length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

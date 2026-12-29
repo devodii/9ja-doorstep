@@ -12,6 +12,7 @@ import {
   merchants,
   orderEvents,
   orders,
+  outbox,
   riderPositions,
   accounts,
   reasons,
@@ -146,7 +147,12 @@ async function record(
   kind: EventKind,
   event: { visibility?: Visibility; body?: string | null; data?: EventData } = {}
 ) {
-  await tx.insert(orderEvents).values({ orderId, kind, actorId: auth.accountId, actorLabel: auth.label, ...event });
+  const [{ id }] = await tx
+    .insert(orderEvents)
+    .values({ orderId, kind, actorId: auth.accountId, actorLabel: auth.label, ...event })
+    .returning({ id: orderEvents.id });
+
+  return id;
 }
 
 async function lockOrder(tx: Tx, auth: Principal, ref: string) {
@@ -297,11 +303,21 @@ export const setStatus = actionHandler({
         .where(eq(orders.id, order.id))
         .returning();
 
-      await record(tx, auth, order.id, "status", {
+      const eventId = await record(tx, auth, order.id, "status", {
         visibility: "public",
         body: note,
         data: { from: order.status, to: next.status, reason, collectedAmount, paymentMethod },
       });
+
+      if (starting) {
+        const link = `${process.env.APP_URL}/t/${order.trackingToken}`;
+        await tx.insert(outbox).values({
+          eventId,
+          channel: "sms",
+          target: order.recipientPhone,
+          payload: { text: `Your order ${order.ref} is on the way. Follow it: ${link}` },
+        });
+      }
 
       return updated;
     }),

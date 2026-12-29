@@ -40,7 +40,7 @@ export function OrderTimeline({ events, status }: { events: Event[]; status: Ord
               {...item}
               current={current && status !== "delivered" && status !== "cancelled"}
               time={format(at, "h:mm a")}
-              actor={event.actorLabel.replace(/ \(\w+\)$/, "")}
+              actor={event.actorLabel.replace(/ \(\w+\)$/, "") || undefined}
             >
               {detail && event.kind === "comment" ? (
                 <p className="w-fit rounded-xl rounded-tl-sm bg-muted px-3 py-1.5 text-[0.8125rem] text-foreground">
