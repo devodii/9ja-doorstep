@@ -9,7 +9,6 @@ const instrumentSerif = Instrument_Serif({ variable: "--font-display-instrument"
 
 export const metadata: Metadata = {
   title: { default: "9ja Doorstep", template: "%s · 9ja Doorstep" },
-  description: "Cash on delivery, last mile, Port Harcourt.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
