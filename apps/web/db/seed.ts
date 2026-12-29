@@ -174,7 +174,7 @@ await runAs(as("admin", admin.name, admin.id), async () => {
     }
 
     await execute(setStatus(order.ref, { status: "booked" }));
-    if (status !== "booked" || i % 2) await execute(assignRider(order.ref, rider.id));
+    if (status !== "booked" || i % 2) await execute(assignRider(order.ref, { riderId: rider.id }));
     if (status === "booked") continue;
 
     await runAs(as("rider", rider.name, rider.id), async () => {

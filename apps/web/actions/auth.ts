@@ -85,7 +85,7 @@ export const runAs = <T>(principal: Principal | null, fn: () => Promise<T>) => o
 export const runningAs = () => override.getStore() !== undefined;
 
 async function resolveApiKey(key: string): Promise<Principal | null> {
-  const [, , prefix, ...secret] = key.split("_");
+  const [, prefix, ...secret] = key.split("_");
   if (!prefix || !secret.length) return null;
 
   const [found] = await db

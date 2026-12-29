@@ -21,7 +21,15 @@ import {
 import { AppError } from "@/lib/action-handler";
 import { phone } from "@/lib/formats";
 import { match, pageWindow } from "@/lib/query";
-import { zComment, zEventFilters, zOrderFilters, zOrder, zOrderPatch, zStatusChange } from "@/lib/api/zod.gen";
+import {
+  zComment,
+  zEventFilters,
+  zOrderFilters,
+  zOrder,
+  zOrderPatch,
+  zStatusChange,
+  zAssignment,
+} from "@/lib/api/zod.gen";
 import type { OrderFilters } from "@/lib/api";
 import {
   type EventKind,
@@ -84,6 +92,7 @@ function conditions(owned: SQL | undefined, { view, ...rest }: OrderFilters) {
 }
 
 export const retrieveOrders = actionHandler({
+  api: { method: "GET", path: "/orders", summary: "List orders" },
   schema: z.tuple([zOrderFilters.optional()]),
   handler: async ({ auth }, filters = {}) => {
     const page = pageWindow(filters);
@@ -167,6 +176,7 @@ async function lockOrder(tx: Tx, auth: Principal, ref: string) {
 }
 
 export const postOrder = actionHandler({
+  api: { method: "POST", path: "/orders", summary: "Create an order" },
   roles: ["admin", "staff", "merchant"],
   schema: z.tuple([zOrder]),
   idempotent: true,
@@ -219,6 +229,7 @@ export const postOrder = actionHandler({
 });
 
 export const putOrder = actionHandler({
+  api: { method: "PATCH", path: "/orders/{ref}", summary: "Edit an order" },
   roles: ["admin", "staff", "merchant"],
   schema: z.tuple([z.string(), zOrderPatch]),
   handler: async ({ auth }, ref, data) =>
@@ -253,6 +264,7 @@ export const putOrder = actionHandler({
 });
 
 export const setStatus = actionHandler({
+  api: { method: "POST", path: "/orders/{ref}/status", summary: "Change the status" },
   schema: z.tuple([z.string(), zStatusChange]),
   idempotent: true,
   handler: async ({ auth }, ref, next) =>
@@ -324,9 +336,10 @@ export const setStatus = actionHandler({
 });
 
 export const assignRider = actionHandler({
+  api: { method: "POST", path: "/orders/{ref}/assign", summary: "Assign or unassign a rider" },
   roles: ["admin", "staff"],
-  schema: z.tuple([z.string(), z.uuid().nullable()]),
-  handler: async ({ auth }, ref, riderId) =>
+  schema: z.tuple([z.string(), zAssignment]),
+  handler: async ({ auth }, ref, { riderId }) =>
     db.transaction(async (tx) => {
       const order = await lockOrder(tx, auth, ref);
       if (order.riderId === riderId) return order;
@@ -354,6 +367,7 @@ export const assignRider = actionHandler({
 });
 
 export const postComment = actionHandler({
+  api: { method: "POST", path: "/orders/{ref}/comments", summary: "Comment on an order" },
   schema: z.tuple([z.string(), zComment]),
   idempotent: true,
   handler: async ({ auth }, ref, { body, visibility = "merchant" }) =>
@@ -388,13 +402,14 @@ export const markOrderRead = actionHandler({
 });
 
 export const retrieveEvents = actionHandler({
+  api: { method: "GET", path: "/events", summary: "List events after a cursor" },
   schema: z.tuple([zEventFilters.optional()]),
   handler: async ({ auth }, filters = {}) => {
     if (!filters.ref && filters.after === undefined) {
       const [{ latest }] = await db
         .select({ latest: sql<number>`coalesce(max(${orderEvents.id}), 0)`.mapWith(Number) })
         .from(orderEvents);
-      return { data: [], cursor: latest };
+      return { data: [], nextCursor: latest };
     }
 
     const data = await db
@@ -414,7 +429,27 @@ export const retrieveEvents = actionHandler({
 
     return {
       data: data.map(({ event, orderRef }) => ({ ...event, orderRef })),
-      cursor: data.at(-1)?.event.id ?? filters.after ?? 0,
+      nextCursor: data.at(-1)?.event.id ?? filters.after ?? 0,
     };
+  },
+});
+
+export const retrieveOrder = actionHandler({
+  api: { method: "GET", path: "/orders/{ref}", summary: "Get an order" },
+  schema: z.tuple([z.string()]),
+  handler: async (_, ref) => {
+    const [order] = (await retrieveOrders({ ref })).data;
+    if (!order) throw new AppError("not_found", "Order not found");
+
+    return order;
+  },
+});
+
+export const retrieveOrderEvents = actionHandler({
+  api: { method: "GET", path: "/orders/{ref}/events", summary: "List the events of an order" },
+  schema: z.tuple([z.string()]),
+  handler: async (_, ref) => {
+    await retrieveOrder(ref);
+    return retrieveEvents({ ref });
   },
 });

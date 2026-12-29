@@ -18,7 +18,6 @@ export const postApiKey = actionHandler({
     const merchantId = auth.merchantId ?? params.merchantId ?? null;
     const prefix = randomToken(6).replace(/[-_]/g, "a");
     const secret = randomToken(24);
-    const mode = process.env.NODE_ENV === "production" ? "live" : "test";
 
     await db.insert(apiKeys).values({
       ...params,
@@ -29,7 +28,7 @@ export const postApiKey = actionHandler({
       createdBy: auth.accountId,
     });
 
-    return { key: `9jd_${mode}_${prefix}_${secret}` };
+    return { key: `9jd_${prefix}_${secret}` };
   },
 });
 

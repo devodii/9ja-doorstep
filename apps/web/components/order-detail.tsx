@@ -83,7 +83,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
     { enabled: !!order }
   );
   const riders = useRiders();
-  const assign = useAction((riderId: string | null) => assignRider(orderRef, riderId), {
+  const assign = useAction((riderId: string | null) => assignRider(orderRef, { riderId }), {
     invalidate: REFRESH,
     successMsg: "Rider updated",
   });

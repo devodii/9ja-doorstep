@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import { Chip, CodeBlock, PageHeader } from "@9ja-doorstep/shared-ui";
 
+import { endpoints } from "@/actions/api";
 import { PublicFrame } from "@/components/public-frame";
-import { API_ROUTES, type ApiRoute } from "@/lib/api-routes";
 
 export const metadata: Metadata = { title: "API docs" };
 
@@ -50,14 +50,14 @@ export default function Page() {
       ))}
       <h2 className="font-display text-2xl">Endpoints</h2>
       <ul className="divide-y rounded-xl border bg-card">
-        {Object.entries<ApiRoute>(API_ROUTES).map(([id, route]) => (
-          <li key={id} className="flex flex-wrap items-center gap-2 p-3">
-            <Chip tone={TONE[route.method]}>{route.method}</Chip>
-            <code className="text-sm">{route.path}</code>
+        {endpoints().map(({ method, path, summary, action }) => (
+          <li key={method + path} className="flex flex-wrap items-center gap-2 p-3">
+            <Chip tone={TONE[method]}>{method}</Chip>
+            <code className="text-sm">{path}</code>
             <span className="ml-auto text-sm text-muted-foreground">
-              {route.summary}
-              {route.adminOnly && " · admin keys"}
-              {route.public && " · no key"}
+              {summary}
+              {action.roles && !action.roles.includes("merchant") && " · admin keys"}
+              {action.roles === null && " · no key"}
             </span>
           </li>
         ))}

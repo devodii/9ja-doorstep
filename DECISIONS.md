@@ -348,9 +348,9 @@
 
 - Date: 2026-12-29
 - Milestone: M6
-- Decision: `app/api/v1/[...path]` maps each endpoint in `lib/api-routes.ts` to a server action. `actionHandler` throws when the API is the caller, and query values are parsed with the generated zod schema. The OpenAPI file is built from the same list
+- Decision: A server action becomes an endpoint by declaring `api: { method, path, summary }`. `actions/api.ts` reads the body and query from its zod schema and the allowed keys from its `roles`, and builds the OpenAPI file and docs from the same data. `actionHandler` throws when the API is the caller
 - Why: The API can't drift from the web app, and an endpoint is added in one place
-- Alternatives rejected: A route file per endpoint; hand-written query parsing
+- Alternatives rejected: A route file per endpoint; a separate route table; hand-written query parsing
 
 ## D-047: The API uses the same field names as the app
 
@@ -359,3 +359,11 @@
 - Decision: Order fields are camelCase (`externalRef`). Lists are `{ data, next_cursor }`. Rate limits and idempotency are per key, and the rate limit is kept in memory
 - Why: One set of schemas for both, and one server process for now
 - Alternatives rejected: A second snake_case schema; a database-backed limiter
+
+## D-048: API keys have no test or live marker
+
+- Date: 2026-12-29
+- Milestone: M6
+- Decision: A key is `9jd_<prefix>_<secret>`
+- Why: There is no test mode, so the marker says nothing
+- Alternatives rejected: `9jd_<live|test>_...` from the build plan

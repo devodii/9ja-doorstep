@@ -1,5 +1,7 @@
 import "server-only";
 
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import { and, eq, lt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
@@ -12,7 +14,12 @@ import type { Role } from "@/lib/status";
 
 type Context<TRoles> = { auth: TRoles extends null ? null : Principal };
 
+export type Api = { method: "GET" | "POST" | "PATCH"; path: string; summary: string };
+
+const nested = new AsyncLocalStorage<boolean>();
+
 type Config<TArgs extends unknown[], TInput extends unknown[], TResult, TRoles, TOnce> = {
+  api?: Api;
   roles?: TRoles;
   schema?: z.ZodType<TArgs, TInput>;
   idempotent?: TOnce;
@@ -81,10 +88,12 @@ export function actionHandler<
   TInput extends unknown[] = TArgs,
   TRoles extends Role[] | null | undefined = undefined,
   TOnce extends boolean = false,
->({ roles, schema, idempotent, rateLimit, handler }: Config<TArgs, TInput, TResult, TRoles, TOnce>) {
+>({ api, roles, schema, idempotent, rateLimit, handler }: Config<TArgs, TInput, TResult, TRoles, TOnce>) {
   const bucket = crypto.randomUUID();
 
-  return async (...args: TOnce extends true ? [...TInput, idempotencyKey?: string] : TInput): Promise<TResult> => {
+  const action = async (
+    ...args: TOnce extends true ? [...TInput, idempotencyKey?: string] : TInput
+  ): Promise<TResult> => {
     try {
       if (rateLimit) throttle(`${bucket}:${(await headers()).get("x-forwarded-for") ?? "local"}`, rateLimit);
 
@@ -92,14 +101,16 @@ export function actionHandler<
       const arity = idempotent ? (schema as unknown as z.ZodTuple).def.items.length : args.length;
       const input = schema ? schema.parse(args.slice(0, arity)) : ([] as unknown as TArgs);
       const key = args[arity] as string | undefined;
-      const run = () => handler(context, ...input);
+      const run = () => nested.run(true, () => handler(context, ...input));
 
       return key && context.auth ? await once(context.auth.accountId ?? context.auth.keyId!, key, run) : await run();
     } catch (e) {
       const error = toAppError(e);
-      if (!(error instanceof AppError) || runningAs()) throw error;
+      if (!(error instanceof AppError) || runningAs() || nested.getStore()) throw error;
 
       return { __error: { code: error.code, message: error.message, details: error.details } } as TResult;
     }
   };
+
+  return Object.assign(action, { api, roles, schema, idempotent });
 }

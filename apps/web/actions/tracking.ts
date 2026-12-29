@@ -13,6 +13,7 @@ import { phone } from "@/lib/formats";
 const LIMIT = { max: 200, minutes: 10 };
 
 export const trackOrder = actionHandler({
+  api: { method: "GET", path: "/track/{token}", summary: "Public tracking" },
   roles: null,
   rateLimit: LIMIT,
   schema: z.tuple([z.string().max(64)]),

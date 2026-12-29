@@ -18,14 +18,14 @@ export function useOrderFeed() {
     queryFn: async () => {
       const after = cursor.current;
       const feed = await execute(retrieveEvents(after === undefined ? undefined : { after }));
-      cursor.current = feed.cursor;
+      cursor.current = feed.nextCursor;
       if (after !== undefined && feed.data.length) {
         await queryClient.invalidateQueries({ queryKey: ["orders"] });
         setFresh(feed.data.map((event) => event.orderRef));
         setTimeout(() => setFresh([]), 3000);
       }
 
-      return feed.cursor;
+      return feed.nextCursor;
     },
   });
 

@@ -9,7 +9,9 @@ import { zBranch, zReason, zZone, zBranchLookup, zReasonLookup, zZoneLookup } fr
 export const retrieveBranches = retrieveRows(branches, zBranchLookup, asc(branches.name));
 export const putBranch = putRow(branches, zBranch.partial());
 
-export const retrieveZones = retrieveRows(zones, zZoneLookup, asc(zones.name));
+export const retrieveZones = retrieveRows(zones, zZoneLookup, asc(zones.name), {
+  api: { method: "GET", path: "/zones", summary: "List zones" },
+});
 export const postZone = postRow(zones, zZone);
 export const putZone = putRow(zones, zZone.partial());
 

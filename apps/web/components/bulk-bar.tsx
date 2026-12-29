@@ -36,7 +36,7 @@ export function BulkBar({ refs, onDone }: { refs: string[]; onDone: () => void }
       <OptionSelect
         value=""
         placeholder="Assign rider"
-        onValueChange={(riderId) => apply.mutate((ref) => assignRider(ref, riderId))}
+        onValueChange={(riderId) => apply.mutate((ref) => assignRider(ref, { riderId }))}
         options={(riders.data ?? []).map((rider) => ({ value: rider.id, label: rider.name }))}
         disabled={apply.isPending}
         triggerAria-label="Assign rider"

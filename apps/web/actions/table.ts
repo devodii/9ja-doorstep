@@ -4,7 +4,7 @@ import { type SQL, and, eq } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
-import { actionHandler } from "@/actions/handler";
+import { type Api, actionHandler } from "@/actions/handler";
 import { db } from "@/db";
 import { AppError } from "@/lib/action-handler";
 import { match } from "@/lib/query";
@@ -15,9 +15,10 @@ export const retrieveRows = <T extends PgTable>(
   table: T,
   lookupSchema: z.ZodType<Lookup<T>>,
   orderBy: SQL,
-  roles?: Role[]
+  { roles, api }: { roles?: Role[]; api?: Api } = {}
 ) =>
   actionHandler({
+    api,
     roles,
     schema: z.tuple([lookupSchema.optional()]),
     handler: async (_, lookup = {}) => {

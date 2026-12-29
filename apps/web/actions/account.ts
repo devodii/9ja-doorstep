@@ -85,3 +85,9 @@ export const putAccount = actionHandler({
       .where(eq(accounts.id, id));
   },
 });
+
+export const retrieveRiders = actionHandler({
+  api: { method: "GET", path: "/riders", summary: "List riders" },
+  roles: ["admin", "staff"],
+  handler: async () => retrieveAccounts({ role: "rider" }),
+});
