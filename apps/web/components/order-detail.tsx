@@ -8,6 +8,11 @@ import Link from "next/link";
 import {
   Button,
   Chip,
+  DateTimeField,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   EmptyState,
   Journey,
   Form,
@@ -32,6 +37,7 @@ import {
 import {
   ArrowLeftIcon,
   ArrowSquareOutIcon,
+  CaretDownIcon,
   ChatCircleIcon,
   ClockCounterClockwiseIcon,
   MapPinIcon,
@@ -147,12 +153,10 @@ function StatusForm({ order, status, onDone }: { order: Order; status: OrderStat
         />
       )}
       {builtIn.length > 0 && <AddReason status={status} onAdded={(code) => form.setValue("statusReason", code)} />}
-      {status === "booked" && (
-        <TextField control={form.control} name="scheduledAt" label="Scheduled for" type="datetime-local" />
-      )}
+      {status === "booked" && <DateTimeField control={form.control} name="scheduledAt" label="Scheduled for" />}
       <TextareaField control={form.control} name="statusNote" label="Note" />
       <Button type="submit" size="lg" className="w-full" disabled={change.isPending}>
-        Mark {STATUS_LABEL[status].toLowerCase()}
+        {STATUS_LOOK[status].action}
       </Button>
     </Form>
   );
@@ -201,7 +205,9 @@ function describe({ kind, data, body, visibility }: Event) {
     const money = data?.collectedAmount != null && `${formatMoney(data.collectedAmount)} by ${data.paymentMethod}`;
     const detail = [data?.reason && reasonLabel(data.reason), money, body].filter(Boolean).join(" · ");
 
-    return { ...STATUS_LOOK[status], title: STATUS_LABEL[status], detail };
+    const { tone, icon } = STATUS_LOOK[status];
+
+    return { tone, icon, title: STATUS_LABEL[status], detail };
   }
 
   return {
@@ -274,6 +280,32 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
         </Button>
         <PageHeader title={order.ref} description={`${order.merchantName} · ${formatMoment(order.createdAt)}`}>
           <StatusChip status={order.status} reason={order.statusReason} />
+          {TRANSITIONS[order.status].length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="lg">
+                  Update status
+                  <CaretDownIcon />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-52">
+                {TRANSITIONS[order.status].map((next) => {
+                  const { icon: NextIcon, action } = STATUS_LOOK[next];
+
+                  return (
+                    <DropdownMenuItem
+                      key={next}
+                      variant={next === "cancelled" || next === "failed" ? "destructive" : "default"}
+                      onSelect={() => setNext(next)}
+                    >
+                      <NextIcon />
+                      {action}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </PageHeader>
         <Journey
           tone={tone}
@@ -281,25 +313,6 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
           moving={order.status === "in_transit"}
           steps={path.map((step) => ({ label: STATUS_LABEL[step], icon: STATUS_LOOK[step].icon }))}
         />
-        {TRANSITIONS[order.status].length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2 border-t pt-4">
-            {TRANSITIONS[order.status].map((next) => {
-              const NextIcon = STATUS_LOOK[next].icon;
-
-              return (
-                <Button
-                  key={next}
-                  size="lg"
-                  variant={next === "cancelled" || next === "failed" ? "outline" : "default"}
-                  onClick={() => setNext(next)}
-                >
-                  <NextIcon weight="fill" />
-                  {STATUS_LABEL[next]}
-                </Button>
-              );
-            })}
-          </div>
-        )}
       </section>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -388,7 +401,14 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
               ))}
             </ul>
             {order.image && (
-              <Image src={order.image} alt="Package" width={320} height={240} className="w-full rounded-xl border" />
+              <Image
+                src={order.image}
+                alt="Package"
+                width={320}
+                height={240}
+                loading="eager"
+                className="w-full rounded-xl border"
+              />
             )}
           </SectionCard>
 
@@ -438,7 +458,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
       <Sheet open={!!status} onOpenChange={(open) => !open && setNext(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>{status && STATUS_LABEL[status]}</SheetTitle>
+            <SheetTitle>{status && STATUS_LOOK[status].action}</SheetTitle>
           </SheetHeader>
           <div className="px-4 pb-6">
             {status && <StatusForm order={order} status={status} onDone={() => setNext(null)} />}

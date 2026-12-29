@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import type * as React from "react";
 
 import { CalendarBlankIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -17,47 +17,45 @@ export type DateTimeInputProps = Omit<React.ComponentProps<typeof Button>, "valu
 };
 
 export function DateTimeInput({ value, onChange, className, ...props }: DateTimeInputProps) {
-  const [open, setOpen] = React.useState(false);
-  const [day, time] = value?.split("T") ?? [];
+  const [day, time = "12:00"] = value?.split("T") ?? [];
 
   return (
-    <div className="flex gap-2">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            {...props}
-            type="button"
-            variant="outline"
-            className={cn("min-w-0 flex-1 justify-start font-normal", !day && "text-muted-foreground", className)}
-          >
-            <CalendarBlankIcon />
-            {day ? format(parseISO(day), "EEE, d MMM") : "Pick a day"}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
-          <Calendar
-            mode="single"
-            selected={day ? parseISO(day) : undefined}
-            onSelect={(date) => {
-              onChange(date ? `${format(date, "yyyy-MM-dd")}T${time ?? "12:00"}` : null);
-              setOpen(false);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
-      {day && (
-        <>
-          <TimeSelect
-            value={time}
-            onChange={(next) => onChange(`${day}T${next}`)}
-            triggerAria-label="Time"
-            triggerClassName="w-32"
-          />
-          <Button type="button" variant="ghost" size="icon" aria-label="Clear date" onClick={() => onChange(null)}>
-            <XIcon />
-          </Button>
-        </>
-      )}
-    </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          {...props}
+          type="button"
+          variant="outline"
+          className={cn("w-full justify-start font-normal", !day && "text-muted-foreground", className)}
+        >
+          <CalendarBlankIcon />
+          <span className="truncate">
+            {value ? format(parseISO(value), "EEE, d MMM · h:mm a") : "Pick day and time"}
+          </span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar
+          mode="single"
+          showOutsideDays={false}
+          selected={day ? parseISO(day) : undefined}
+          onSelect={(date) => onChange(date ? `${format(date, "yyyy-MM-dd")}T${time}` : null)}
+        />
+        {day && (
+          <div className="flex items-center gap-2 border-t p-3">
+            <TimeSelect
+              value={time}
+              onChange={(next) => onChange(`${day}T${next}`)}
+              triggerAria-label="Time"
+              triggerClassName="flex-1"
+            />
+            <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+              <XIcon />
+              Clear
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
